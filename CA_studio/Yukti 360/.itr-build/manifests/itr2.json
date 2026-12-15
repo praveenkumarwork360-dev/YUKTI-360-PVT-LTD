@@ -1,0 +1,404 @@
+{
+  "form": "ITR-2",
+  "sourceFile": "Yukti_ITR2 Final.html",
+  "architecture": "flat",
+  "totalLines": 5010,
+  "scriptStart": 243,
+  "scriptEnd": 5010,
+  "styleStart": 5,
+  "styleEnd": 218,
+  "notes": {
+    "scriptTagLine": 243,
+    "scriptBodyLines": "244-5009",
+    "scriptCloseLine": "5010 (shared with </body></html>)",
+    "styleOpenLine": 5,
+    "styleCssLines": "6-217",
+    "styleCloseLine": "218 (shared with </head><body>)",
+    "skelLiteral": "line 263 only (single 4366-char one-line object literal)",
+    "computeDigest": "lines 253-262",
+    "largestFunction": "buildITR2 lines 4226-4923 (698 lines, indivisible)",
+    "lastLineUnterminated": true
+  },
+  "sections": [
+    "personal",
+    "return",
+    "salary",
+    "houseproperty",
+    "capitalgains",
+    "othersources",
+    "deductions",
+    "setoff",
+    "taxespaid",
+    "specialrates",
+    "tax",
+    "exempt",
+    "otherschedules",
+    "foreign",
+    "assets",
+    "bank"
+  ],
+  "modules": [
+    {
+      "out": "index.html",
+      "ranges": [
+        [
+          1,
+          5
+        ],
+        [
+          218,
+          243
+        ],
+        [
+          5010,
+          5010
+        ]
+      ],
+      "desc": "Doctype, head, title, <style> open tag; </style></head><body> + static body (header toolbar, nav rail, sheet mount, summary band, hidden file input) + <script> open tag; closing </script></body></html>."
+    },
+    {
+      "out": "styles.css",
+      "ranges": [
+        [
+          6,
+          217
+        ]
+      ],
+      "desc": "Everything inside <style>: :root tokens, masthead, index rail, sheet, section bars, rows, fields, cards, tables, property blocks, notes/checks, capital-gains nesting, footer band, responsive."
+    },
+    {
+      "out": "src/00_form.js",
+      "ranges": [
+        [
+          244,
+          262
+        ]
+      ],
+      "desc": "\"use strict\"; CBDT signing block - HASH_KEY, HASH_ITER=1988, SW_VERSION=R5, SW_CREATED=SW90002627, and async computeDigest() (HMAC-SHA256 x1988, base64)."
+    },
+    {
+      "out": "src/10_state.js",
+      "ranges": [
+        [
+          263,
+          264
+        ],
+        [
+          475,
+          502
+        ]
+      ],
+      "desc": "SKEL - the whole department JSON skeleton as a single-line object literal (line 263, kept intact) - followed by banner 2 STATE: the working-state object S, its S_DEFAULT deep clone, and resetState()."
+    },
+    {
+      "out": "src/15_tables.js",
+      "ranges": [
+        [
+          265,
+          474
+        ]
+      ],
+      "desc": "Banner 1 CODE TABLES from the utility's DropDownValues: STATE, PIN2ST, BANK, STATUS, RESIDENTIAL, EMPCAT, RETSEC, ACCT, HPTYPE, OWNER, ALW10(+_NEW), OSNAT, EICAT, TDSSEC, DEDYR, SICODE, EISUB, AMTC_YRS, FA_NAT, CC_ALL, QTR, NOTIFIED89, RESCOND, COTYPE, NOTICESEC, REPCAP, CLAUSEIV, COUNTRIES, S17_1/2/3, NOTIFIED, CGKIND, CGDED, SI, VIA(+_NEW), DISEASE80DDB, DD_*, GGA_CLAUSE, IDENT_TYPE, LOANFROM, SLAB_NEW/OLD/SR/SSR, DUE/YREND/CUT/H1END, DF, CII."
+    },
+    {
+      "out": "src/20_shared.js",
+      "ranges": [
+        [
+          503,
+          550
+        ],
+        [
+          1730,
+          1787
+        ],
+        [
+          2126,
+          2133
+        ]
+      ],
+      "desc": "Banner 3 HELPERS ($, esc, N, R, F, RS, CR, st0, TRASH, get/set, D/DISP/ISO/MPART/HOLD/FYof, age, isNew, senior/superSr, PAN_RE/TAN_RE/IFSC_RE/MAIL/BSR/AADH); banner 6 THE SIX RENDERERS (row, cell, inp, dte, sel, sub, note, formNote, grid, card, blk); plus fold() - the collapsible sub-head used by capital gains, Part D and Schedule FA."
+    },
+    {
+      "out": "src/30_sec_salary.js",
+      "ranges": [
+        [
+          551,
+          590
+        ],
+        [
+          2029,
+          2117
+        ]
+      ],
+      "desc": "Salary / Schedule S: banner 4 ENGINES + engSal() (per-employer 17(1)/(2)/(3), exempt allowances, 89A, section 16); UI secSal()."
+    },
+    {
+      "out": "src/30_sec_houseproperty.js",
+      "ranges": [
+        [
+          591,
+          633
+        ],
+        [
+          2785,
+          2890
+        ]
+      ],
+      "desc": "House property: HP_OWNER/HP_TYPE/HP_LOANFROM, engProp() (per property, 24(b) loan table, co-owner share), engHP(); UI hpBlock() + secHP()."
+    },
+    {
+      "out": "src/30_sec_capitalgains.js",
+      "ranges": [
+        [
+          634,
+          869
+        ],
+        [
+          2118,
+          2125
+        ],
+        [
+          2134,
+          2637
+        ]
+      ],
+      "desc": "Capital gains: CG_STATE_DEFAULT, eng112A, engVDA, v50C (section 50C 110% test), engLand, engAgg (section 48 block), engSlump, engCG (Parts A-F, set-off matrix, deductions); UI BYR_COLS, sec48(), landBlock(), partA(), partB(), D_COLS + partD(), E_ROWS/E_LOSSCOL + partE(), F_ROWS + partF(), secCG()."
+    },
+    {
+      "out": "src/30_sec_othersources.js",
+      "ranges": [
+        [
+          870,
+          1019
+        ],
+        [
+          2638,
+          2784
+        ]
+      ],
+      "desc": "Other sources: OS_STATE_DEFAULT, OS_SPL (21 special-rate natures), OS_NATURE, OS_ITEMNO, OS_Q, engOS() (working 1 to 9 + quarterly); UI secOS()."
+    },
+    {
+      "out": "src/30_sec_deductions.js",
+      "ranges": [
+        [
+          1020,
+          1085
+        ],
+        [
+          2891,
+          3032
+        ]
+      ],
+      "desc": "Chapter VI-A: eng80D() (four-block 80D working with the 5,000 check-up cap) and engVIA() (every VI-A row, new-regime gating via VIA_NEW); UI insTable(), pensionTable(), loanTable(), secDed()."
+    },
+    {
+      "out": "src/30_sec_setoff.js",
+      "ranges": [
+        [
+          1086,
+          1188
+        ],
+        [
+          3033,
+          3102
+        ]
+      ],
+      "desc": "Set-off schedules CYLA / BFLA / CFL: CFL_YEARS, LOSS_ROWS, ORDER_HP/ORDER_OS/ORDER_BF_ST/ORDER_BF_LT, engTableF(), engLoss(); UI secLoss()."
+    },
+    {
+      "out": "src/30_sec_taxespaid.js",
+      "ranges": [
+        [
+          1189,
+          1207
+        ],
+        [
+          3103,
+          3148
+        ]
+      ],
+      "desc": "Taxes paid: TDS_HEADS, TDS_HEAD_OF, engTaxesPaid() (TDS 1/2/3, TCS, advance vs self-assessment split, carry-forward row arithmetic); UI secPaid()."
+    },
+    {
+      "out": "src/30_sec_specialrates.js",
+      "ranges": [
+        [
+          1208,
+          1264
+        ],
+        [
+          3183,
+          3200
+        ]
+      ],
+      "desc": "Schedules SPI and SI: SI_RATE, SI_EXEMPT_ORDER, exemptionLimit(), engSI() (special-rate table with the resident exemption walk); UI secSI()."
+    },
+    {
+      "out": "src/30_sec_tax.js",
+      "ranges": [
+        [
+          1265,
+          1426
+        ],
+        [
+          3310,
+          3405
+        ]
+      ],
+      "desc": "Part B-TI / Part B-TTI computation: slabTax, bandsFor, taxPlusSurchargeAt, engTax() (slabs, surcharge, marginal relief, 87A, cess), engAMT()/engAMTC() (115JC/115JD), monthsBetween, Q_CUT, qtrOf, engInt() (234A/B/C/F/I, reliefs 89/90/91, balance and refund); UI secTax()."
+    },
+    {
+      "out": "src/30_sec_exempt.js",
+      "ranges": [
+        [
+          1427,
+          1435
+        ],
+        [
+          3149,
+          3182
+        ]
+      ],
+      "desc": "Schedule EI (exempt income): engEI() (interest, net agricultural with the 5 lakh land flag, others, DTAA, PTI exempt); UI secEI()."
+    },
+    {
+      "out": "src/30_sec_otherschedules.js",
+      "ranges": [
+        [
+          1436,
+          1446
+        ],
+        [
+          1459,
+          1471
+        ],
+        [
+          3277,
+          3309
+        ]
+      ],
+      "desc": "Schedules PTI, ESOP and 5A: PTI_HEADS + engPTI(), ESOP_YEARS + engESOP() (17(2)(vi) deferred tax falling due), eng5A() (Portuguese Civil Code apportionment); UI secOther()."
+    },
+    {
+      "out": "src/30_sec_foreign.js",
+      "ranges": [
+        [
+          1447,
+          1458
+        ],
+        [
+          3201,
+          3257
+        ]
+      ],
+      "desc": "Schedules FSI / TR / FA: engFSI() (per-country heads, average-rate relief, DTAA vs 91 split); UI secFA() (FSI blocks, TR table, FA parts A to G)."
+    },
+    {
+      "out": "src/30_sec_assets.js",
+      "ranges": [
+        [
+          1472,
+          1474
+        ],
+        [
+          3258,
+          3276
+        ]
+      ],
+      "desc": "Schedule AL: engAL() (immovable + movable totals, liabilities, the 1 crore requirement flag); UI secAL()."
+    },
+    {
+      "out": "src/30_sec_personal.js",
+      "ranges": [
+        [
+          1828,
+          1964
+        ]
+      ],
+      "desc": "Section 1 Who is filing - Part A General: secWho() (name/PAN/status/Aadhaar/DOB, address and alternate address, residence conditions, director and unlisted-share tables, representative assessee, FPI, Portuguese Civil Code)."
+    },
+    {
+      "out": "src/30_sec_return.js",
+      "ranges": [
+        [
+          1965,
+          2028
+        ]
+      ],
+      "desc": "Section 2 Return and regime: secRet() (section filed under, notice details, 139(8A)/condonation, seventh proviso declarations, regime opt-out and Form 10-IEA) and regimeTable() (old vs new comparison run)."
+    },
+    {
+      "out": "src/30_sec_bank.js",
+      "ranges": [
+        [
+          3406,
+          3449
+        ]
+      ],
+      "desc": "Section 16 Bank and verification: secBank() (bank accounts, refund account, verification capacity/name/father/PAN/place, TRP, software registration, and the in-page export/save buttons)."
+    },
+    {
+      "out": "src/60_rules.js",
+      "ranges": [
+        [
+          1501,
+          1729
+        ],
+        [
+          3775,
+          4220
+        ]
+      ],
+      "desc": "Validation: banner 5 CHECKS + engChecks() (the in-app field-by-field checks that feed the rail and the band), and the department's own rule set - RG/RSUM/REQ/RDR helpers + runRules() (Category A blocking rules and Category D notices, serial-numbered per the official ITR-2 AY 2026-27 v1.0 document)."
+    },
+    {
+      "out": "src/70_export.js",
+      "ranges": [
+        [
+          4221,
+          5006
+        ]
+      ],
+      "desc": "Department-JSON export: deep(), put(), n0/sg/sv, buildITR2() (lines 4226-4923, the single monolithic emitter for every schedule - kept whole), auditShape() (shape diff against SKEL), auditRules() (internal arithmetic agreement), stripNewRegimeDeductions() (115BAC snapshot/restore), async exportJSON() (checks, audits, rules, digest, download), rulesPanel()."
+    },
+    {
+      "out": "src/80_io.js",
+      "ranges": [
+        [
+          3572,
+          3774
+        ]
+      ],
+      "desc": "Banner 10 SAVE, OPEN, EXPORT: download(), saveFile() + its b_save listener, deepFind(), dmy/g_/nz, importReturn() (department ITR-2 JSON read back into every Yukti field - the inverse of buildITR2), importFile() (working file vs return JSON vs prefill fallback), filepick/b_open listeners."
+    },
+    {
+      "out": "src/90_wiring.js",
+      "ranges": [
+        [
+          1475,
+          1500
+        ],
+        [
+          1788,
+          1827
+        ],
+        [
+          3450,
+          3571
+        ],
+        [
+          5007,
+          5009
+        ]
+      ],
+      "desc": "Orchestration and DOM wiring: compute() (the master engine chain that populates S.C), banner 7 + the SECS array (the sixteen section descriptors - must load after every sec* function), banner 8 RENDER (checksFor, paint, band, spy, goTo) and banner 9 EVENTS (commit(), the delegated input/change/click handlers, add/delete row handlers, scroll spy), then the b_json listener and the initial paint()."
+    }
+  ],
+  "loadLast": [
+    "src/70_export.js",
+    "src/80_io.js",
+    "src/90_wiring.js"
+  ],
+  "loadLastReason": "SECS/paint bootstrap and the monolithic export+import reference section functions by VALUE at load time; function hoisting no longer crosses file boundaries after the split."
+}

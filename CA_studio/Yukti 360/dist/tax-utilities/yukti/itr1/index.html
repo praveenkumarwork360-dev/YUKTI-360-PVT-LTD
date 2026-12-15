@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YUKTI Tax Compliance — ITR-2, A.Y. 2026-27</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="../yukti-theme.css"></head><body>
+
+<header class="top">
+  <div class="b">YUKTI<em>Tax Compliance</em></div>
+  <div class="frm" id="frm">ITR-X</div>
+  <div class="y" id="ay">A.Y. 2026-27</div>
+  <div class="sp"></div>
+  <button class="tbtn" id="b_open">Open file</button>
+  <button class="tbtn" id="b_save">Save file</button>
+  <button class="tbtn" id="b_json">Export file return</button>
+  <button class="tbtn" id="b_import">Import docs</button>
+</header>
+
+<nav class="rail"><h2>SECTIONS</h2><div id="nav"></div></nav>
+<main class="wrap" id="wrap"><div class="sheet" id="sheet"></div></main>
+
+<footer class="band">
+  <div class="m"><span>Gross total income</span><b id="s_gti">—</b></div>
+  <div class="m"><span>Total income</span><b id="s_ti">—</b></div>
+  <div class="m"><span>Tax and cess</span><b id="s_tax">—</b></div>
+  <div class="m" id="s_bw"><span id="s_bl">Balance payable</span><b id="s_b">—</b></div>
+  <div class="gap"></div>
+  <div class="st" id="s_st"></div>
+</footer>
+
+<input type="file" id="filepick" accept=".json,.yukti" hidden>
+<script src="src/00_form.js"></script>
+<script src="src/08_registry.js"></script>
+<script src="src/10_state.js"></script>
+<script src="src/60_rules.js"></script>
+<script src="src/61_rules_enc_01.js"></script>
+<script src="src/61_rules_enc_02.js"></script>
+<script src="src/61_rules_enc_03.js"></script>
+<script src="src/61_rules_enc_04.js"></script>
+<script src="src/61_rules_enc_05.js"></script>
+<script src="src/61_rules_enc_06.js"></script>
+<script src="src/61_rules_enc_07.js"></script>
+<script src="src/61_rules_enc_08.js"></script>
+<script src="src/30_sec_bank.js"></script>
+<script src="src/30_sec_ded.js"></script>
+<script src="src/30_sec_ei.js"></script>
+<script src="src/30_sec_hp.js"></script>
+<script src="src/30_sec_os.js"></script>
+<script src="src/30_sec_paid.js"></script>
+<script src="src/30_sec_ret.js"></script>
+<script src="src/30_sec_sal.js"></script>
+<script src="src/30_sec_tax.js"></script>
+<script src="src/30_sec_who.js"></script>
+<script src="src/90_wiring.js"></script>
+<script src="src/95_shell.js"></script>
+<script src="src/99_rail_toggle.js"></script>
+<script src="src/96_docs_ay.js"></script></body></html>

@@ -1,0 +1,321 @@
+{
+  "form": "ITR-4",
+  "sourceFile": "Yukti_ITR4 Final.html",
+  "totalLines": 4599,
+  "scriptStart": 243,
+  "scriptEnd": 4599,
+  "styleStart": 5,
+  "styleEnd": 218,
+  "notes": [
+    "Line 218 is a MIXED line: '</style></head><body>'. It closes the style block and opens the body on one line, so it is assigned to index.html and styles.css holds only lines 6-217 (pure CSS).",
+    "Line 4599 is a MIXED line: '</script></body></html>' and has no trailing newline (wc -l reports 4598). totalLines = 4599.",
+    "There is exactly one <style> block and exactly one <script> block; the script occupies lines 244-4598 (4355 lines, 94.7% of the file).",
+    "The shared YUKTI shell (helpers N/R/F/RS/esc/note/get/set/put/deep/isNew, renderers, paint, events, export gate) is physically LAST in the file (4261-4598) even though every earlier section calls it. This is legal because all cross-references are runtime-only; the only load-time statements in the shell tail are DOM listener registrations and the final paint(). Therefore shell modules MUST stay last in the concatenation order (prefixes 95-98).",
+    "Registration order matters: buildReturn()/importReturn() iterate _SECREG in push order. Original reg() order is ded, who, ret, inc, hp, tax, paid, bank. The module numbering (30 ded, 33 who, 34 ret, 35 inc, 36 hp, 37 tax, 40 paid, 41 bank) preserves that order exactly.",
+    "Rule batches are renumbered to 60/61 (after the section files) to match the documented load order. This is safe: ruleset() only pushes closures into _RULEBATCHES and the closures read globals at runtime.",
+    "Source-level duplication found (carried through verbatim, not a split artefact): line 4499 == line 4500 (wrap scroll listener registered twice) and line 4536 == line 4537 (b_open click listener registered twice)."
+  ],
+  "sections": [
+    {
+      "id": "ded",
+      "title": "Deductions",
+      "ref": "Chapter VI-A",
+      "order": 40,
+      "builder": "ded",
+      "regLine": 2461,
+      "out": "src/30_sec_ded.js",
+      "parts": {
+        "state": "1861-1879",
+        "codeTables": "1881-1943",
+        "eng": "engDed80D 1951-1969, engDed80G 1974-1984, engDedHRA 1991-2005, engDed 2015-2128",
+        "sec": "dedPenTbl 2133-2137, dedInsTbl 2138-2142, dedLoanTbl 2143-2150, secDed 2151-2267",
+        "exp": "expDed 2275-2367",
+        "imp": "impDed 2372-2416",
+        "chk": "chkDed 2421-2459"
+      }
+    },
+    {
+      "id": "who",
+      "title": "Who is filing",
+      "ref": "Part A - General",
+      "order": 8,
+      "builder": "inccore",
+      "regLine": 3555,
+      "out": "src/33_sec_who.js",
+      "parts": {
+        "sec": "secWho 2816-2851",
+        "chk": "chkWho 3492-3499",
+        "eng": "none (shares engInc/engTax in src/32_inccore_engine.js)",
+        "exp": "none (PersonalInfo written by the monolithic expInc)",
+        "imp": "none (read back by the monolithic impInc)"
+      }
+    },
+    {
+      "id": "ret",
+      "title": "Return and regime",
+      "ref": "Filing Status",
+      "order": 9,
+      "builder": "inccore",
+      "regLine": 3557,
+      "out": "src/34_sec_ret.js",
+      "parts": {
+        "sec": "secRet 2854-2918",
+        "chk": "chkRet 3500-3514",
+        "eng": "none",
+        "exp": "none (FilingStatus written by the monolithic expInc)",
+        "imp": "none"
+      }
+    },
+    {
+      "id": "inc",
+      "title": "Income",
+      "ref": "Income Details (Part B)",
+      "order": 20,
+      "builder": "inccore",
+      "regLine": 3559,
+      "out": "src/35_sec_inc.js",
+      "parts": {
+        "sec": "secInc 2921-3057",
+        "exp": "expInc 3173-3398 (MONOLITHIC: writes PersonalInfo, FilingStatus, IncomeDeductions incl. PropertyDetails/HP, ScheduleBP 44AD/44ADA/44AE, LTCG112A, TaxExmpIntIncDtls, TaxComputation)",
+        "imp": "impInc 3403-3487 (MONOLITHIC inverse of expInc)",
+        "chk": "chkInc 3515-3531",
+        "eng": "engInc lives in src/32_inccore_engine.js (2659-2757); registered here via reg({eng:engInc})"
+      }
+    },
+    {
+      "id": "hp",
+      "title": "House property",
+      "ref": "HP",
+      "order": 22,
+      "builder": "inccore",
+      "regLine": 3562,
+      "out": "src/36_sec_hp.js",
+      "parts": {
+        "sec": "secHP 3060-3129",
+        "chk": "chkHP 3532-3542",
+        "eng": "none (HP computed inside engInc)",
+        "exp": "none (PropertyDetails written by the monolithic expInc)",
+        "imp": "none"
+      }
+    },
+    {
+      "id": "tax",
+      "title": "Part B - tax computation",
+      "ref": "Income Details (Part D)",
+      "order": 80,
+      "builder": "inccore",
+      "regLine": 3564,
+      "out": "src/37_sec_tax.js",
+      "parts": {
+        "sec": "secTax 3132-3167",
+        "chk": "chkTax 3543-3550",
+        "eng": "engTax lives in src/32_inccore_engine.js (2762-2810); registered here via reg({eng:engTax})",
+        "exp": "none (TaxComputation written by the monolithic expInc)",
+        "imp": "none"
+      }
+    },
+    {
+      "id": "paid",
+      "title": "Taxes paid",
+      "ref": "TDS / TCS / IT",
+      "order": 60,
+      "builder": "paidbank",
+      "regLine": 4200,
+      "out": "src/40_sec_paid.js",
+      "parts": {
+        "codeTables": "3623-3704 (TDSSEC_P4, TDSSEC_CODES, SAL_CODES, DEDYR2, DEDYR3, yrLbl, TDS2_HEADS, TDS3_HEADS, TDS_HEAD_P4)",
+        "eng": "engPaid 3717-3757",
+        "sec": "secPaid 3762-3836",
+        "exp": "expPaid 3842-3895",
+        "imp": "impPaid 3898-3928",
+        "chk": "chkPaid 3931-3979",
+        "state": "shared with bank in src/38_paidbank_state.js"
+      }
+    },
+    {
+      "id": "bank",
+      "title": "Bank and verification",
+      "ref": "Taxes Paid and Verification",
+      "order": 95,
+      "builder": "paidbank",
+      "regLine": 4204,
+      "out": "src/41_sec_bank.js",
+      "parts": {
+        "codeTables": "3707-3713 (ACCT_P4, VCAP_P4)",
+        "eng": "engBank 3985-4005",
+        "sec": "secBank 4008-4067",
+        "exp": "expBank 4072-4115",
+        "imp": "impBank 4118-4144",
+        "chk": "chkBank 4147-4195",
+        "state": "shared with paid in src/38_paidbank_state.js"
+      }
+    }
+  ],
+  "modules": [
+    {
+      "out": "index.html",
+      "ranges": [[1, 5], [218, 243], [4599, 4599]],
+      "desc": "HTML shell: doctype/html/head/meta/title, the <style> open tag (5), the mixed '</style></head><body>' line (218), static body markup - header masthead with Open/Save/Export buttons, nav rail, main wrap/sheet, footer band, hidden file input - the <script> open tag (243), and the closing '</script></body></html>' (4599)."
+    },
+    {
+      "out": "styles.css",
+      "ranges": [[6, 217]],
+      "desc": "Full CSS payload inside <style>: :root tokens, masthead, index rail, sheet, section bar, rows, fields, optional card, tables, property block, notes/checks, capital-gains nesting, footer band, mobile media query."
+    },
+    {
+      "out": "src/00_form.js",
+      "ranges": [[244, 261]],
+      "desc": "window.FORM (id ITR-4, AY 2026-27, sw SW10000001, due 2026-08-31) plus the code tables PIN2ST and BANK that the shell commit() reads. Both are empty stubs in this build."
+    },
+    {
+      "out": "src/08_registry.js",
+      "ranges": [[262, 285]],
+      "desc": "Self-registration registry: _SECREG array, SCREEN_ORDER (who,ret,inc,hp,ded,tax,paid,bank), reg(o), the pf(o,p,v) put-alias, _RULEBATCHES array and ruleset(fn)."
+    },
+    {
+      "out": "src/10_state.js",
+      "ranges": [[286, 437]],
+      "desc": "Working state S (meta/pi/fs/bank/ver/open/C), SEED (empty default-row table), and SKEL - the 132-line schema skeleton object literal mirroring books/ITR-4/skeleton.json (CreationInfo, Form_ITR4, PersonalInfo, FilingStatus, IncomeDeductions with Usr/DeductUndChapVIA, TaxComputation, TaxPaid, Refund, Verification)."
+    },
+    {
+      "out": "src/12_boot_sections.js",
+      "ranges": [[438, 458]],
+      "desc": "Bootstrap placeholder registrations: an 8-tuple array .forEach'd into reg() so all 8 screens exist before the real builders load. Must run after 08_registry and before every real section file (SECS resolves each id to the LAST registration)."
+    },
+    {
+      "out": "src/30_sec_ded.js",
+      "ranges": [[1845, 2464]],
+      "desc": "Section 'ded' (Chapter VI-A + HRA 10(13A)), one contiguous builder: banner, S.ded namespace + SEED rows, code tables D4_IDENT/D4_DDBTYPE/D4_DISEASE/D4_DDNAT/D4_UNAT/D4_DTYPE/D4_DEP/D4_LOANFROM/D4_PLACE/D4_STATE/D4_STOPTS/D4_VIA/D4_MAP/D4_VIA_NEW/D4_FED; engines engDed80D, engDed80G, engDedHRA, engDed; renderers dedPenTbl, dedInsTbl, dedLoanTbl, secDed; expDed; impDed; chkDed; reg({id:'ded',order:40}) at 2461-2463."
+    },
+    {
+      "out": "src/31_inccore_state.js",
+      "ranges": [[2465, 2629]],
+      "desc": "Prelude of the 'inccore' builder (owns 5 screens: who/ret/inc/hp/tax): builder banner, S.pi / S.fs defaults, S.ic namespace with the captured IC reference, seedIC(), afterOpen(), SEED['ic.hp']/SEED['ic.sal.alw'], and 20 code tables (STATUS, EMPCAT, RES_STAT, RET_SEC, DUE_DATES, YN, YNNA, AY10IEA, CLAUSE7, ALW_NAT, ALW_CLOSED_NEW, OS_NAT, PROP_OWNER, IF_LETOUT, COOWN, LOAN_FROM, OWN_LEASE, NOB44AE, EXMP_CAT, STATE_CODES). Must load before 32-37."
+    },
+    {
+      "out": "src/32_inccore_engine.js",
+      "ranges": [[2630, 2811]],
+      "desc": "Shared engines of the inccore builder: icAge(), icBrackets(), icTaxNew() 115BAC(1A) slabs, icTaxOld(); engInc() (2659-2757) which computes salary + the ENTIRE presumptive block E1-E8 (44AD 6%/8%, 44ADA 50%, 44AE per-vehicle E5, firm partner sal/int E6, E8 = IncomeFromBusinessProf) + house property + other sources in ONE function; engTax() (2762-2810) Part D roll-up. engInc is registered on 'inc' and engTax on 'tax', so this file must load before 35 and 37."
+    },
+    {
+      "out": "src/33_sec_who.js",
+      "ranges": [[2812, 2852], [3489, 3499], [3552, 3556]],
+      "desc": "Section 'who' (Part A General / identity): the shared RENDER banner (2812-2814) + secWho; the shared CHECKS banner (3489-3491) + chkWho; the shared REGISTER banner (3552-3554) + reg({id:'who',order:8}). No eng/exp/imp of its own - PersonalInfo is exported by the monolithic expInc."
+    },
+    {
+      "out": "src/34_sec_ret.js",
+      "ranges": [[2853, 2919], [3500, 3514], [3557, 3558]],
+      "desc": "Section 'ret' (Filing status and regime - ReturnFileSec, Form 10-IEA old-regime opt-out, seventh proviso, representative): secRet, chkRet, reg({id:'ret',order:9}). No eng/exp/imp of its own."
+    },
+    {
+      "out": "src/35_sec_inc.js",
+      "ranges": [[2920, 3058], [3169, 3488], [3515, 3531], [3559, 3561]],
+      "desc": "Section 'inc' (Income: salary + presumptive 44AD/44ADA/44AE + other sources + 112A/D20): secInc; expInc (3169-3398) and impInc (3400-3487) - both MONOLITHIC, they export/import PersonalInfo, FilingStatus, the whole IncomeDeductions block incl. PropertyDetails, ScheduleBP, LTCG112A, TaxExmpIntIncDtls and TaxComputation for all five inccore screens and cannot be split without splitting a function; chkInc; reg({id:'inc',eng:engInc,exp:expInc,imp:impInc,order:20})."
+    },
+    {
+      "out": "src/36_sec_hp.js",
+      "ranges": [[3059, 3130], [3532, 3542], [3562, 3563]],
+      "desc": "Section 'hp' (House property, IncomeDeductions.PropertyDetails, max 2 properties): secHP, chkHP, reg({id:'hp',order:22}). No eng/exp/imp of its own - HP is computed in engInc and exported by expInc."
+    },
+    {
+      "out": "src/37_sec_tax.js",
+      "ranges": [[3131, 3168], [3543, 3551], [3564, 3567]],
+      "desc": "Section 'tax' (Part B/D: GTI -> VI-A -> TI -> slab tax -> 87A -> cess -> 234A/B/C/F -> liability): secTax, chkTax, reg({id:'tax',eng:engTax,order:80}). No exp/imp of its own - TaxComputation is written by expInc."
+    },
+    {
+      "out": "src/38_paidbank_state.js",
+      "ranges": [[3568, 3619]],
+      "desc": "Prelude of the 'paidbank' builder (owns 2 screens: paid/bank): builder banner and the shared namespaces S.paid{tds1,tds2,tds3,tcs,it}, S.bank[], S.ver, S.trp plus SEED rows for paid.tds2/paid.tds3/paid.tcs/bank. Must load before 40 and 41."
+    },
+    {
+      "out": "src/40_sec_paid.js",
+      "ranges": [[3620, 3705], [3714, 3980], [4197, 4203]],
+      "desc": "Section 'paid' (Taxes paid - TDS1/TDS2(i)/TDS2(ii)/TCS/IT challans): the TDS code tables (TDSSEC_P4 59-code enum, TDSSEC_CODES, SAL_CODES, DEDYR2, DEDYR3, yrLbl, TDS2_HEADS, TDS3_HEADS, TDS_HEAD_P4); engPaid; secPaid; expPaid; impPaid; chkPaid; the REGISTER banner (4197-4199) and reg({id:'paid',order:60})."
+    },
+    {
+      "out": "src/41_sec_bank.js",
+      "ranges": [[3706, 3713], [3981, 4196], [4204, 4208]],
+      "desc": "Section 'bank' (Bank accounts, refund, verification, TRP): the ACCT_P4 and VCAP_P4 code tables; engBank (order 95, last - computes balance payable / refund into S.C.int for the footer band); secBank; expBank; impBank; chkBank; reg({id:'bank',order:95})."
+    },
+    {
+      "out": "src/60_rules.js",
+      "ranges": [[459, 471]],
+      "desc": "runRules(I,S_) - the Category A/D rule runner that aggregates every _RULEBATCHES closure with its A()/Dd() collectors - plus the auditRules(b) stub. Must load before 90_wiring's typeof fallbacks."
+    },
+    {
+      "out": "src/61_rules_fix01.js",
+      "ranges": [[472, 564]],
+      "desc": "ruleset() batch - validation-rule FIX batch 01 (serials 10,15,30,37,51,67,68,72,80,81,83,84,86,87,89,90,92,93,99,100): Chapter VI-A claimed-vs-allowed and 44AD/44ADA gating."
+    },
+    {
+      "out": "src/61_rules_fix02.js",
+      "ranges": [[565, 719]],
+      "desc": "ruleset() batch - validation-rule FIX batch 02; paths from the inccore/paidbank exporters, incl. presumptive 44AD/44ADA/44AE checks."
+    },
+    {
+      "out": "src/61_rules_fix03.js",
+      "ranges": [[720, 842]],
+      "desc": "ruleset() batch - validation-rule FIX batch 03; presumptive-income and taxes-paid enforcement."
+    },
+    {
+      "out": "src/61_rules_fix04.js",
+      "ranges": [[843, 963]],
+      "desc": "ruleset() batch - validation-rule FIX batch 04; flat ITR-4 schema keys as written by the inccore/ded exporters."
+    },
+    {
+      "out": "src/61_rules_fix05.js",
+      "ranges": [[964, 1052]],
+      "desc": "ruleset() batch - validation-rule FIX batch 05; assertions written so an empty/lawful return never fires."
+    },
+    {
+      "out": "src/61_rules_fix06.js",
+      "ranges": [[1053, 1183]],
+      "desc": "ruleset() batch - validation-rule FIX batch 06; includes further 44AD/44ADA/44AE threshold checks."
+    },
+    {
+      "out": "src/61_rules_fix07.js",
+      "ranges": [[1184, 1221]],
+      "desc": "ruleset() batch - validation-rule FIX batch 07; TDSSection short-code checks (non-resident sections barring ITR-4 eligibility)."
+    },
+    {
+      "out": "src/61_rules_g0.js",
+      "ranges": [[1222, 1441]],
+      "desc": "ruleset() batch g0 - Category-A validation rules (Phase 6 rules-enforcer), the largest general batch; regime-aware, all reads guarded."
+    },
+    {
+      "out": "src/61_rules_g1.js",
+      "ranges": [[1442, 1684]],
+      "desc": "ruleset() batch g1 - Category-A validation rules, disjoint from g0 (excluded serials logged in rules_class_g1.json)."
+    },
+    {
+      "out": "src/61_rules_g2.js",
+      "ranges": [[1685, 1844]],
+      "desc": "ruleset() batch g2 - Category-A rules over AllwncExemptUs10Dtls, PropertyDetails, ScheduleTCS, ScheduleTDS3Dtls, Schedule80E/80EE/80EEB and GoodsDtlsUs44AE."
+    },
+    {
+      "out": "src/90_wiring.js",
+      "ranges": [[4209, 4260]],
+      "desc": "Form wiring: SECS (SCREEN_ORDER mapped over _SECREG, last registration per id wins) - evaluated at load, so this MUST come after every reg() call; _ITRKEY; compute() (order-sorted engine dispatch + footer contract defaults); engChecks(); buildReturn() (deep(SKEL) + exp dispatch); importReturn() (imp dispatch); typeof fallbacks for runRules/auditRules."
+    },
+    {
+      "out": "src/95_shell_core.js",
+      "ranges": [[4261, 4380]],
+      "desc": "YUKTI shared shell part 1 (form-agnostic): FORM, $, dmy, the DOMContentLoaded title wiring, DUE/YREND/DF; numeric+format helpers N,R,F,RS,CR,st0,TRASH; path helpers get/set; date helpers D,DISP,ISO,MPART,HOLD,FYof,age; regime helpers isNew/senior/superSr; regexes PAN_RE,VPAN,TAN_RE,IFSC_RE,MAIL,BSR,AADH; markup helpers note,sub,formNote,cell,esc,nz; renderers row,inp,dte,sel,grid,card,blk,fold. Physically last in the source and must stay last - everything above calls it at runtime only."
+    },
+    {
+      "out": "src/96_shell_paint.js",
+      "ranges": [[4381, 4429]],
+      "desc": "YUKTI shared shell part 2: checksFor(id), paint(keep) (rebuilds the sheet from SECS), band() (footer totals), spy() (scroll spy) and goTo(id)."
+    },
+    {
+      "out": "src/97_shell_events.js",
+      "ranges": [[4430, 4537]],
+      "desc": "YUKTI shared shell part 3: commit(t) (field commit, PIN->state and IFSC->bank lookups, full-repaint trigger list), the delegated input/change/click handlers, the wrap scroll listener (registered twice at 4499/4500 in the source), download(), saveFile() + b_save listener, deepFind(), importFile() (working-file vs ITR-JSON branch, calls afterOpen()), filepick/b_open listeners (b_open registered twice at 4536/4537)."
+    },
+    {
+      "out": "src/98_shell_export.js",
+      "ranges": [[4538, 4598]],
+      "desc": "YUKTI shared shell part 4 and bootstrap: rule helpers RG/RSUM/REQ/RDR; export gate deep/put/n0/sg/sv/auditShape; ITR-4 signing constants HASH_KEY='HZX4oKH11zARYIb2', HASH_ITER=1988 and computeDigest() (HMAC-SHA256 iterated); exportJSON() (checks -> auditShape -> auditRules -> runRules Cat A/D gate -> digest -> download); rulesPanel(); the b_json listener and the initial paint() call that boots the form."
+    }
+  ]
+}

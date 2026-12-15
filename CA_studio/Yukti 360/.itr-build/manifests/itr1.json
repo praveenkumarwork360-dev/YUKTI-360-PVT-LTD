@@ -1,0 +1,157 @@
+{
+  "form": "ITR-1",
+  "sourceFile": "Yukti_ITR1 Final.html",
+  "totalLines": 7161,
+  "scriptStart": 243,
+  "scriptEnd": 7161,
+  "styleStart": 5,
+  "styleEnd": 218,
+  "sections": ["who", "ret", "sal", "hp", "os", "ded", "ei", "tax", "paid", "bank"],
+  "notes": [
+    "totalLines is 7161, not 7160: the final line has no trailing newline so `wc -l` under-reports by one.",
+    "Line 5 is the bare `<style>` open tag and line 218 is `</style></head><body>` (a mixed line); both stay in index.html, which must re-point them at styles.css.",
+    "Line 243 is `<script>` and line 7161 is `</script></body></html>`; both stay in index.html, which must replace them with the ordered <script src> list.",
+    "Modules are listed in a VALID EXECUTION ORDER, which is the source file's own order: rule batches load BEFORE the section builders. The load order documented in the code comment (30_sec_* before 60_rules) also works, because rule batches only call ruleset() (needs 08_registry) and section files only call reg() (needs 08_registry). Either order is safe; this one is the one already proven by the bundle.",
+    "No genuine src/20_shared.js exists. Cross-section shared helpers live in two places only: src/08_registry.js (reg, pf, ruleset) and src/95_shell.js (N, R, F, RS, CR, st0, esc, get, set, put, RG, RSUM, REQ, row, inp, sel, grid, card, blk, fold, note, sub, cell, paint...). Every one of those is referenced only from inside function bodies, so the TDZ on the shell's top-level `const` declarations is never hit despite the shell loading last.",
+    "src/95_shell.js is split out from src/90_wiring.js deliberately: lines 6820-7160 are banner-marked 'YUKTI SHELL - shared by every form. Do not edit per form.' 90_wiring.js is the ITR-1-specific part (SECS, compute, engChecks, buildReturn, importReturn).",
+    "src/90_wiring.js lines 6817-6818 contain conditional function declarations guarding runRules/auditRules. They are inert while src/60_rules.js is present; if 60_rules.js is ever dropped from the bundle the rule engine silently degrades to returning [].",
+    "src/10_state.js ends with a top-level array-literal .forEach(...reg(...)) bootstrap at lines 541-552 that registers a placeholder for all 10 sections. The real section files re-register the same ids later and 90_wiring resolves each id to the LAST registration (`.pop()`), so the section files MUST concatenate after 10_state.js.",
+    "src/30_sec_ret.js owns function cell2() (line 5504) - it looks like a generic helper name but is used only inside that section (lines 5337, 5410, 5426). Safe to keep in the ret module.",
+    "Pre-existing bundle artifacts to preserve verbatim, not 'fix': duplicated event-listener registrations at lines 7058/7059 (wrap scroll -> spy) and 7098/7099 (b_open -> filepick). rulesPanel() (line 7150) is defined but never called.",
+    "Section blocks appear in the file in ALPHABETICAL id order (bank, ded, ei, hp, os, paid, ret, sal, tax, who), which is not the screen order. SCREEN_ORDER (line 305) drives the UI; per-section `order`/`corder` keys in each reg() drive screen and compute order.",
+    "Each section block is self-contained: its own const code tables, then eng<Id>/sec<Id>/exp<Id>/imp<Id>/chk<Id>, then its reg({...}) as the final statement, always followed by a blank line before the next banner. All 10 section cuts land on that blank line.",
+    "The 8 rule batches are each exactly one `ruleset(function(I,S_,A,Dd){...});` statement preceded by its banner. Batches enc_01..enc_07 are Category A (serials A1-A339); enc_08 is Category D (serials D1-D9, a separate numbering sequence)."
+  ],
+  "modules": [
+    {
+      "out": "index.html",
+      "ranges": [[1, 5], [218, 243], [7161, 7161]],
+      "desc": "doctype/head/title + <style> open tag; </style></head><body> + header, rail, main, footer, hidden filepick + <script> open tag; closing </script></body></html>. Splitter must swap line 5 + 218 for a <link rel=stylesheet> and line 243 + 7161 for the ordered <script src> list."
+    },
+    {
+      "out": "styles.css",
+      "ranges": [[6, 217]],
+      "desc": "all CSS: :root custom properties, layout (top bar, rail, sheet, band), row/grid/card/fold components, table styles, the @media(max-width:900px) block."
+    },
+    {
+      "out": "src/00_form.js",
+      "ranges": [[244, 289]],
+      "desc": "scaffold banner; window.FORM (id/name/ay/sw SW10000000/due 2026-07-31); code tables PIN2ST (PIN first-two -> state code) and BANK (IFSC first-four -> bank name)."
+    },
+    {
+      "out": "src/08_registry.js",
+      "ranges": [[290, 319]],
+      "desc": "_SECREG array; SCREEN_ORDER (who,ret,sal,hp,os,ded,ei,tax,paid,bank); reg(o); pf(o,p,v) put-alias; _RULEBATCHES array; ruleset(fn)."
+    },
+    {
+      "out": "src/10_state.js",
+      "ranges": [[320, 553]],
+      "desc": "const S (working state: meta, pi, fs, bank[], ver, open, C); const SEED={}; const SKEL (the full ITR1 required-key skeleton object literal, lines 359-530, terminated by the bare `;` on 530); the 10-section placeholder reg() bootstrap forEach (541-552)."
+    },
+    {
+      "out": "src/60_rules.js",
+      "ranges": [[554, 631]],
+      "desc": "rule driver: runRules(I,S_) with per-rule try/catch fire()/A()/Dd() collectors dispatching over _RULEBATCHES; auditRules(b), the form's own arithmetic self-audit on the built return."
+    },
+    {
+      "out": "src/61_rules_enc_01.js",
+      "ranges": [[632, 896]],
+      "desc": "Category-A batch enc_01, serials A1-A50: Chapter VI-A ceilings (80C/80CCD/80DDB/80TTA/80TTB), VI-A totals, Part-B tax roll-ups, 80G opening checks, exempt income, house property, Other Sources single-selects."
+    },
+    {
+      "out": "src/61_rules_enc_02.js",
+      "ranges": [[897, 1167]],
+      "desc": "Category-A batch enc_02, serials A51-A100: Other-Sources head roll-up + 57(iia), salary head + section-10 allowances (A57-A77), Schedule 80G buckets (A78-A88), 80GGA (A89-A94), Schedule IT/TDS/TCS totals and caps (A95-A100)."
+    },
+    {
+      "out": "src/61_rules_enc_03.js",
+      "ranges": [[1168, 1487]],
+      "desc": "Category-A batch enc_03, serials A101-A150: taxes-paid/TDS/TCS reconciliation and refund identities, standard deduction 16(ia), VI-A ceilings and bars, Schedule 80D age ladder, 80G, Part-B roll-up, exempt income, new-regime VI-A bar, section-10(14) bars."
+    },
+    {
+      "out": "src/61_rules_enc_04.js",
+      "ranges": [[1488, 1765]],
+      "desc": "Category-A batch enc_04, serials A151-A200: NEW-regime 'must be 0' bars for Chapter VI-A and salary exempt allowances, new-regime GTI identities, old-regime salary caps, exempt-income single-select, 80D senior gates, 87A rebate ceilings, 80GGC, 80U."
+    },
+    {
+      "out": "src/61_rules_enc_05.js",
+      "ranges": [[1766, 2073]],
+      "desc": "Category-A batch enc_05, serials A201-A250: 80U/80DD flat amounts, salary/regime gates, exempt LTCG 112A, 80EE/80EEA/80EEB housing-loan checks, supporting-detail requirements, 80D premium-row reconciliation, Schedule-VIA and schedule-row sum identities, house-property 24(b) per property."
+    },
+    {
+      "out": "src/61_rules_enc_06.js",
+      "ranges": [[2074, 2347]],
+      "desc": "Category-A batch enc_06, serials A251-A300: 80EE/80EEB loan schedules, Schedule 80D presence + insurer details, new-regime schedule bar, section-192 mis-selection in TDS2/TDS3, Schedule EA 10(13A) HRA, 10(10)/EIC allowances, per-property house property, VI-A allowed<=entered, LTCG 112A identity, representative assessee."
+    },
+    {
+      "out": "src/61_rules_enc_07.js",
+      "ranges": [[2348, 2547]],
+      "desc": "Category-A batch enc_07, serials A301-A339: new-regime exempt-allowance bar, 80CCC row-sum + PRAN gates, the ExemptIncAgriOthUs10 single-select drop-downs and 10(32) bar, Schedule 80G donee rows, 80GGC, representative assessee, HP co-ownership and unrealised rent, Part A secondary address."
+    },
+    {
+      "out": "src/61_rules_enc_08.js",
+      "ranges": [[2548, 2648]],
+      "desc": "Category-D advisory batch enc_08, serials D1-D9 (separate numbering from Category A): relief u/s 89(1)/Form 10E, special-rate and not-applicable TDS codes in Schedule TDS2 and TDS3 (26QB), TDS on salary <= gross salary."
+    },
+    {
+      "out": "src/30_sec_bank.js",
+      "ranges": [[2649, 2909]],
+      "desc": "section 'bank' (screen 95, corder 95): ACCT1/VCAP1/BFLAG1 tables, _verToday1, _refundFig1, _bkValid1, engBank, secBank, expBank, impBank, chkBank, reg() at 2905-2908. Refund bank accounts + Verification."
+    },
+    {
+      "out": "src/30_sec_ded.js",
+      "ranges": [[2910, 3839]],
+      "desc": "section 'ded' (screen 60, corder 50) - the largest module: DED_* code tables (state, disability, disease, 80DDB user, senior flags, id type, loan source, 80GGA clause, 80C kind), ded_* helpers, ded_80D, ded_80G, engDed, secDed, ded_80DinsGrid/ded_loanGrid/ded_gGrid renderers, DED_KEYS, expDed, ded_80Dtouched, impDed, chkDed, reg() at 3836-3838."
+    },
+    {
+      "out": "src/30_sec_ei.js",
+      "ranges": [[3840, 4040]],
+      "desc": "section 'ei' (screen 70, corder 28): EICAT1/EISUB1/EIDESC1/EIAGRI1 tables, _eiValid1, engEi, secEi, expEi, impEi, chkEi, reg() at 4036-4039. Schedule EI exempt income."
+    },
+    {
+      "out": "src/30_sec_hp.js",
+      "ranges": [[4041, 4392]],
+      "desc": "section 'hp' (screen 40, corder 40): _HP_OWNER/_HP_TYPE/_HP_LOAN/_HP_YN/_HP_STATE/_HP_STATECODES, _hpIsOld/_hpIsNew/_hpProp, engHP, secHP, expHP, impHP, chkHP, reg() at 4388-4391. PropertyDetails[] + head total."
+    },
+    {
+      "out": "src/30_sec_os.js",
+      "ranges": [[4393, 4646]],
+      "desc": "section 'os' (screen 50, corder 44): OS_NAT/OS_NAT_SET/OS_QTR tables, os_regOld, engOs, secOs, expOs, impOs, chkOs, reg() at 4640-4645. Other sources incl. quarterly dividend."
+    },
+    {
+      "out": "src/30_sec_paid.js",
+      "ranges": [[4647, 5102]],
+      "desc": "section 'paid' (screen 80, corder 92 - runs after 'tax'): PD_TDSSEC/PD_TDS3SEC/PD_DEDYR tables, _pdRegNew/_pdSenior/_pdSuper/_pdAge60/_pdFiled/_pdLate/_pdRetSec/_pdDivQtr, engPaid, secPaid, expPaid, impPaid, chkPaid, reg() at 5098-5101. TDS1/TDS2/TDS3/TCS/challans + 234A/B/C/F interest."
+    },
+    {
+      "out": "src/30_sec_ret.js",
+      "ranges": [[5103, 5769]],
+      "desc": "section 'ret' (screen 20, corder 12): RET1_* tables (filing sections, valid/blocked sets, opt-out, seventh-proviso clauses, 139(8A) reasons/periods, RET1_140B_RATE, due date), engRet (regime master-gate + full PartB-ATI 140B computation), secRet, local helper cell2 (5504), expRet, impRet, chkRet, reg() at 5764-5768."
+    },
+    {
+      "out": "src/30_sec_sal.js",
+      "ranges": [[5770, 6067]],
+      "desc": "section 'sal' (screen 30, corder 30): _SAL_ALW/_SAL_ALW_NEW/_SAL_METRO tables, _salIsOld/_salIsNew/_salEmpcat/_salGovt, engSal, secSal, expSal, impSal, chkSal, reg() at 6064-6066. Salary block + Schedule EA 10(13A)."
+    },
+    {
+      "out": "src/30_sec_tax.js",
+      "ranges": [[6068, 6336]],
+      "desc": "section 'tax' (screen 90, corder 90 - runs before 'paid'): TX_SLAB_NEW/OLD/SR/SSR slab tables, _txSlab, _txRegNew, _txSenior, _txSuper, _txLtcg, engTax, secTax, expTax, impTax, chkTax, reg() at 6333-6335. ITR1_TaxComputation + 112A."
+    },
+    {
+      "out": "src/30_sec_who.js",
+      "ranges": [[6337, 6749]],
+      "desc": "section 'who' (screen 10, corder 10): WHO1_SWVER/SWBY/INTCITY/FORMDESC/EMPCAT/YN/RESSTATUS/STATE/COUNTRY/AGEREF constants, engWho, secWho, expWho, impWho, chkWho, reg() at 6743-6748. CreationInfo + Form_ITR1 + PersonalInfo."
+    },
+    {
+      "out": "src/90_wiring.js",
+      "ranges": [[6750, 6819]],
+      "desc": "ITR-1 wiring: const SECS built from SCREEN_ORDER over _SECREG (last registration wins - MUST run after every section file); compute() 2-pass fixpoint over engines in corder; engChecks(); buildReturn(); importReturn(); the runRules/auditRules typeof guards."
+    },
+    {
+      "out": "src/95_shell.js",
+      "ranges": [[6820, 7160]],
+      "desc": "the shared YUKTI shell (banner says do not edit per form): const FORM/$/dmy/DUE, numeric+format helpers N/R/F/RS/CR/st0/esc/nz, get/set, date helpers D/DISP/ISO/MPART/HOLD/FYof/age, isNew/senior/superSr, regexes, renderers note/sub/cell/row/inp/dte/sel/grid/card/blk/fold/checksFor, paint/band/spy/goTo, section 9 EVENTS commit + input/change/click delegates and scroll listeners (7009-7059), download/saveFile, deepFind/importFile, filepick+b_open listeners, RG/RSUM/REQ/RDR/deep/put/n0/sg/sv, auditShape, HASH_KEY+computeDigest, async exportJSON, rulesPanel, b_json listener, and the boot call paint() at 7159."
+    }
+  ]
+}

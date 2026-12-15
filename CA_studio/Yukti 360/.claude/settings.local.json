@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -noE \".{0,60}loadData[^a-zA-Z].{200}\" itr1-full.html)",
+      "Bash(grep -noE \"\\(parent\\\\.postMessage|window\\\\.parent\\\\.postMessage|e\\\\.data\\\\?\\\\.type|event\\\\.data\\\\?\\\\.type|e\\\\.data\\\\.type|msg\\\\.type\\)[^;]{0,120}\" itr1-full.html)",
+      "Bash(grep -noE \".{0,40}\\(ca_tax_bridge|CA_TAX|HYDRATE_ITR|TAX_DATA_UPDATED|prefillFromBridge|__CA\\).{0,60}\" itr1-full.html)",
+      "Bash(grep -o 'id=\"cl_status\".\\\\{0,400\\\\}' itr1.html)",
+      "Bash(grep -o 'id=\"asr_status\".\\\\{0,400\\\\}' itr1.html)"
+    ]
+  }
+}

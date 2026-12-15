@@ -1,0 +1,68 @@
+
+> ca-software@0.1.0 dev
+> vite
+
+
+  VITE v6.4.1  ready in 1257 ms
+
+  ➜  Local:   http://localhost:3000/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+3:09:34 pm [vite] (client) hmr update /src/app/globals.css
+3:09:34 pm [vite] (client) hmr update /src/app/globals.css
+3:09:56 pm [vite] (client) hmr update /src/app/globals.css
+3:11:29 pm [vite] (client) hmr update /src/components/formats/CashBookFormat.tsx, /src/app/globals.css
+3:11:29 pm [vite] (client) page reload src/components/gst/LedgersPanel.tsx
+3:11:30 pm [vite] (client) hmr update /src/app/companies/SignUpForm.tsx, /src/app/globals.css
+3:11:30 pm [vite] (client) hmr update /src/components/layout/Sidebar.tsx, /src/app/globals.css
+3:11:30 pm [vite] (client) hmr update /src/app/globals.css
+3:11:30 pm [vite] (client) hmr update /src/app/company/[id]/layout.tsx, /src/app/globals.css
+3:11:30 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/trial-balance/page.tsx
+3:11:30 pm [vite] (client) page reload src/lib/gst/hsnLookup.ts
+3:11:30 pm [vite] (client) page reload src/components/invoices/document-wizard/sections/HsnField.tsx
+3:11:30 pm [vite] (client) hmr update /src/app/globals.css
+3:11:30 pm [vite] (client) hmr update /src/components/export/ExportButtons.tsx, /src/app/globals.css
+3:11:30 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/layout.tsx, /src/components/layout/Header.tsx, /src/components/layout/Sidebar.tsx, /src/components/layout/ShortcutHelp.tsx, /src/components/company/QuickOpen.tsx
+3:11:30 pm [vite] (client) hmr update /src/app/globals.css
+3:11:30 pm [vite] (client) hmr update /src/components/layout/ShortcutHelp.tsx, /src/app/globals.css
+3:11:30 pm [vite] (client) page reload src/components/invoices/document-wizard/DocumentWizard.tsx
+3:11:30 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/settings/page.tsx
+3:12:42 pm [vite] (client) hmr update /src/components/layout/Sidebar.tsx, /src/app/globals.css
+3:12:42 pm [vite] (client) page reload src/lib/gst/hsnLookup.ts
+3:12:42 pm [vite] (client) page reload src/components/invoices/document-wizard/sections/HsnField.tsx
+3:12:42 pm [vite] (client) hmr update /src/app/globals.css
+3:12:42 pm [vite] (client) page reload src/components/invoices/document-wizard/DocumentWizard.tsx
+3:12:42 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/layout.tsx, /src/components/layout/Header.tsx, /src/components/layout/Sidebar.tsx, /src/components/layout/ShortcutHelp.tsx, /src/components/company/QuickOpen.tsx
+3:12:43 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/settings/page.tsx
+3:13:31 pm [vite] (client) hmr update /src/app/globals.css
+3:17:06 pm [vite] (client) hmr update /src/app/globals.css
+3:17:06 pm [vite] (client) hmr update /src/app/globals.css
+3:17:06 pm [vite] (client) page reload src/components/invoices/document-wizard/DocumentWizard.tsx
+3:17:06 pm [vite] (client) page reload src/components/invoices/document-wizard/sections/HsnField.tsx
+3:17:06 pm [vite] (client) hmr update /src/components/layout/Sidebar.tsx, /src/app/globals.css
+3:17:06 pm [vite] (client) page reload src/lib/gst/hsnLookup.ts
+3:17:06 pm [vite] (client) hmr update /src/app/globals.css
+3:17:06 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/layout.tsx, /src/components/layout/Header.tsx, /src/components/layout/Sidebar.tsx, /src/components/layout/ShortcutHelp.tsx, /src/components/company/QuickOpen.tsx
+3:17:06 pm [vite] (client) hmr update /src/app/company/[id]/settings/page.tsx, /src/app/globals.css
+3:22:05 pm [vite] (client) hmr update /src/app/globals.css
+3:22:33 pm [vite] (client) page reload _yk_chamfer.mjs
+3:54:09 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/layout.tsx, /src/components/layout/Header.tsx, /src/components/layout/Sidebar.tsx, /src/components/layout/ShortcutHelp.tsx, /src/components/company/QuickOpen.tsx
+3:54:11 pm [vite] (client) hmr update /src/app/globals.css, /src/app/company/[id]/layout.tsx, /src/components/layout/Header.tsx, /src/components/layout/Sidebar.tsx, /src/components/layout/ShortcutHelp.tsx, /src/components/company/QuickOpen.tsx
+3:54:55 pm [vite] (client) hmr update /src/components/layout/Sidebar.tsx, /src/app/globals.css
+3:55:49 pm [vite] (client) page reload _yk_apply.mjs
+3:55:49 pm [vite] (client) page reload _yk_edits8.json
+3:58:53 pm [vite] (client) hmr update /src/app/globals.css
+4:01:49 pm [vite] (client) hmr update /src/app/globals.css
+4:12:55 pm [vite] (client) hmr update /src/components/formats/CashBookFormat.tsx, /src/app/globals.css
+4:14:22 pm [vite] (client) page reload _yk_apply.mjs
+4:14:38 pm [vite] (client) hmr update /src/app/companies/create/page.tsx, /src/app/globals.css
+4:14:56 pm [vite] (client) page reload _yk_apply.mjs
+4:14:56 pm [vite] (client) page reload _yk_edits9.json
+4:15:07 pm [vite] (client) hmr update /src/app/companies/create/page.tsx, /src/app/globals.css
+4:33:48 pm [vite] (client) page reload _yk_apply.mjs
+4:33:48 pm [vite] (client) page reload _yk_apply.mjs
+4:33:49 pm [vite] (client) hmr update /src/app/companies/create/page.tsx, /src/app/globals.css
+4:33:49 pm [vite] (client) hmr update /src/app/companies/create/page.tsx, /src/app/globals.css
+4:34:09 pm [vite] (client) page reload _yk_apply.mjs
+4:34:09 pm [vite] (client) page reload _yk_edits10.json
+4:34:09 pm [vite] (client) page reload _yk_edits11.json
