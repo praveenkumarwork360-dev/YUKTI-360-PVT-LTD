@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const OUT = process.env.OUT_DIR;
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 1.5 });
+const p = await ctx.newPage();
+const errs = [];
+p.on('pageerror', e => errs.push(e.message));
+const resp = await p.goto('https://yukti-360.onrender.com', { waitUntil: 'networkidle', timeout: 45000 });
+await p.waitForTimeout(3500);
+console.log('status:', resp.status(), '| url:', p.url(), '| title:', await p.title());
+await p.screenshot({ path: `${OUT}/live-home.png` });
+console.log('pageerrors:', errs.length, errs.slice(0,3).join(' | '));
+await b.close();
