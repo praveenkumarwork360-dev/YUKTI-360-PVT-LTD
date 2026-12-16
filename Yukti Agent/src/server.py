@@ -7,8 +7,9 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from groq import Groq
 
-from config import GROQ_API_KEY, GROQ_MODEL, SERVER_HOST, SERVER_PORT, CHROMA_DIR
+from config import GROQ_API_KEY, GROQ_MODEL, SERVER_HOST, SERVER_PORT
 from retriever import retrieve
+from vectorstore import DB_PATH
 from prompt import build_prompt
 
 app = FastAPI(title='Yukti Agent')
@@ -37,9 +38,7 @@ class ChatResponse(BaseModel):
 
 @app.get('/api/health')
 def health():
-    has_db = os.path.exists(CHROMA_DIR) and any(
-        f.endswith('.sqlite3') for f in os.listdir(CHROMA_DIR)
-    ) if os.path.exists(CHROMA_DIR) else False
+    has_db = os.path.exists(DB_PATH)
     return {
         'status': 'ok',
         'model': GROQ_MODEL,
