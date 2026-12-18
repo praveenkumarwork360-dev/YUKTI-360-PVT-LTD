@@ -294,7 +294,7 @@ async function callGemini(
 
   if (!response.ok) {
     const errText = await response.text();
-    throw new Error(`Gemini API error: ${response.status} - ${errText}`);
+    throw new Error(`Aleza model error: ${response.status} - ${errText}`);
   }
 
   const data = await response.json();
@@ -310,7 +310,7 @@ function parseGeminiResponse(data: Record<string, unknown>): {
 } {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const candidate = (data.candidates as any)?.[0];
-  if (!candidate) throw new Error('No response from Gemini');
+  if (!candidate) throw new Error('No response from the Aleza model');
 
   const parts: GeminiPart[] = candidate.content?.parts || [];
   let text = '';

@@ -219,7 +219,7 @@ export function CarpPanel({ open, onClose, width, onWidthChange }: CarpPanelProp
       const friendlyError = raw.includes('quota') || raw.includes('rate') || raw.includes('limit') || raw.includes('429')
         ? 'Hey CA, you\'ve reached the usage limit for now. Please wait a minute and try again.'
         : raw.includes('api key') || raw.includes('auth') || raw.includes('401') || raw.includes('403')
-        ? 'There\'s a connection issue with the AI service. Please check your API key in Settings.'
+        ? 'Aleza\'s local model isn\'t responding. Make sure the Ollama app is running, then try again.'
         : raw.includes('network') || raw.includes('fetch') || raw.includes('offline')
         ? 'Looks like there\'s a network issue. Please check your connection and try again.'
         : 'Something went wrong on our end. Please try again in a moment.';

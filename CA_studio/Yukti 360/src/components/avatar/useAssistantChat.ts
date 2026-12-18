@@ -32,7 +32,8 @@ function loadThread(companyId: string): ThreadMessage[] {
     const raw = localStorage.getItem(threadKey(companyId));
     const arr = raw ? JSON.parse(raw) : [];
     return Array.isArray(arr)
-      ? arr.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+      // Error replies are for the moment they happen: don't bring a stale one back after a reload.
+      ? arr.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && !m.error)
       : [];
   } catch {
     return [];
@@ -63,7 +64,7 @@ function friendlyError(err: unknown): string {
   if (raw.includes('quota') || raw.includes('rate') || raw.includes('limit') || raw.includes('429'))
     return "You've reached the usage limit for now. Please wait a minute and try again.";
   if (raw.includes('api key') || raw.includes('auth') || raw.includes('401') || raw.includes('403') || raw.includes('missing'))
-    return "There's a connection issue with the AI service. Please check the API key in Settings.";
+    return "Aleza's local model isn't responding. Make sure the Ollama app is running, then try again.";
   if (raw.includes('network') || raw.includes('fetch') || raw.includes('offline'))
     return "Looks like there's a network issue. Please check your connection and try again.";
   return 'Something went wrong on our end. Please try again in a moment.';
@@ -167,7 +168,8 @@ export function useAssistantChat(
     window.clearTimeout(settleTimer.current);
     a?.setExpression('thinking');
 
-    const history: CarpMessage[] = messages.map((m) => ({
+    // Error notices are UI text, not things Aleza said: keep them out of the model's history.
+    const history: CarpMessage[] = messages.filter((m) => !m.error).map((m) => ({
       id: m.id, role: m.role, content: m.content, timestamp: m.timestamp,
     }));
     append({ id: crypto.randomUUID(), role: 'user', content: text, timestamp: Date.now() });
