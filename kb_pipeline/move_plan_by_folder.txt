@@ -1,0 +1,767 @@
+
+E:\YUKTI\corpus_active\Accounting   [75 files, 2720 pages]
+   93933bos-aps6170-annex1-m1.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93934bos-aps6170-ip-m1.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93935bos-aps6170-ch1u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93936bos-aps6170-ch1u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93937bos-aps6170-ch1u3.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93938bos-aps6170-ch1u4.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93939bos-aps6170-ch1u5.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93940bos-aps6170-ch1u6.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93941bos-aps6170-ch1u7.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93942bos-aps6170-ch2u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93943bos-aps6170-ch2u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93944bos-aps6170-ch2u3.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93945bos-aps6170-ch2u4.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93946bos-aps6170-ch2u5.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93954bos-aps6170-ch2u6.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93955bos-aps6170-ch3.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93956bos-aps6170-ch4.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93957bos-aps6170-ch5.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93958bos-aps6170-ch6.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93959bos-aps6170-ch7u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93960bos-aps6170-ch7u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94004bos-aps6170-ch8.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94005bos-aps6170-ch9.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94006bos-aps6170-ch10-annex.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94007bos-aps6170-ch10u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94008bos-aps6170-ch10u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94009bos-aps6170-ch10u3.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94010bos-aps6170-ch10u4.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94011bos-aps6170-ch10u5.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94012bos-aps6170-ch10u6.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94013bos-aps6170-ch11u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94014bos-aps6170-ch11u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94015bos-aps6170-ch11u3.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94016bos-aps6170-ch11u4.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94021bos-aps6170-ch11u5.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94022bos-aps6170-ch11u6.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94023bos-aps6170-ch11-atg.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   94024bos-aps6170-ip-m2.pdf  edition_tag=Aug2026_May2027onward  Foundation P1 Accounting [study_material]
+   93349bos-aps5886-ip-m1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93350bos-aps5886-ch1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93351bos-aps5886-ch2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93352bos-aps5886-ch3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93356bos-aps5886-ch4u4.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93357bos-aps5886-ch4u5.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93358bos-aps5886-ch4u6.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93359bos-aps5886-ch4u7.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93484bos-aps5886-ch11u1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93485bos-aps5886-ch11u2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93486bos-aps5886-ch11u2-annex.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93487bos-aps5886-ch12.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93488bos-aps5886-ch13.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93489bos-aps5886-ch14.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93490bos-aps5886-ch15.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93491bos-aps5886-ip-m3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93641bos-aps5886-ch5u1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93642bos-aps5886-ch5u2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93643bos-aps5886-ch5u3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93644bos-aps5886-ch5u4.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93645bos-aps5886-ch5u5.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93646bos-aps5886-ch5u6.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93647bos-aps5886-ch5u7.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93648bos-aps5886-ch6u1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93649bos-aps5886-ch6u2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93650bos-aps5886-ch7u1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93651bos-aps5886-ch7u2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93652bos-aps5886-ch7u3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93653bos-aps5886-ch7u4.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93654bos-aps5886-ch8u1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93655bos-aps5886-ch8u2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93662bos-aps5886-ch9u1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93663bos-aps5886-ch9u2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93664bos-aps5886-ch10u1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93665bos-aps5886-ch10u2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93666bos-aps5886-ch10u3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+   93667bos-aps5886-ip-m2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P1 Advanced Accounting [study_material]
+
+E:\YUKTI\corpus_active\Auditing   [13 files, 1003 pages]
+   93330bos-aps5884-ip-m1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93331bos-aps5884-ip-m2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93332bos-aps5884-ch1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93333bos-aps5884-ch2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93334bos-aps5884-ch3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93335bos-aps5884-ch4.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93336bos-aps5884-ch5.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93337bos-aps5884-ch6.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93338bos-aps5884-ch7.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93339bos-aps5884-ch8.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93340bos-aps5884-ch9.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93341bos-aps5884-ch10.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+   93342bos-aps5884-ch11.pdf  edition_tag=Jul2026_May2027onward  Intermediate P5 Auditing and Ethics [study_material]
+
+E:\YUKTI\corpus_active\Corporate_Law   [18 files, 937 pages]
+   93466bos-aps5940-p2-ch1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93467bos-aps5940-p2-ch2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93468bos-aps5940-p2-ch3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93469bos-aps5940-p2-ch4.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93470bos-aps5940-p2-ch5.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93471bos-aps5940-p2-ch6.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93472bos-aps5940-p2-ch7.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93473bos-aps5940-p2-ch8.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93474bos-aps5940-p2-ch9.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93475bos-aps5940-p2-ch10.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93476bos-aps5940-p2-ch11.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93477bos-aps5940-p2-ch12.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93478bos-aps5940-p2-ip-m1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93479bos-aps5940-p2-ip-m2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93480bos-aps5940-p2-ip-m3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93481bos-aps5940-p2-olc1.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93482bos-aps5940-p2-olc2.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+   93483bos-aps5940-p2-olc3.pdf  edition_tag=Jul2026_May2027onward  Intermediate P2 Corporate and Other Laws [study_material]
+
+E:\YUKTI\corpus_active\Foundation_Law   [21 files, 626 pages]
+   93741bos-aps6083-p2-ip.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93742bos-aps6083-p2-ch1.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93743bos-aps6083-p2-ch2u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93744bos-aps6083-p2-ch2u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93745bos-aps6083-p2-ch2u3.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93746bos-aps6083-p2-ch2u4.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93747bos-aps6083-p2-ch2u5.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93748bos-aps6083-p2-ch2u6.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93749bos-aps6083-p2-ch2u7.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93750bos-aps6083-p2-ch2u8.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93751bos-aps6083-p2-ch2u9.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93752bos-aps6083-p2-ch3u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93753bos-aps6083-p2-ch3u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93754bos-aps6083-p2-ch3u3.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93755bos-aps6083-p2-ch3u4.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93756bos-aps6083-p2-ch4u1.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93757bos-aps6083-p2-ch4u2.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93758bos-aps6083-p2-ch4u3.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93759bos-aps6083-p2-ch5.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93760bos-aps6083-p2-ch6.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+   93761bos-aps6083-p2-ch7.pdf  edition_tag=Aug2026_May2027onward  Foundation P2 Business Laws [study_material]
+
+E:\YUKTI\corpus_active\GST   [20 files, 1388 pages]
+   93618bos-aps6021-p3b-may2027-ch1.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93619bos-aps6021-p3b-may2027-ch2.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93620bos-aps6021-p3b-may2027-ch3.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93621bos-aps6021-p3b-may2027-ch4.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93622bos-aps6021-p3b-may2027-ch5.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93623bos-aps6021-p3b-may2027-ch6.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93624bos-aps6021-p3b-may2027-ch7.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93625bos-aps6021-p3b-may2027-m1-ip.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93626bos-aps6021-p3b-may2027-m1-cp.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93795bos-aps6021-p3b-may2027-m2-ip.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93796bos-aps6021-p3b-may2027-m2-cp.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93797bos-aps6021-p3b-may2027-ch8.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93798bos-aps6021-p3b-may2027-ch9.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93799bos-aps6021-p3b-may2027-ch10.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93800bos-aps6021-p3b-may2027-ch11.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93801bos-aps6021-p3b-may2027-ch12.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93802bos-aps6021-p3b-may2027-ch13.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93803bos-aps6021-p3b-may2027-ch14.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   93804bos-aps6021-p3b-may2027-ch15.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [study_material]
+   94512bos-aps6021-p3b-corrigendum.pdf  edition_tag=Jul2026_May2027-Jan2028  Intermediate P3B Goods and Services Tax [corrigendum]
+
+E:\YUKTI\corpus_active\Income_Tax   [26 files, 2094 pages]
+   Income_Tax_Act_2025_as_amended_by_FA_Act_2026.pdf  edition_tag=ITA2025_asAmendedFA2026  Bare Act Income-tax Act 2025 [bare_act]
+   93394bos-aps5909-ch1.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93395bos-aps5909-ch2.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93396bos-aps5909-ch3u1.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93397bos-aps5909-ch3u2.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93398bos-aps5909-ch3u3.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93399bos-aps5909-ch3u4.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93400bos-aps5909-ch3u5.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93401bos-aps5909-ch4.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93402bos-aps5909-ch5.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93403bos-aps5909-ch6.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93404bos-aps5909-ch8.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93405bos-aps5909-ch9.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93406bos-aps5909-ip-m1.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93407bos-aps5909-ip-m2.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93408bos-aps5909-scp1.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93409bos-aps5909-scp2.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93410bos-aps5909-scp3.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93411bos-aps5909-scp4.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93412bos-aps5909-scp5.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93413bos-aps5909-oscp1.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93415bos-aps5909-oscp3.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93416bos-aps5909-oscp4.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93417bos-aps5909-oscp5.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   93465bos-aps5909-ch7.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [study_material]
+   94602bos-int-course-p3-corrigendum.pdf  edition_tag=Jun2026_May2027-Jan2028  Intermediate P3A Income-tax Law [corrigendum]
+
+E:\YUKTI\_archive_excluded\duplicates   [53 files, 2354 pages]
+   88020bos-aps2231-ch2u4 (1).pdf  <- identical bytes to: 88020bos-aps2231-ch2u4.pdf
+   88030bos-aps2231-ch4u1 (1).pdf  <- identical bytes to: 88030bos-aps2231-ch4u1.pdf
+   88031bos-aps2231-ch4u2 (1).pdf  <- identical bytes to: 88031bos-aps2231-ch4u2.pdf
+   92919bos-aps2378-int-p3a-statutory-sep2026 (1).pdf  <- identical bytes to: 92919bos-aps2378-int-p3a-statutory-sep2026.pdf
+   93349bos-aps5886-ip-m1 (1).pdf  <- identical bytes to: 93349bos-aps5886-ip-m1.pdf
+   93352bos-aps5886-ch3 (1).pdf  <- identical bytes to: 93352bos-aps5886-ch3.pdf
+   93413bos-aps5909-oscp1 (1).pdf  <- identical bytes to: 93413bos-aps5909-oscp1.pdf
+   93476bos-aps5940-p2-ch11 (1).pdf  <- identical bytes to: 93476bos-aps5940-p2-ch11.pdf
+   93618bos-aps6021-p3b-may2027-ch1 (1).pdf  <- identical bytes to: 93618bos-aps6021-p3b-may2027-ch1.pdf
+   93619bos-aps6021-p3b-may2027-ch2 (1).pdf  <- identical bytes to: 93619bos-aps6021-p3b-may2027-ch2.pdf
+   93620bos-aps6021-p3b-may2027-ch3 (1).pdf  <- identical bytes to: 93620bos-aps6021-p3b-may2027-ch3.pdf
+   93621bos-aps6021-p3b-may2027-ch4 (1).pdf  <- identical bytes to: 93621bos-aps6021-p3b-may2027-ch4.pdf
+   93622bos-aps6021-p3b-may2027-ch5 (1).pdf  <- identical bytes to: 93622bos-aps6021-p3b-may2027-ch5.pdf
+   93623bos-aps6021-p3b-may2027-ch6 (1).pdf  <- identical bytes to: 93623bos-aps6021-p3b-may2027-ch6.pdf
+   93624bos-aps6021-p3b-may2027-ch7 (1).pdf  <- identical bytes to: 93624bos-aps6021-p3b-may2027-ch7.pdf
+   93625bos-aps6021-p3b-may2027-m1-ip (1).pdf  <- identical bytes to: 93625bos-aps6021-p3b-may2027-m1-ip.pdf
+   93626bos-aps6021-p3b-may2027-m1-cp (1).pdf  <- identical bytes to: 93626bos-aps6021-p3b-may2027-m1-cp.pdf
+   93795bos-aps6021-p3b-may2027-m2-ip (1).pdf  <- identical bytes to: 93795bos-aps6021-p3b-may2027-m2-ip.pdf
+   93796bos-aps6021-p3b-may2027-m2-cp (1).pdf  <- identical bytes to: 93796bos-aps6021-p3b-may2027-m2-cp.pdf
+   93797bos-aps6021-p3b-may2027-ch8 (1).pdf  <- identical bytes to: 93797bos-aps6021-p3b-may2027-ch8.pdf
+   93798bos-aps6021-p3b-may2027-ch9 (1).pdf  <- identical bytes to: 93798bos-aps6021-p3b-may2027-ch9.pdf
+   93799bos-aps6021-p3b-may2027-ch10 (1).pdf  <- identical bytes to: 93799bos-aps6021-p3b-may2027-ch10.pdf
+   93800bos-aps6021-p3b-may2027-ch11 (1).pdf  <- identical bytes to: 93800bos-aps6021-p3b-may2027-ch11.pdf
+   93801bos-aps6021-p3b-may2027-ch12 (1).pdf  <- identical bytes to: 93801bos-aps6021-p3b-may2027-ch12.pdf
+   93802bos-aps6021-p3b-may2027-ch13 (1).pdf  <- identical bytes to: 93802bos-aps6021-p3b-may2027-ch13.pdf
+   93803bos-aps6021-p3b-may2027-ch14 (1).pdf  <- identical bytes to: 93803bos-aps6021-p3b-may2027-ch14.pdf
+   93804bos-aps6021-p3b-may2027-ch15 (1).pdf  <- identical bytes to: 93804bos-aps6021-p3b-may2027-ch15.pdf
+   93821bos-aps6110-p3-ip (1).pdf  <- identical bytes to: 93821bos-aps6110-p3-ip.pdf
+   93933bos-aps6170-annex1-m1 (1).pdf  <- identical bytes to: 93933bos-aps6170-annex1-m1.pdf
+   94023bos-aps6170-ch11-atg (1).pdf  <- identical bytes to: 94023bos-aps6170-ch11-atg.pdf
+   94829bos-aps6581-ch14 (1).pdf  <- identical bytes to: 94829bos-aps6581-ch14.pdf
+   95080bos-aps3737-jan2027 (1).pdf  <- identical bytes to: 95080bos-aps3737-jan2027.pdf
+   BOS_StudyMaterial_applicable_for_May2027_Examination_11226 (1).pdf  <- identical bytes to: BOS_StudyMaterial_applicable_for_May2027_Examination_11226.pdf
+   M1\M1 C1\Initial page.pdf  <- identical bytes to: 88091bos-aps2240-m1-ip.pdf
+   M1\M1 C1\ch1u7.pdf  <- identical bytes to: 88099bos-aps2240-ch1u7.pdf
+   M1\M1 C1\u3.pdf  <- identical bytes to: 88095bos-aps2240-ch1u3.pdf
+   M1\M1 C1\u4.pdf  <- identical bytes to: 88096bos-aps2240-ch1u4.pdf
+   M1\M1 C1\u5.pdf  <- identical bytes to: 88097bos-aps2240-ch1u5.pdf
+   M1\M1 C2\ch2u1.pdf  <- identical bytes to: 88100bos-aps2240-ch2u1.pdf
+   M1\M1 C2\ch2u3.pdf  <- identical bytes to: 88102bos-aps2240-ch2u3.pdf
+   M1\M1 C2\ch2u6.pdf  <- identical bytes to: 88105bos-aps2240-ch2u6.pdf
+   M1\m1 c3\ch3.pdf  <- identical bytes to: 88106bos-aps2240-ch3.pdf
+   M1\m1 c4\ch4.pdf  <- identical bytes to: 88107bos-aps2240-ch4.pdf
+   M1\m1 c5\ch5.pdf  <- identical bytes to: 88108bos-aps2240-ch5.pdf
+   M1\m1 c6\ch6.pdf  <- identical bytes to: 88109bos-aps2240-ch6.pdf
+   M1\m1 c7\annex1.pdf  <- identical bytes to: 88092bos-aps2240-annex1.pdf
+   M1\m1 c7\ch7u1.pdf  <- identical bytes to: 88110bos-aps2240-ch7u1.pdf
+   M1\m1 c7\ch7u2.pdf  <- identical bytes to: 88111bos-aps2240-ch7u2.pdf
+   M2\CH10\ch10u1.pdf  <- identical bytes to: 88117bos-aps2240-ch10u1.pdf
+   M2\CH10\ch10u6.pdf  <- identical bytes to: 88122bos-aps2240-ch10u6.pdf
+   M2\ch8.pdf  <- identical bytes to: 88115bos-aps2240-ch8.pdf
+   M2\ch9.pdf  <- identical bytes to: 88116bos-aps2240-ch9.pdf
+   M2\m2 ip\-ip.pdf  <- identical bytes to: 88113bos-aps2240-m2-ip.pdf
+
+E:\YUKTI\_archive_excluded\non_pdf   [20 files, 0 pages]
+   ICAI BoS.html  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\ajaxchimp.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\aos.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\appear.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\bootstrap.bundle.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\contact-form-script.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\custom.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\form-validator.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\iconplugins.css  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\jquery.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\logo_icai_bos.png  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\magnific-popup.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\meanmenu.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\odometer.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\owl.carousel.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\plugins.css  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\plugins.js.download  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\responsive.css  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\style.css  <- saved web page (ICAI BoS.html + its assets)
+   ICAI BoS_files\tweenMax.min.js.download  <- saved web page (ICAI BoS.html + its assets)
+
+E:\YUKTI\_archive_excluded\off_topic   [1 files, 3 pages]
+   List-of-empanelled-agencies-for-FY-2026-27.pdf  <- administrative list, not study material
+
+E:\YUKTI\_archive_excluded\out_of_scope   [295 files, 10860 pages]
+   79327bos63447-p1.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79328bos63447-p3.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79329bos63447-p4.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79330bos63447-p5.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79331bos63447-p6.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79332bos63447-p7.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79333bos63447-p8.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79334bos63447-p9.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79335bos63448-ip.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79336bos63448-p1.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79337bos63448-p2.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79338bos63448-p3.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79339bos63448-p4.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79340bos63448-p5.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79341bos63448-p6.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79342bos63448-p7.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79343bos63448-p8.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79344bos63448-p9.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79345bos63448-p10.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79346bos63448-ref.pdf  <- Final/SPOM Set C/D Public Finance & Govt Accounting - not in the chosen subjects
+   79347bos63449-ip.pdf  <- Final/SPOM Set C/D Arbitration & Conciliation - not in the chosen subjects
+   79348bos63449-cp1.pdf  <- Final/SPOM Set C/D Arbitration & Conciliation - not in the chosen subjects
+   79349bos63449-cp2.pdf  <- Final/SPOM Set C/D Arbitration & Conciliation - not in the chosen subjects
+   79350bos63449-cp3.pdf  <- Final/SPOM Set C/D Arbitration & Conciliation - not in the chosen subjects
+   79351bos63449-cp4.pdf  <- Final/SPOM Set C/D Arbitration & Conciliation - not in the chosen subjects
+   79352bos63450-ip.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79353bos63450-cp1.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79354bos63450-cp2.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79355bos63450-cp3.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79356bos63450-cp4.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79357bos63450-cp5.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79358bos63450-cp6.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79359bos63450-cp7.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79360bos63450-cp8.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79361bos63450-cp9.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79362bos63450-cp10.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79363bos63450-cp11.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79364bos63450-cp12.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79365bos63450-cp13.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79366bos63450-cp14.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79367bos63450-cp15.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79368bos63450-cp16.pdf  <- Final/SPOM Set C/D Financial Services & Capital Markets - not in the chosen subjects
+   79383bos63467-cp1.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79384bos63467-cp2.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79385bos63467-cp3u1.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79386bos63467-cp3u2.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79387bos63467-cp3u3.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79388bos63467-cp4u1.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79389bos63467-cp4u2.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79390bos63467-cp4u3.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79391bos63467-cp5.pdf  <- Final/SPOM Set C/D Sustainability Reporting - not in the chosen subjects
+   79392bos63468-cp1.pdf  <- Final/SPOM Set C/D Forex & Treasury Mgmt - not in the chosen subjects
+   79393bos63468-cp2.pdf  <- Final/SPOM Set C/D Forex & Treasury Mgmt - not in the chosen subjects
+   79394bos63468-cp3.pdf  <- Final/SPOM Set C/D Forex & Treasury Mgmt - not in the chosen subjects
+   79395bos63468-cp4.pdf  <- Final/SPOM Set C/D Forex & Treasury Mgmt - not in the chosen subjects
+   79396bos63468-cp5.pdf  <- Final/SPOM Set C/D Forex & Treasury Mgmt - not in the chosen subjects
+   79409bos63471-ip.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79410bos63471-cp1.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79411bos63471-cp2.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79412bos63471-cp3.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79413bos63471-cp4.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79414bos63471-cp5.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79415bos63471-cp6.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79416bos63471-cp7.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79417bos63471-cp8.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79418bos63471-cp9.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79419bos63471-cp10.pdf  <- Final/SPOM Set C/D Forensic Accounting - not in the chosen subjects
+   79420bos63472-ip.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79421bos63472-1.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79422bos63472-2.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79423bos63472-3.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79424bos63472-4.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79425bos63472-b.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79426bos63472-pb-cp1.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79427bos63472-pb-cp2.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79428bos63472-pb-cp3.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79429bos63472-pb-cp4.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79430bos63472-pb-b.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79431bis63474-cp1.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79432bis63474-cp2.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79433bis63474-cp3.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79434bis63474-cp4.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79435bis63474-cp5.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79436bis63474-cp6.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79437bis63474-cp7.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79438bis63474-cp8.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79439bis63474-cp9.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   79441bos63475-ip.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79442bos63475-cp1.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79443bos63475-cp2.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79444bos63475-cp3.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79445bos63475-cp4.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79446bos63475-cp5.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79447bos63475-cp6.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79448bos63475-cp7.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79449bos63475-cp8.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79450bos63475-cp9.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79451bos63475-cp10.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79452bos63475-cp11.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79453bos63475-cp12.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79454bos63475-cp13.pdf  <- Final/SPOM Set C/D Digital Ecosystem & Controls - not in the chosen subjects
+   79501bos63491.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79503bos623496-cp1.pdf  <- Final/SPOM Set C/D Art of Advocacy - not in the chosen subjects
+   79504bos623496-cp2.pdf  <- Final/SPOM Set C/D Art of Advocacy - not in the chosen subjects
+   79505bos623496-cp3.pdf  <- Final/SPOM Set C/D Art of Advocacy - not in the chosen subjects
+   79506bos63494-cp1.pdf  <- Final/SPOM Set C/D Constitution of India - not in the chosen subjects
+   79507bos63494-cp2.pdf  <- Final/SPOM Set C/D Constitution of India - not in the chosen subjects
+   79508bos63494-cp3.pdf  <- Final/SPOM Set C/D Constitution of India - not in the chosen subjects
+   79509bos63494-cp4.pdf  <- Final/SPOM Set C/D Constitution of India - not in the chosen subjects
+   79510bos63494-cp5.pdf  <- Final/SPOM Set C/D Constitution of India - not in the chosen subjects
+   79511bos63494-cp6.pdf  <- Final/SPOM Set C/D Constitution of India - not in the chosen subjects
+   79522bos63504.pdf  <- Final/SPOM Set C/D Risk Management - not in the chosen subjects
+   79523bos63508.pdf  <- Final/SPOM Set C/D Forex & Treasury Mgmt - not in the chosen subjects
+   79531bos63519.pdf  <- Final/SPOM Set C/D Sustainable Development - not in the chosen subjects
+   79541bis63532-ip.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79542bis63532-cp1.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79543bis63532-cp2.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79544bis63532-cp3.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79545bis63532-cp4.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79546bis63532-cp5.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79547bis63532-cp7.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79548bis63532-cp6.pdf  <- Final/SPOM Set C/D Insolvency & Bankruptcy Code - not in the chosen subjects
+   79599bos63595.pdf  <- Final/SPOM Set C/D Psychology & Philosophy - not in the chosen subjects
+   79624bos63598-ip.pdf  <- Final/SPOM Set C/D Valuation - not in the chosen subjects
+   79625bos63598-cp1.pdf  <- Final/SPOM Set C/D Valuation - not in the chosen subjects
+   79626bos63598-cp2.pdf  <- Final/SPOM Set C/D Valuation - not in the chosen subjects
+   79627bos63598-cp3.pdf  <- Final/SPOM Set C/D Valuation - not in the chosen subjects
+   79628bos63598-cp4.pdf  <- Final/SPOM Set C/D Valuation - not in the chosen subjects
+   79629bos63598-cp5.pdf  <- Final/SPOM Set C/D Valuation - not in the chosen subjects
+   79630bos63598-cp6.pdf  <- Final/SPOM Set C/D Valuation - not in the chosen subjects
+   79634bos63623-ip.pdf  <- Final/SPOM Set C/D Entrepreneurship & Start-ups - not in the chosen subjects
+   81688bos65862.pdf  <- Final/SPOM Set C/D Constitution & Art of Advocacy - not in the chosen subjects
+   82355bos66403.pdf  <- Final/SPOM Set C/D IBC relevant amendment - not in the chosen subjects
+   83914bos67673.pdf  <- Final/SPOM Set C/D BRSR Core - not in the chosen subjects
+   88555bos-aps2625m2-p2-ch1.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88556bos-aps2625m2-p2-ch2.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88557bos-aps2625m2-p2-ch3.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88558bos-aps2625-m2-ip.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88559bos-aps2625m2-ch1.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88585bos-aps2625m1-ip.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88586bos-aps2625m1-ch1.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88587bos-aps2625m1-ch2.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88588bos-aps2625m1-ch3.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88589bos-aps2625m1-ch4.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88590bos-aps2625m1-ch5.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88591bos-aps2625m1-ch6.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88592bos-aps2625m1-ch7.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88593bos-aps2625m1-ch8.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88594bos-aps2625m1-ch9.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   88595bos-aps2625m1-ch10.pdf  <- Final/SPOM Set A Corporate & Economic Laws - not in the chosen subjects
+   91606bos-aps192-setc-relevent-2026.pdf  <- Final/SPOM Set C IBC relevant amendments - not in the chosen subjects
+   93302bos-aps5870-ip-m1.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93303bos-aps5870-ip-m2.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93304bos-aps5870-ch1.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93305bos-aps5870-ch2.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93306bos-aps5870-ch3.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93307bos-aps5870-ch4.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93308bos-aps5870-ch5.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93309bos-aps5870-ch6.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93310bos-aps5870-ch7.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93311bos-aps5870-ch8.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93312bos-aps5870-ch9.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93313bos-aps5870-ch10.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93314bos-aps5870-ch11.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93315bos-aps5870-ch12.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93316bos-aps5870-ch13.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93317bos-aps5870-ch14.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93318bos-aps5870-ch15.pdf  <- Intermediate P4 Cost & Management Accounting - not in the chosen subjects
+   93343bos-aps5885-ip.pdf  <- Intermediate P6B Strategic Management - not in the chosen subjects
+   93344bos-aps5885-ch1.pdf  <- Intermediate P6B Strategic Management - not in the chosen subjects
+   93345bos-aps5885-ch2.pdf  <- Intermediate P6B Strategic Management - not in the chosen subjects
+   93346bos-aps5885-ch3.pdf  <- Intermediate P6B Strategic Management - not in the chosen subjects
+   93347bos-aps5885-ch4.pdf  <- Intermediate P6B Strategic Management - not in the chosen subjects
+   93348bos-aps5885-ch5.pdf  <- Intermediate P6B Strategic Management - not in the chosen subjects
+   93821bos-aps6110-p3-ip.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93822bos-aps6110-p3-ch1.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93823bos-aps6110-p3-ch2.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93824bos-aps6110-p3-ch3.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93825bos-aps6110-p3-ch4.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93826bos-aps6110-p3-ch5.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93827bos-aps6110-p3-ch6.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93828bos-aps6110-p3-ch7.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93829bos-aps6110-p3-ch8.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93830bos-aps6110-p3-ch9.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93831bos-aps6110-p3-ch10.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93832bos-aps6110-p3-ch11.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93833bos-aps6110-p3-ch12.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93834bos-aps6110-p3-ch13u1.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93835bos-aps6110-p3-ch13u2.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93836bos-aps6110-p3-ch14u1.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93837bos-aps6110-p3-ch14u2.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93838bos-aps6110-p3-ch15.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93839bos-aps6110-p3-ch16.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93840bos-aps6110-p3-ch17.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93841bos-aps6110-p3-ch18.pdf  <- Foundation P3 Quantitative Aptitude - not in the chosen subjects
+   93842bos-aps6111-p4-glossary.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93843bos-aps6111-p4-ip.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93844bos-aps6111-p4-qp.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93845bos-aps6111-p4-ch1u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93846bos-aps6111-p4-ch1u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93847bos-aps6111-p4-ch2u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93848bos-aps6111-p4-ch2u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93849bos-aps6111-p4-ch2u3.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93850bos-aps6111-p4-ch3u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93851bos-aps6111-p4-ch3u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93852bos-aps6111-p4-ch4u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93853bos-aps6111-p4-ch4u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93854bos-aps6111-p4-ch4u3.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93855bos-aps6111-p4-ch5u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93857bos-aps6111-p4-ch5u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93858bos-aps6111-p4-ch6.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93859bos-aps6111-p4-ch7u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93860bos-aps6111-p4-ch7u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93861bos-aps6111-p4-ch7u3.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93862bos-aps6111-p4-ch7u4.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93863bos-aps6111-p4-ch8u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93864bos-aps6111-p4-ch8u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93865bos-aps6111-p4-ch8u3.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93866bos-aps6111-p4-ch9u1.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93867bos-aps6111-p4-ch9u2.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93868bos-aps6111-p4-ch9u3.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93869bos-aps6111-p4-ch9u4.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93870bos-aps6111-p4-ch9u5.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   93871bos-aps6111-p4-ch10.pdf  <- Foundation P4 Business Economics - not in the chosen subjects
+   94765bos-aps6581-annex-m1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94766bos-aps6581-ip-m1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94767bos-aps6581-pq-m1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94768bos-aps6581-ch1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94778bos-aps6581-ch3u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94779bos-aps6581-ch3u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94780bos-aps6581-ch3u3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94781bos-aps6581-ch4u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94782bos-aps6581-ch4u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94783bos-aps6581-ch4u3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94784bos-aps6581-ip-m2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94785bos-aps6581-pq-m2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94786bos-aps6581-ch5u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94787bos-aps6581-ch5u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94788bos-aps6581-ch5u3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94789bos-aps6581-ch5u4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94790bos-aps6581-ch5u5.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94791bos-aps6581-ch5u6.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94792bos-aps6581-ch5u7.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94793bos-aps6581-ch5u8.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94794bos-aps6581-ip-m3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94795bos-aps6581-pq-m3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94796bos-aps6581-ch6u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94797bos-aps6581-ch6u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94798bos-aps6581-ch7u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94799bos-aps6581-ch7u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94800bos-aps6581-ch8u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94801bos-aps6581-ch8u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94802bos-aps6581-ch8u3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94803bos-aps6581-ip-m4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94804bos-aps6581-pq-m4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94805bos-aps6581-cl-m4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94806bos-aps6581-tyk-m4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94807bos-aps6581-ch9.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94808bos-aps6581-ch10u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94809bos-aps6581-ch10u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94810bos-aps6581-ch10u3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94811bos-aps6581-ch11u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94812bos-aps6581-ch11u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94813bos-aps6581-ch11u3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94814bos-aps6581-ch11u4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94815bos-aps6581-ch11u5.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94816bos-aps6581-ch11u6.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94817bos-aps6581-ch11u7.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94818bos-aps6581-ip-m5.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94819bos-aps6581-pq-m5.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94820bos-aps6581-ch12.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94821bos-aps6581-ch13u1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94822bos-aps6581-ch13u2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94823bos-aps6581-ch13u3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94824bos-aps6581-ch13u4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94825bos-aps6581-ch13u5.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94826bos-aps6581-ch13u6.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94827bos-aps6581-ch13u7.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94828bos-aps6581-ch13u8.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94829bos-aps6581-ch14.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94830bos-aps6581-ch15.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94831bos-aps6581-ch16.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94832bos-aps6581-ch17.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94833bos-aps6581-ch2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94879bos-aps6581-cross-m3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94880bos-aps6581-cross-a-m3.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94881bos-aps6581-cross-m4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94882bos-aps6581-cross-a-m4.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94883bos-aps6581-cross-m5.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94884bos-aps6581-cross-a-m5.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94885bos-aps6581-cross-m2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94886bos-aps6581-cross-a-m2.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94887bos-aps6581-cross-m1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   94889bos-aps6581-cross-a-m1.pdf  <- Final P1 Financial Reporting - not in the chosen subjects
+   95464bos-aps1993-may2027.pdf  <- Final/SPOM Set A relevant amendments - not in the chosen subjects
+
+E:\YUKTI\_archive_excluded\reference   [1 files, 2 pages]
+   BOS_StudyMaterial_applicable_for_May2027_Examination_11226.pdf  <- ICAI list of editions applicable for May 2027 (not study content)
+
+E:\YUKTI\_archive_excluded\superseded   [200 files, 9482 pages]
+   74580bos60476-fnd-p2-nset-cp2-u1.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74581bos60476-fnd-p2-nset-cp2-u2.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74582bos60476-fnd-p2-nset-cp2-u3.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74583bos60476-fnd-p2-nset-cp2-u4.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74584bos60476-fnd-p2-nset-cp2-u5.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74585bos60476-fnd-p2-nset-cp2-u6.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74586bos60476-fnd-p2-nset-cp2-u7.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74587bos60476-fnd-p2-nset-cp2-u8.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74588bos60476-fnd-p2-nset-cp2-u9.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74589bos60476-fnd-p2-nset-cp3-u1.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74590bos60476-fnd-p2-nset-cp3-u2.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74591bos60476-fnd-p2-nset-cp3-u3.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74592bos60476-fnd-p2-nset-cp3-u4.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74593bos60476-fnd-p2-nset-cp4-u1.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74594bos60476-fnd-p2-nset-cp4-u2.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74595bos60476-fnd-p2-nset-cp4-u3.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74596bos60476-fnd-p2-nset-cp5.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74597bos60476-fnd-p2-nset-cp6.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74598bos60476-fnd-p2-nset-cp7.pdf  <- Foundation P2 Business Laws - ~2023 edition
+   74729bos60488-m1-cp1.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74730bos60488-m1-cp2.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74731bos60488-m1-cp3.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74732bos60488-m1-cp4.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74733bos60488-m1-cp5.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74734bos60488-m1-cp6.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74735bos60488-m2-cp7.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74736bos60488-m2-cp8.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74737bos60488-m2-cp9.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74738bos60488-m2-cp10.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74739bos60488-m2-cp11.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74740bos60488-m3-cp1.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74741bos60488-m3-cp2.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74742bos60488-m3-cp3.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74743bos60488-m3-cp12.pdf  <- Intermediate P2 Corporate & Other Laws - ~Apr 2023 edition
+   74863bos60510-appendix.pdf  <- Final (old scheme) SCMPE - ~2023
+   74864bos60510-cp1.pdf  <- Final (old scheme) SCMPE - ~2023
+   74865bos60510-cp2.pdf  <- Final (old scheme) SCMPE - ~2023
+   74866bos60510-cp3.pdf  <- Final (old scheme) SCMPE - ~2023
+   74867bos60510-cp4.pdf  <- Final (old scheme) SCMPE - ~2023
+   74868bos60510-cp5.pdf  <- Final (old scheme) SCMPE - ~2023
+   74869bos60510-cp6.pdf  <- Final (old scheme) SCMPE - ~2023
+   74870bos60510-cp7.pdf  <- Final (old scheme) SCMPE - ~2023
+   74871bos60510-cp8.pdf  <- Final (old scheme) SCMPE - ~2023
+   74872bos60510-cp9.pdf  <- Final (old scheme) SCMPE - ~2023
+   74873bos60510-cp10.pdf  <- Final (old scheme) SCMPE - ~2023
+   74874bos60510-cp11.pdf  <- Final (old scheme) SCMPE - ~2023
+   74875bos60510-cp12.pdf  <- Final (old scheme) SCMPE - ~2023
+   74876bos60510-cp13.pdf  <- Final (old scheme) SCMPE - ~2023
+   74877bos60510-cp14.pdf  <- Final (old scheme) SCMPE - ~2023
+   74878bos60510-sa.pdf  <- Final (old scheme) SCMPE - ~2023
+   75068bos60613-ip-m1.pdf  <- Intermediate P2 initial pages - Apr 2023 edition
+   75069bos60613-ip-m2.pdf  <- Intermediate P2 initial pages - Apr 2023 edition
+   75070bos60613-ip-m3.pdf  <- Intermediate P2 initial pages - Apr 2023 edition
+   75119bos60683-init-p2.pdf  <- Foundation P2 Business Laws initial pages - ~Apr 2023 edition
+   75130bos60674-ip-m2.pdf  <- Final (old scheme) SCMPE initial pages - Oct 2023
+   75131bos60674-ip-m1.pdf  <- Final (old scheme) SCMPE initial pages - Oct 2023
+   79245bos63381-set-a-mtp.pdf  <- Final/SPOM Set A/B model test papers - FY 2021-22 era
+   79246bos63381-set-a-ans.pdf  <- Final/SPOM Set A/B model test papers - FY 2021-22 era
+   79247bos63381-set-b-mtp.pdf  <- Final/SPOM Set A/B model test papers - FY 2021-22 era
+   79248bos63381-set-b-ans.pdf  <- Final/SPOM Set A/B model test papers - FY 2021-22 era
+   80049bos64172.pdf  <- Intermediate/Final statutory update - Sep 2024 exam
+   80819bos65006.pdf  <- Intermediate corrigendum - for Apr 2023 edition
+   84404bos68016.pdf  <- Final/SPOM SCMPE self-paced MCQs - May 2025 onward
+   85381bos-aps192-setc-relevent.pdf  <- Final/SPOM Set C IBC relevant amendments - June 2025 onward
+   87551bos-aps1993.pdf  <- Final/SPOM Set A relevant amendments - older (pre-2027)
+   88015bos-aps2231-ch1.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88016bos-aps2231-ip.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88017bos-aps2231-ch2u1.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88018bos-aps2231-ch2u2.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88019bos-aps2231-ch2u3.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88020bos-aps2231-ch2u4.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88021bos-aps2231-ch2u5.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88022bos-aps2231-ch2u6.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88023bos-aps2231-ch2u7.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88024bos-aps2231-ch2u8.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88025bos-aps2231-ch2u9.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88026bos-aps2231-ch3u1.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88027bos-aps2231-ch3u2.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88028bos-aps2231-ch3u3.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88029bos-aps2231-ch3u4.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88030bos-aps2231-ch4u1.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88031bos-aps2231-ch4u2.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88032bos-aps2231-ch4u3.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88033bos-aps2231-ch5.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88034bos-aps2231-ch6.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88035bos-aps2231-ch7.pdf  <- Foundation P2 Business Laws - May 2026 exam
+   88036bos-aps2232-ip.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88037bos-aps2232-ch1.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88038bos-aps2232-ch2.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88039bos-aps2232-ch3.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88040bos-aps2232-ch4.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88041bos-aps2232-ch5.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88042bos-aps2232-ch6.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88043bos-aps2232-ch7.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88045bos-aps2232-ch8u2.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88046bos-aps2232-ch9.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88047bos-aps2232-ch10.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88048bos-aps2232-ch11.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88049bos-aps2232-ch12.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88050bos-aps2232-ch13u1.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88051bos-aps2232-ch13u2.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88052bos-aps2232-ch14u1.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88053bos-aps2232-ch15.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88054bos-aps2232-ch16.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88055bos-aps2232-ch17.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88056bos-aps2232-ch18.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88057bos-aps2232-ch14u2.pdf  <- Foundation P3 Quantitative Aptitude - May 2026 exam
+   88058bos-aps2233-ip.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88059bos-aps2233-ch1u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88060bos-aps2233-ch1u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88061bos-aps2233-ch2u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88062bos-aps2233-ch2u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88063bos-aps2233-ch2u3.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88064bos-aps2233-ch3u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88065bos-aps2233-ch3u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88066bos-aps2233-ch4u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88067bos-aps2233-ch4u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88068bos-aps2233-ch4u3.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88069bos-aps2233-ch5.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88070bos-aps2233-ch6u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88071bos-aps2233-ch6u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88072bos-aps2233-ch7u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88073bos-aps2233-ch7u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88074bos-aps2233-ch7u3.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88075bos-aps2233-ch7u4.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88076bos-aps2233-ch8u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88077bos-aps2233-ch8u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88078bos-aps2233-ch8u3.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88079bos-aps2233-ch9u1.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88080bos-aps2233-ch9u2.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88081bos-aps2233-ch9u3.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88082bos-aps2233-ch9u4.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88083bos-aps2233-ch9u5.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88084bos-aps2233-ch10.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88085bos-aps2233-gloss.pdf  <- Foundation P4 Business Economics - May 2026 exam
+   88091bos-aps2240-m1-ip.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88092bos-aps2240-annex1.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88093bos-aps2240-ch1u1.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88094bos-aps2240-ch1u2.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88095bos-aps2240-ch1u3.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88096bos-aps2240-ch1u4.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88097bos-aps2240-ch1u5.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88098bos-aps2240-ch1u6.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88099bos-aps2240-ch1u7.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88100bos-aps2240-ch2u1.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88101bos-aps2240-ch2u2.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88102bos-aps2240-ch2u3.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88103bos-aps2240-ch2u4.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88104bos-aps2240-ch2u5.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88105bos-aps2240-ch2u6.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88106bos-aps2240-ch3.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88107bos-aps2240-ch4.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88108bos-aps2240-ch5.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88109bos-aps2240-ch6.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88110bos-aps2240-ch7u1.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88111bos-aps2240-ch7u2.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88112bos-aps2240-annex2.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88113bos-aps2240-m2-ip.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88115bos-aps2240-ch8.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88116bos-aps2240-ch9.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88117bos-aps2240-ch10u1.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88118bos-aps2240-ch10u2.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88119bos-aps2240-ch10u3.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88120bos-aps2240-ch10u4.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88121bos-aps2240-ch10u5.pdf  <- Foundation P1 Accounting - May 2026 exam
+   88122bos-aps2240-ch10u6.pdf  <- Foundation P1 Accounting - May 2026 exam
+   89145bos-aps2959-ip.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89146bos-aps2959-ch1.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89147bos-aps2959-ch2.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89148bos-aps2959-ch3.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89149bos-aps2959-ch4.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89150bos-aps2959-ch5.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89151bos-aps2959-ch6.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89152bos-aps2959-ch7.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89153bos-aps2959-annex1.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89154bos-aps2959-annex2.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89155bos-aps2959-annex3.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   89156bos-aps2959-annex4.pdf  <- Final P4 DT - International Taxation - Oct 2025, FA 2025
+   91739bos-aps4767-fnd-corrigendum.pdf  <- Foundation P1 Accounting corrigendum - for Aug 2025 reprint
+   91846bos-aps3737-sep2026.pdf  <- Intermediate P3B GST statutory updates - Sep 2026 / Jan 2027 exams
+   92919bos-aps2378-int-p3a-statutory-sep2026.pdf  <- Intermediate P3A Income-tax statutory update - Jan 2027 exam
+   94282bos-aps5940-p2-amendment-jan2027.pdf  <- amendments for the Jan 2027 exam (user: exclude pre-May-2027 updates)
+   94699bos-aps6578-rtp-jan2027.pdf  <- Foundation RTP Jan 2027 - all papers combined - Jan 2027 exam
+   94700bos-aps6578-p1.pdf  <- Foundation RTP Jan 2027 - P1 Accounting - Jan 2027 exam
+   94701bos-aps6578-p2.pdf  <- Foundation RTP Jan 2027 - P2 Business Laws - Jan 2027 exam
+   94702bos-aps6578-p3.pdf  <- Foundation RTP Jan 2027 - P3 Quantitative Aptitude - Jan 2027 exam
+   94703bos-aps6578-p4.pdf  <- Foundation RTP Jan 2027 - P4 Business Economics - Jan 2027 exam
+   94896bos-aps6603-jan2027-p1.pdf  <- Intermediate RTP (P1-P5) - Jan 2027 exam
+   94897bos-aps6603-jan2027-p2.pdf  <- Intermediate RTP (P1-P5) - Jan 2027 exam
+   94898bos-aps6603-jan2027-p3.pdf  <- Intermediate RTP (P1-P5) - Jan 2027 exam
+   94899bos-aps6603-jan2027-p4.pdf  <- Intermediate RTP (P1-P5) - Jan 2027 exam
+   94900bos-aps6603-jan2027-p5.pdf  <- Intermediate RTP (P1-P5) - Jan 2027 exam
+   95080bos-aps3737-jan2027.pdf  <- Intermediate P3B GST statutory updates - Sep 2026 / Jan 2027 exams
+   95131bos-aps6603-p5-corrigendum.pdf  <- Intermediate RTP (P1-P5) - Jan 2027 exam
+   Income Tax Act 1961.pdf  <- Bare Act Income-tax Act 1961 - undated
+   Income-tax-Act-1961_2026_2026-06-18_02-47-37_b9326c_en.pdf  <- Bare Act Income-tax Act 1961 - Jun 2026 download
+   Income-tax-Act-2025_2026_2026-08-25_10-41-45_a1d3cd_en.pdf  <- 91% same text as the 'as amended by FA 2026' copy, which is the one kept
+   M2\ch11\ch11u1.pdf  <- Foundation P1 Accounting - May 2026 exam (copies of aps2240)
+   M2\ch11\ch11u2.pdf  <- Foundation P1 Accounting - May 2026 exam (copies of aps2240)
+   M2\ch11\ch11u4.pdf  <- Foundation P1 Accounting - May 2026 exam (copies of aps2240)

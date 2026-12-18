@@ -1,0 +1,166 @@
+# Aleza: local CA assistant
+
+Aleza answers CA (ICAI, May 2027 onward) questions from the ICAI study material in
+`E:\YUKTI\corpus_active`, citing the exact PDF and page. Everything runs on this PC:
+no account, no API keys, no cloud LLM.
+
+> **Quick start**
+> - **Ollama runs locally** at `http://localhost:11434`. No Ollama account and no API keys are needed (no Gemini, OpenAI or Groq).
+> - If the Ollama app shows a welcome or sign-in screen, click **"No thanks, I'll use Ollama locally"**. Never sign in.
+> - Ask a question: `E:\YUKTI\aleza\run_aleza.bat "your CA question"`
+> - Chat: `E:\YUKTI\aleza\run_aleza.bat`, or double-click it; type `exit` to quit.
+> - `run_aleza.bat` checks all of the above, starts Ollama if it isn't running, and uses `E:\YUKTI\kb_pipeline\.venv`.
+
+```
+you -> run_aleza.bat -> run_aleza.ps1 (checks) -> aleza.py --HTTP 127.0.0.1:11434--> Ollama: qwen3.5:4b (tool calling)
+                       |
+                       +--MCP over stdio--> ca_corpus_server.py --> E:\YUKTI\chroma_db
+                                            (search_ca_corpus,      collection ca_kb_may2027
+                                             get_page_context)      bge-small-en-v1.5, offline
+```
+
+## Start and run
+
+From a Command Prompt or PowerShell window:
+
+```bat
+E:\YUKTI\aleza\run_aleza.bat                                 :: chat; type "exit" to quit
+E:\YUKTI\aleza\run_aleza.bat "When must a GST registered person issue a tax invoice for goods?"
+E:\YUKTI\aleza\run_aleza.bat -v "Causes of difference between cash book and pass book"
+E:\YUKTI\aleza\run_aleza.bat --check                         :: pre-flight checks only
+E:\YUKTI\aleza\run_aleza.bat --test                          :: end-to-end checks
+```
+
+You can also double-click `run_aleza.bat` to open a chat. `run_aleza.ps1` holds the logic; the `.bat` runs it without changing PowerShell's execution policy.
+
+Before starting, it checks the following and stops with a message if any check fails:
+
+1. The venv `E:\YUKTI\kb_pipeline\.venv` exists. This is the venv that built the index.
+2. Ollama answers on `http://localhost:11434`. If it doesn't, the launcher starts `ollama serve` hidden.
+3. Ollama listens on this PC only (`127.0.0.1` / `::1`).
+4. No Ollama account is signed in, and Ollama cloud ("turbo") is off. The launcher reads the app's settings read-only.
+5. The model (`qwen3.5:4b`) is downloaded locally and supports tool calling.
+6. API-key variables (`*_API_KEY`, `*_TOKEN`, OpenAI/Gemini/Groq/Anthropic…) are removed from Aleza's environment, for that window only; values are never shown.
+
+It then runs `aleza.py`, which starts the retrieval server itself with no separate window.
+
+`-v` lists each search, marked `auto` (run by Aleza) or `model`, and every numbered passage retrieved.
+
+**Speed on this PC (CPU only):**
+
+- At start-up, the retrieval server takes about 20 s to load the index and embedding model, and Ollama about 10 s to load the model.
+- Each answer then takes roughly 1 to 3 minutes.
+- Closing heavy apps such as browser tabs and Cursor makes answers faster.
+- Ollama keeps the model loaded for 5 minutes after the last question.
+
+## 100% local: what was checked (18-12-2026)
+
+- **Network:** the Ollama server listens only on `127.0.0.1:11434`, so other machines can't reach it. Checked in `server.log` and with `netstat`.
+- **No account:** the Ollama app has no signed-in user. Cloud ("turbo") inference, web search and "expose to network" are all off, and no remote server is set.
+- **Aleza's code:** it sends no API key or auth header. It refuses an Ollama or MCP address that isn't on this PC, and any Ollama `:cloud` / `-cloud` model, unless `ALEZA_ALLOW_REMOTE=1` is set.
+- **Embedding model:** the retrieval server loads `bge-small-en-v1.5` from `E:\YUKTI\.cache\huggingface` with `HF_HUB_OFFLINE=1`.
+- **Remaining outbound traffic:**
+  - Ollama's own update check (the app's auto-update setting). It carries no prompts and no keys.
+  - `ollama pull` when you choose to download a model.
+
+### If the Ollama app shows a sign-in screen
+
+When the Ollama app opens, on first launch or after an update, it may show a welcome or sign-in screen.
+
+- Click **"No thanks, I'll use Ollama locally"**. Do **not** sign in; Aleza needs no account.
+- In Ollama **Settings**, keep **"Expose Ollama to the network"** off.
+- Optional: if your version has an **Airplane mode** switch, turn it on. That blocks cloud models and web search entirely.
+
+## How Aleza answers
+
+The system prompt is `SYSTEM_PROMPT` in `aleza.py`. It tells the model to:
+
+1. **Search before answering:**
+   - Aleza itself searches the corpus with your question before the model's first turn (auto-search). The model always gets the top 6 PDF passages, even if a small model would have skipped searching.
+   - The model can then call `search_ca_corpus` again, with a subject filter, or `get_page_context` to read a whole page.
+   - It answers only from what was retrieved.
+   - `--no-prefetch` leaves the search decision to the model, for testing its tool use.
+2. **Answer directly first**, in one to three sentences, then give conditions, exceptions and an example.
+3. **Cite exact sources:**
+   - Every retrieved passage is numbered, and the model cites facts as `[2]`.
+   - Aleza replaces each number with the exact `(file_name, p. N)`, so names and pages can't be mistyped.
+   - If the model cites nothing, Aleza adds a `Sources:` line with the passages that best match the answer, and prints a note saying so.
+   - Any `.pdf` named in an answer that was never retrieved is flagged ("cited but not retrieved").
+4. **Applicability:**
+   - State that the answer follows the May 2027-onward material.
+   - Flag older positions, such as the Income-tax Act, 1961, "previous year/assessment year", or earlier Finance Acts.
+5. **Missing facts:** when a filing or compliance answer depends on facts not given (entity type, turnover, residential status, period, registration, dates), give the general rule and ask **one** brief clarifying question.
+
+Answers use ₹ with Indian digit grouping and DD-MM-YYYY dates. They are study and reference guidance, not legal advice.
+
+## Settings (environment variables)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ALEZA_MODEL` | `qwen3.5:4b` | Ollama model; must list `tools` in `ollama show` |
+| `ALEZA_OLLAMA_URL` | `http://localhost:11434` | Ollama address (local only) |
+| `ALEZA_MCP_SERVER` | `ca_corpus_server.py` | Script started over stdio, or `http://127.0.0.1:8765/mcp` |
+| `ALEZA_ALLOW_REMOTE` | unset | `1` disables the local-only guard |
+| `CA_CHROMA_DIR` | `E:\YUKTI\chroma_db` | Index folder used by the retrieval server |
+
+**Bigger model (better answers, slower):**
+
+```bat
+ollama pull qwen3.5:9b
+set ALEZA_MODEL=qwen3.5:9b
+```
+
+The 9B model needs about 7.5 GB of free RAM.
+
+**Keep the retrieval server running** between chats (saves about 20 s per start):
+
+```bat
+E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe E:\YUKTI\aleza\ca_corpus_server.py --http --port 8765
+set ALEZA_MCP_SERVER=http://127.0.0.1:8765/mcp
+```
+
+## Use from Python
+
+```python
+import asyncio
+from aleza import Aleza
+
+async def main():
+    async with Aleza() as aleza:                      # starts the retrieval server
+        ans = await aleza.ask("What is a bank reconciliation statement?")
+        print(ans.text)            # answer with (file_name, p. N) citations
+        print(ans.sources)         # PDF pages retrieved
+        print(ans.unverified_files)  # PDFs cited but never retrieved (should be [])
+
+asyncio.run(main())
+```
+
+Run it with `E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe` from `E:\YUKTI\aleza`.
+
+## One-time setup (already done on this PC)
+
+```powershell
+winget install --id Ollama.Ollama --source winget                          # app on C:
+[Environment]::SetEnvironmentVariable("OLLAMA_MODELS", "E:\YUKTI\.ollama\models", "User")
+ollama pull qwen3.5:4b                                                     # 3.3 GB, to E:
+E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe -m pip install -r E:\YUKTI\aleza\requirements.txt
+```
+
+## Files
+
+| File | What it is |
+|---|---|
+| `run_aleza.bat` / `run_aleza.ps1` | One-command launcher: local-only checks, starts Ollama if needed, runs Aleza or the tests |
+| `aleza.py` | Aleza: system prompt, Ollama tool-calling loop, citation check, CLI |
+| `ca_corpus_server.py` | FastMCP retrieval server over `E:\YUKTI\chroma_db` |
+| `test_aleza_e2e.py` | Tests: (A) MCP retrieval, (B) tool loop with a scripted model, (C) live Ollama |
+| `requirements.txt` | Python packages (installed in `kb_pipeline\.venv`) |
+| `logs\` | `ca_corpus_server.log` and test logs (not tracked by git) |
+
+## Troubleshooting
+
+- **"Ollama not reachable":** run `run_aleza.bat`, which starts it, or open Ollama from the Start menu. If a sign-in screen appears, choose the local option above.
+- **"model 'qwen3.5:4b' not pulled":** run `ollama pull qwen3.5:4b`.
+- **"cited but not retrieved" warning:** the model named a PDF it never retrieved. Don't rely on that citation; ask again with `-v` to see the sources.
+- **Very slow or the PC is swapping:** close other apps. The model needs about 4 GB and the retrieval server about 1 GB of free RAM.
+- **Retrieval server errors:** see `logs\ca_corpus_server.log`.

@@ -1,0 +1,8 @@
+# Aleza + ca-corpus MCP server. Installed into E:\YUKTI\kb_pipeline\.venv, the same venv
+# that built E:\YUKTI\chroma_db, so the store is always read by the chromadb version that wrote it.
+# torch CPU build: pip install torch --index-url https://download.pytorch.org/whl/cpu
+fastmcp==4.2.10
+httpx==0.29.0       # not pulled in by fastmcp 4.x; Aleza uses it to call Ollama
+chromadb==1.5.9
+sentence-transformers==6.3.0
+# Runtime, not pip: Ollama (https://ollama.com) serving a tool-capable model on http://localhost:11434

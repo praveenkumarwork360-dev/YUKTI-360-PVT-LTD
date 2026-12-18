@@ -1,1 +1,16 @@
 .env
+
+# --- Local data, models, caches and environments (CA knowledge base + Aleza) ---
+# Ollama models (GBs), HF/embedding cache, Python venvs and bytecode
+.ollama/
+.cache/
+.venv/
+__pycache__/
+*.pyc
+# ICAI PDFs and the vector index built from them (rebuild with kb_pipeline/ingest_chroma.py)
+corpus_active/
+_archive_excluded/
+chroma_db/
+# Run logs
+aleza/logs/
+kb_pipeline/*.log
