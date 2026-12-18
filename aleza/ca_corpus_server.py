@@ -10,10 +10,14 @@ Matches the ingestion in E:\\YUKTI\\kb_pipeline\\ingest_chroma.py:
               from the collection metadata ("query_prompt") exactly as stored at ingestion
 
 Tools
-  search_ca_corpus(query, subject=None, edition_tag=None, limit=6)
+  search_ca_corpus(query, subject=None, edition_tag=None, section=None, limit=6)
   get_page_context(file_name, page_number)
-Each result: text, subject, level, paper, file_name, page_number, page_end,
-edition_tag, doc_title, section (+ score for search).
+Each result: text, subject, level, paper, file_name, page_number, page_end, edition_tag,
+doc_title (chapter title), section, file_pages, exercises_from_page, answers_from_page,
+has_mcq (study text that also holds a practice MCQ), and for search: score + via.
+Search is hybrid: semantic (bge-small, ChromaDB) ranks most results, and KEYWORD_SLOTS of them
+go to the best keyword (BM25, SQLite FTS5 in memory, built at start-up) matches the semantic
+ranking missed - e.g. a heading like "ORDER OF SET-OFF OF LOSSES" that a long question buries.
 section: "text" (study material), "exercise" (end-of-chapter TEST YOUR KNOWLEDGE questions:
 True/False statements and MCQ options that may be deliberately wrong) or "answers" (the
 ANSWERS/HINTS that follow). Found from the headings when the server starts; search ranks
@@ -35,6 +39,7 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 import argparse
 import difflib
 import re
+import sqlite3
 import sys
 import threading
 from typing import Annotated, Any
@@ -54,6 +59,23 @@ EXERCISE_PENALTY = 0.03  # subtracted from an exercise-question passage's search
 # Section headings in ICAI chapters (uppercase, on a line of their own).
 QUIZ_HEADING = re.compile(r"^[ \t]*TEST YOUR KNOWLEDGE[ \t]*$", re.M)
 ANSWERS_HEADING = re.compile(r"^[ \t]*(ANSWERS?|HINTS)([ \t]*(/|AND|&|TO)[ \t]*[A-Z ]+)?[ \t]*$", re.M)
+# Some chapters put MCQs inside the study text with no heading: a question-like stem line
+# followed by four short options (a)-(d). Plain (a)-(d) clause lists in the Act do not match.
+IN_TEXT_MCQ = re.compile(
+    r"(?im)^[^\n]*(?:\?|which of the following|correct (?:order|option|answer|statement|sequence|priority)"
+    r"|\bis\s*:|\bare\s*:|\bwould be\s*:|choose|select)[^\n]*\n(?:[^\n]{0,200}\n)?(?:[ \t]*Options?[ \t]*\n)?"
+    r"[ \t]*\(a\)[^\n]{0,160}\n[ \t]*\(b\)[^\n]{0,160}\n[ \t]*\(c\)[^\n]{0,160}\n[ \t]*\(d\)")
+MCQ_CONTINUED = re.compile(r"\A(?:\[[^\]\n]*\]\s*)?\([b-d]\)[^\n]{0,160}\n[ \t]*\([c-d]\)")  # options split off
+SECTIONS = {"text": "text", "studytext": "text", "exercise": "exercise", "exercises": "exercise",
+            "quiz": "exercise", "practice": "exercise", "mcq": "exercise", "mcqs": "exercise",
+            "answers": "answers", "answer": "answers", "answerkey": "answers", "hints": "answers"}
+KEYWORD_SLOTS = 2  # of 6 results, taken by the best BM25 matches not already ranked
+KEYWORD_FLOOR = 0.08  # a keyword match must score within this of the weakest semantic pick
+_STOP = frozenset(
+    "a an and are as at be by can could do does for from give how i i'm if in is it its me my of on or our "
+    "please show so tell than that the their them then there these they this to under up us was we what "
+    "when where which who why will with would you your about into also only any each just more most must "
+    "need want know explain simple words study material".split())
 
 # Local models often write "income tax", "Company Law", "" or "null" - accept those.
 _ALIASES = {
@@ -120,6 +142,19 @@ class _Store:
             quiz = self._first_heading(chunks, QUIZ_HEADING)
             answers = self._first_heading(chunks, ANSWERS_HEADING, after=quiz) if quiz is not None else None
             self.sections[f] = (quiz, answers)
+        # Where each chapter's quiz and answer key start, for "where do I find X" answers.
+        page_of = {(m["file_name"], m["chunk_index"]): m["page_number"] for m in metas}
+        self.nav = {f: (page_of.get((f, q)) if q is not None else None,
+                        page_of.get((f, a)) if a is not None else None) for f, (q, a) in self.sections.items()}
+        # Keyword index (BM25) over the same chunks; rowid = position in self.ids.
+        self.ids: list[str] = everything["ids"]
+        self.fts = sqlite3.connect(":memory:", check_same_thread=False)
+        self.fts_lock = threading.Lock()
+        self.fts.execute("CREATE VIRTUAL TABLE fts USING fts5(body, subject UNINDEXED, edition_tag UNINDEXED, "
+                         "section UNINDEXED, tokenize='porter unicode61')")
+        self.fts.executemany("INSERT INTO fts(rowid, body, subject, edition_tag, section) VALUES (?,?,?,?,?)",
+                             [(i, d, m["subject"], m["edition_tag"], self.section_of(m))
+                              for i, (m, d) in enumerate(zip(metas, everything["documents"]))])
 
     @staticmethod
     def _first_heading(chunks: list[tuple[int, str]], rx: re.Pattern, after: int | None = None) -> int | None:
@@ -139,6 +174,26 @@ class _Store:
         if quiz is None or ci < quiz:
             return "text"
         return "answers" if answers is not None and ci >= answers else "exercise"
+
+    def keyword_ids(self, query: str, k: int, subject: str | None, tag: str | None,
+                    section: str | None) -> list[str]:
+        """Chunk ids ranked by BM25 on the query's content words (study text and answers only,
+        unless a section is asked for)."""
+        words = [w for w in re.findall(r"[a-z][a-z0-9]+|\d{2,4}", query.lower())
+                 if w not in _STOP and set(w) != {"0"}]
+        if not words:
+            return []
+        sql, args = "SELECT rowid FROM fts WHERE fts MATCH ?", [" OR ".join(f'"{w}"' for w in dict.fromkeys(words))]
+        for col, val in (("subject", subject), ("edition_tag", tag), ("section", section)):
+            if val:
+                sql += f" AND {col} = ?"
+                args.append(val)
+        if not section:
+            sql += " AND section != 'exercise'"
+        sql += " ORDER BY bm25(fts) LIMIT ?"
+        args.append(k)
+        with self.fts_lock:
+            return [self.ids[r[0]] for r in self.fts.execute(sql, args)]
 
     def embed(self, text: str) -> list[float]:
         vec = self.model.encode([self.query_prompt + text], normalize_embeddings=True,
@@ -164,7 +219,13 @@ def get_store() -> _Store:
 def _result(doc: str, meta: dict, score: float | None = None) -> dict[str, Any]:
     r: dict[str, Any] = {"text": doc}
     r.update({k: meta.get(k) for k in RESULT_FIELDS})
-    r["section"] = get_store().section_of(meta)
+    s = get_store()
+    r["section"] = s.section_of(meta)
+    if r["section"] == "text" and (IN_TEXT_MCQ.search(doc) or MCQ_CONTINUED.search(doc)):
+        r["has_mcq"] = True
+    quiz_page, answers_page = s.nav.get(meta["file_name"], (None, None))
+    r.update(file_pages=s.last_page.get(meta["file_name"]), exercises_from_page=quiz_page,
+             answers_from_page=answers_page)
     if score is not None:
         r["score"] = round(float(score), 4)
     return r
@@ -194,13 +255,18 @@ def search_ca_corpus(
     edition_tag: Annotated[str | None, Field(description="Optional edition filter, e.g. "
                                                          "'Jul2026_May2027-Jan2028'. Omit unless the "
                                                          "user asks about a specific edition.")] = None,
+    section: Annotated[str | None, Field(description="Optional: 'exercise' for practice / quiz questions "
+                                                     "(MCQs, True/False), 'answers' for their answer key, "
+                                                     "'text' for study text only. Omit for normal "
+                                                     "questions.")] = None,
     limit: Annotated[int | None, Field(description=f"Passages to return, 1-{MAX_LIMIT} "
                                                    f"(default {DEFAULT_LIMIT}).")] = DEFAULT_LIMIT,
 ) -> dict[str, Any]:
-    """Semantic search over ICAI CA study material applicable to the May 2027 examinations
-    onward. Returns the best-matching passages, each with subject, level, paper, file_name,
-    page_number, page_end and edition_tag to cite, and section: text / exercise / answers
-    (exercise = quiz questions that may be deliberately false)."""
+    """Search ICAI CA study material applicable to the May 2027 examinations onward (meaning
+    plus keywords). Returns the best-matching passages, each with subject, level, paper,
+    file_name, page_number, page_end and edition_tag to cite, the chapter title and page count,
+    and section: text / exercise / answers (exercise = quiz questions that may be deliberately
+    false)."""
     q = (query or "").strip()
     if not q:
         raise ToolError("query is empty")
@@ -211,17 +277,44 @@ def search_ca_corpus(
         tag = next((t for t in s.edition_tags if t.lower() == edition_tag.strip().lower()), None)
         if tag is None:
             raise ToolError(f"unknown edition_tag {edition_tag!r}; valid: {', '.join(s.edition_tags)}")
+    sec = None
+    if section is not None and _key(section) not in _EMPTY:
+        sec = SECTIONS.get(_key(section))
+        if sec is None:
+            raise ToolError(f"unknown section {section!r}; use text, exercise or answers, or omit it")
     n = max(1, min(MAX_LIMIT, limit or DEFAULT_LIMIT))
     filters = ([{"subject": subj}] if subj else []) + ([{"edition_tag": tag}] if tag else [])
     where = None if not filters else filters[0] if len(filters) == 1 else {"$and": filters}
-    # Fetch extra candidates so study text can outrank near-tied exercise questions.
-    res = s.col.query(query_embeddings=[s.embed(q)], n_results=min(3 * n, 45), where=where,
+    q_emb = s.embed(q)
+    # Fetch extra candidates so study text can outrank near-tied exercise questions; a section
+    # filter is applied after the query, so it needs a deeper pool.
+    res = s.col.query(query_embeddings=[q_emb], n_results=150 if sec else min(3 * n, 45), where=where,
                       include=["documents", "metadatas", "distances"])
-    cands = [_result(d, m, 1.0 - dist)
-             for d, m, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0])]
-    hits = sorted(cands, key=lambda h: h["score"] - (EXERCISE_PENALTY if h["section"] == "exercise" else 0),
-                  reverse=True)[:n]
-    return {"query": q, "subject": subj, "edition_tag": tag, "count": len(hits), "results": hits}
+    cands = [(cid, _result(d, m, 1.0 - dist)) for cid, d, m, dist in
+             zip(res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0])]
+    if sec:
+        cands = [c for c in cands if c[1]["section"] == sec]
+    penalty = 0.0 if sec == "exercise" else EXERCISE_PENALTY
+    cands.sort(key=lambda c: c[1]["score"] - (penalty if c[1]["section"] == "exercise" else 0), reverse=True)
+    slots = 0 if n == 1 else 1 if n <= 3 else KEYWORD_SLOTS
+    picked = cands[:n - slots]
+    taken = {cid for cid, _ in picked}
+    extra = [cid for cid in s.keyword_ids(q, 45, subj, tag, sec) if cid not in taken][:slots]
+    if extra:
+        got = s.col.get(ids=extra, include=["documents", "metadatas", "embeddings"])
+        rows = {cid: (d, m, e) for cid, d, m, e in zip(got["ids"], got["documents"], got["metadatas"],
+                                                       got["embeddings"])}
+        floor = min((r["score"] for _, r in picked), default=0.0) - KEYWORD_FLOOR
+        for cid in extra:
+            d, m, e = rows[cid]
+            score = float(sum(a * b for a, b in zip(q_emb, e)))  # cosine: both vectors are normalised
+            if score >= floor:  # a keyword-only hit far off in meaning is noise
+                picked.append((cid, _result(d, m, score) | {"via": "keyword"}))
+                taken.add(cid)
+    picked += [c for c in cands if c[0] not in taken][:n - len(picked)]
+    hits = [r if "via" in r else r | {"via": "semantic"} for _, r in picked]
+    return {"query": q, "subject": subj, "edition_tag": tag, "section": sec, "count": len(hits),
+            "results": hits}
 
 
 @mcp.tool(annotations={"readOnlyHint": True})

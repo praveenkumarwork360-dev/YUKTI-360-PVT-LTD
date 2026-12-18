@@ -29,6 +29,8 @@ E:\YUKTI\aleza\run_aleza.bat "When must a GST registered person issue a tax invo
 E:\YUKTI\aleza\run_aleza.bat -v "Causes of difference between cash book and pass book"
 E:\YUKTI\aleza\run_aleza.bat --check                         :: pre-flight checks only
 E:\YUKTI\aleza\run_aleza.bat --test                          :: end-to-end checks
+E:\YUKTI\aleza\run_aleza.bat --eval                          :: 12 beginner + practising-CA scenarios (~30 min)
+E:\YUKTI\aleza\run_aleza.bat --eval --only S5,S6             :: selected scenarios (a follow-up pulls in its parent)
 ```
 
 You can also double-click `run_aleza.bat` to open a chat. `run_aleza.ps1` holds the logic; the `.bat` runs it without changing PowerShell's execution policy.
@@ -44,7 +46,7 @@ Before starting, it checks the following and stops with a message if any check f
 
 It then runs `aleza.py`, which starts the retrieval server itself with no separate window.
 
-`-v` lists each search, marked `auto` (run by Aleza) or `model`, and every numbered passage retrieved.
+`-v` lists each search, marked `auto` (run by Aleza) or `model`, every numbered passage retrieved (with "keyword match" when the keyword ranking found it), and the tokens and seconds of each model call.
 
 **Speed on this PC (CPU only):**
 
@@ -76,7 +78,11 @@ When the Ollama app opens, on first launch or after an update, it may show a wel
 The system prompt is `SYSTEM_PROMPT` in `aleza.py`. It tells the model to:
 
 1. **Search before answering:**
-   - Aleza itself searches the corpus with your question before the model's first turn (auto-search). The model always gets the top 6 PDF passages, even if a small model would have skipped searching.
+   - Aleza itself searches the corpus with your question before the model's first turn (auto-search). The model always gets the top 6 PDF passages, even if a small model would have skipped searching. The auto-search follows the question:
+     - "What is on page 41 of 93955bos-aps6170-ch3.pdf?" opens that page (and a page past the end of the file is reported as such).
+     - A request for practice questions or MCQs searches the chapter quizzes and their answer keys.
+     - In a chat, a short follow-up ("I'm a proprietor, turnover ₹35 lakh") is searched together with your previous question.
+   - Search is hybrid: meaning (embeddings) picks most passages, and 2 slots go to the best keyword matches the meaning-search missed, such as a heading "ORDER OF SET-OFF OF LOSSES" inside a long numeric question.
    - The model can then call `search_ca_corpus` again, with a subject filter, or `get_page_context` to read a whole page.
    - It answers only from what was retrieved.
    - `--no-prefetch` leaves the search decision to the model, for testing its tool use.
@@ -85,11 +91,15 @@ The system prompt is `SYSTEM_PROMPT` in `aleza.py`. It tells the model to:
    - Every retrieved passage is numbered, and the model cites facts as `[2]`.
    - Aleza replaces each number with the exact `(file_name, p. N)`, so names and pages can't be mistyped.
    - If the model cites nothing, Aleza adds a `Sources:` line with the passages that best match the answer, and prints a note saying so.
-   - Any `.pdf` named in an answer that was never retrieved is flagged ("cited but not retrieved").
-4. **Applicability:**
-   - State that the answer follows the May 2027-onward material.
+   - Any `.pdf` named in an answer that was never retrieved is flagged ("cited but not retrieved"); a page outside the retrieved passages is flagged too.
+   - Rates, thresholds, periods and section numbers (e.g. "6%", "₹40 lakh", "eight tax years", "section 112") that appear in no retrieved passage and not in your question are flagged: "figures not found in the retrieved passages". Check those before relying on them.
+4. **Quiz items are not facts:** each passage is labelled study text, exercise question (end-of-chapter Test Your Knowledge) or exercise answers, and study text that also prints an MCQ is labelled so. Practice questions are quoted from the material, never invented.
+5. **Navigation:** each passage carries its chapter title, page count and where Test Your Knowledge and its answers start, so "where do I find X" answers give subject, paper, chapter, file and pages.
+6. **Applicability:**
+   - State that the answer follows the ICAI study material for the May 2027 exams onward (the edition, not the date a rule took effect).
    - Flag older positions, such as the Income-tax Act, 1961, "previous year/assessment year", or earlier Finance Acts.
-5. **Missing facts:** when a filing or compliance answer depends on facts not given (entity type, turnover, residential status, period, registration, dates), give the general rule and ask **one** brief clarifying question.
+7. **Missing facts:** when a filing or compliance answer depends on facts not given (entity type, turnover, residential status, period, registration, dates), give the general rule and ask **one** brief clarifying question. Once you give the facts, it must find the rule for your exact case (e.g. goods vs services) before applying a threshold.
+8. **Length cap:** an answer stops at `ALEZA_NUM_PREDICT` tokens (1500) and is marked "[Answer cut off …]" if it hits the cap, so a rambling answer can't run for 15 minutes.
 
 Answers use ₹ with Indian digit grouping and DD-MM-YYYY dates. They are study and reference guidance, not legal advice.
 
@@ -101,6 +111,7 @@ Answers use ₹ with Indian digit grouping and DD-MM-YYYY dates. They are study 
 | `ALEZA_OLLAMA_URL` | `http://localhost:11434` | Ollama address (local only) |
 | `ALEZA_MCP_SERVER` | `ca_corpus_server.py` | Script started over stdio, or `http://127.0.0.1:8765/mcp` |
 | `ALEZA_ALLOW_REMOTE` | unset | `1` disables the local-only guard |
+| `ALEZA_NUM_PREDICT` | `1500` | Most tokens per answer (cuts off runaway answers) |
 | `CA_CHROMA_DIR` | `E:\YUKTI\chroma_db` | Index folder used by the retrieval server |
 
 **Bigger model (better answers, slower):**
@@ -131,6 +142,7 @@ async def main():
         print(ans.text)            # answer with (file_name, p. N) citations
         print(ans.sources)         # PDF pages retrieved
         print(ans.unverified_files)  # PDFs cited but never retrieved (should be [])
+        print(ans.unverified_figures)  # rates/limits/periods/sections in no passage (check these)
 
 asyncio.run(main())
 ```
@@ -154,6 +166,7 @@ E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe -m pip install -r E:\YUKTI\aleza\r
 | `aleza.py` | Aleza: system prompt, Ollama tool-calling loop, citation check, CLI |
 | `ca_corpus_server.py` | FastMCP retrieval server over `E:\YUKTI\chroma_db` |
 | `test_aleza_e2e.py` | Tests: (A) MCP retrieval, (B) tool loop with a scripted model, (C) live Ollama |
+| `eval_scenarios.py` | Scenario evaluation (`--eval`): beginner and practising-CA questions back to back, with latency, RAM/CPU and automatic checks; full answers in `logs\eval_*.json` |
 | `requirements.txt` | Python packages (installed in `kb_pipeline\.venv`) |
 | `logs\` | `ca_corpus_server.log` and test logs (not tracked by git) |
 
@@ -162,5 +175,6 @@ E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe -m pip install -r E:\YUKTI\aleza\r
 - **"Ollama not reachable":** run `run_aleza.bat`, which starts it, or open Ollama from the Start menu. If a sign-in screen appears, choose the local option above.
 - **"model 'qwen3.5:4b' not pulled":** run `ollama pull qwen3.5:4b`.
 - **"cited but not retrieved" warning:** the model named a PDF it never retrieved. Don't rely on that citation; ask again with `-v` to see the sources.
-- **Very slow or the PC is swapping:** close other apps. The model needs about 4 GB and the retrieval server about 1 GB of free RAM.
+- **"figures not found in the retrieved passages":** the model stated a rate, limit, period or section number that none of the retrieved passages contains. It may come from the model's memory (often an older law); look it up in the cited chapter.
+- **Very slow or the PC is swapping:** close other apps. The model needs about 4 GB and the retrieval server about 0.75 GB of free RAM.
 - **Retrieval server errors:** see `logs\ca_corpus_server.log`.

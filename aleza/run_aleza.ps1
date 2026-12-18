@@ -6,6 +6,7 @@
    run_aleza.bat -v "your question"    also show tool calls and the PDF pages used
    run_aleza.bat --check               run the pre-flight checks only
    run_aleza.bat --test                run the end-to-end tests
+   run_aleza.bat --eval [--only S4,S8] beginner + practising-CA scenario evaluation
  (or: powershell -ExecutionPolicy Bypass -File E:\YUKTI\aleza\run_aleza.ps1 [same arguments])
 
  Pre-flight checks - the launcher stops with a message if one fails:
@@ -107,5 +108,9 @@ $env:ALEZA_MODEL = $Model
 if ($args.Count -and $args[0] -eq "--check") { Write-Host "Pre-flight passed."; exit 0 }
 Write-Host ""
 if ($args.Count -and $args[0] -eq "--test") { & $Venv "$PSScriptRoot\test_aleza_e2e.py" --model $Model }
+elseif ($args.Count -and $args[0] -eq "--eval") {
+    $rest = @($args | Select-Object -Skip 1)
+    & $Venv "$PSScriptRoot\eval_scenarios.py" --model $Model @rest
+}
 else { & $Venv "$PSScriptRoot\aleza.py" @args }
 exit $LASTEXITCODE

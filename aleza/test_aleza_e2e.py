@@ -70,7 +70,7 @@ async def part_a() -> None:
         tools = {t.name: t for t in await c.list_tools()}
         check("tools listed", {"search_ca_corpus", "get_page_context"} <= set(tools), str(sorted(tools)))
         props = tools["search_ca_corpus"].input_schema.get("properties", {})
-        check("search_ca_corpus params", set(props) == {"query", "subject", "edition_tag", "limit"},
+        check("search_ca_corpus params", set(props) == {"query", "subject", "edition_tag", "section", "limit"},
               str(sorted(props)))
         props = tools["get_page_context"].input_schema.get("properties", {})
         check("get_page_context params", set(props) == {"file_name", "page_number"}, str(sorted(props)))
@@ -128,6 +128,36 @@ async def part_a() -> None:
             got = {r["section"] for r in (await c.call_tool(
                 "get_page_context", {"file_name": brs, "page_number": page})).structured_content["results"]}
             check(f"section label p.{page} = {want}", got == {want}, str(sorted(got)))
+        r = (await c.call_tool("get_page_context", {"file_name": brs, "page_number": 7})).structured_content["results"][0]
+        check("chapter navigation fields (BRS: 55 pages, quiz p.40, answers p.46)",
+              (r["doc_title"], r["file_pages"], r["exercises_from_page"], r["answers_from_page"])
+              == ("BANK RECONCILIATION STATEMENT", 55, 40, 46),
+              str((r["doc_title"], r["file_pages"], r["exercises_from_page"], r["answers_from_page"])))
+        # MCQs printed inside the study text (no quiz heading) are flagged has_mcq
+        got = (await c.call_tool("get_page_context", {"file_name": "93402bos-aps5909-ch5.pdf",
+                                                      "page_number": 23})).structured_content["results"]
+        check("in-text MCQ flagged (IT ch5 p.23)", got and all(x.get("has_mcq") for x in got),
+              str([x.get("has_mcq") for x in got]))
+
+        # Hybrid search: the rule passage a long numeric question buries semantically comes in by keyword
+        data = (await c.call_tool("search_ca_corpus", {"query": (
+            "For tax year 2026-27 a company has business income of ₹12,00,000, a brought forward business "
+            "loss of ₹10,00,000 and unabsorbed depreciation of ₹6,00,000. In what order are they set off "
+            "under the Income-tax Act, 2025, and what is carried forward?")})).structured_content
+        hit = [h for h in data["results"] if h["file_name"] == "93402bos-aps5909-ch5.pdf" and h["page_number"] == 20]
+        check("hybrid: ORDER OF SET-OFF passage (p.20) in top 6", bool(hit),
+              str([(h["file_name"][:12], h["page_number"], h["via"]) for h in data["results"]]))
+        for sec in ("exercise", "answers"):
+            data = (await c.call_tool("search_ca_corpus", {"query": "practice MCQ on bank reconciliation",
+                                                           "section": sec, "limit": 4})).structured_content
+            check(f"section filter '{sec}' holds", data["count"] > 0 and all(
+                h["section"] == sec for h in data["results"]) and data["results"][0]["file_name"] == brs,
+                  str([(h["file_name"][:12], h["section"]) for h in data["results"]]))
+        try:
+            await c.call_tool("search_ca_corpus", {"query": "x", "section": "bogus"})
+            check("bad section -> error", False, "no error raised")
+        except ToolError as e:
+            check("bad section -> error", "use text, exercise or answers" in str(e), str(e)[:90])
 
 
 # ---------------------------------------------------------------- B
@@ -146,10 +176,26 @@ def scripted_ollama(cite: str = "file"):
                 "query": "causes of difference between cash book and pass book", "subject": "Accounting"}}}
             return httpx.Response(200, json={"message": {"role": "assistant", "content": "", "tool_calls": [call]}})
         m = re.search(r"file_name: (\S+\.pdf) \| p\. (\d+)", tool_msgs[-1]["content"])
+        if cite == "figure" and any("appear in none of the passages" in (m.get("content") or "")
+                                    for m in body.get("messages", [])):  # the repair round
+            return httpx.Response(200, json={"message": {"role": "assistant",
+                                                         "content": "Cheques issued but not presented [1]."}})
+        if cite == "quiz":  # restate BRS quiz statement 8 (false per the key) as a fact, fix it when sent back
+            fixed = any("lines state end-of-chapter quiz items" in (m.get("content") or "")
+                        for m in body.get("messages", []) if m.get("role") == "user")
+            return httpx.Response(200, json={"message": {"role": "assistant", "content": (
+                "Quiz statement 8 on this page says bank charges are deducted; the answers say it is false [1]."
+                if fixed else "Page 41 covers this: the bank charges charged by the bank should be deducted when "
+                "bank reconciliation statement is being prepared starting from a credit balance of pass book [1].")}})
+        if cite == "asked":  # the passages are an error: answer about the file the user named
+            return httpx.Response(200, json={"message": {"role": "assistant", "content":
+                                  "93955bos-aps6170-ch3.pdf has only 55 pages, so page 999 does not exist."}})
         ref = {"file": f" ({m.group(1)}, p. {m.group(2)})", "fake": " (99999bos-made-up.pdf, p. 1)",
-               "ref": " [1]", "none": "", "badpage": f" ({m.group(1)}, p. 999)"}[cite]
+               "ref": " [1]", "none": "", "badpage": f" ({m.group(1)}, p. 999)",
+               "figure": " [1]; the bank charges 6% on them", "length": " [1]", "badref": " [1][12]"}[cite]
         return httpx.Response(200, json={"message": {"role": "assistant",
-                                                     "content": f"Cheques issued but not presented{ref}."}})
+                                                     "content": f"Cheques issued but not presented{ref}."},
+                                         "done_reason": "length" if cite == "length" else "stop"})
 
     return seen, httpx.AsyncClient(transport=httpx.MockTransport(handler), base_url="http://stub")
 
@@ -198,6 +244,62 @@ async def part_b() -> None:
         ans = await aleza.ask("Why do cash book and pass book balances differ?")
     check("page outside retrieved passages is flagged", len(ans.unverified_pages) == 1
           and ans.unverified_pages[0].endswith("p. 999"), str(ans.unverified_pages))
+    check("output cap sent to Ollama (num_predict)", seen[0]["options"].get("num_predict", 0) > 0,
+          str(seen[0]["options"]))
+    seen, http = scripted_ollama("figure")
+    async with Aleza(model="stub", http_client=http, verify=False) as aleza:
+        ans = await aleza.ask("Why do cash book and pass book balances differ?")
+    check("figure in no passage is flagged (6%)", ans.unverified_figures == ["6%"], str(ans.unverified_figures))
+    seen, http = scripted_ollama("figure")
+    async with Aleza(model="stub", http_client=http) as aleza:  # verify on (default)
+        ans = await aleza.ask("Why do cash book and pass book balances differ?")
+    check("flagged figure is sent back once and the answer repaired", ans.revised_figures == ["6%"]
+          and not ans.unverified_figures and "6%" not in ans.text and len(seen) == 2,
+          f"revised={ans.revised_figures} left={ans.unverified_figures} turns={len(seen)}")
+    seen, http = scripted_ollama("badref")
+    async with Aleza(model="stub", http_client=http) as aleza:
+        ans = await aleza.ask("Why do cash book and pass book balances differ?")
+    check("reference to a passage that does not exist is removed and flagged",
+          "[12]" not in ans.text and any("[12]" in p for p in ans.unverified_pages), f"{ans.text[-60:]} {ans.unverified_pages}")
+    seen, http = scripted_ollama("length")
+    async with Aleza(model="stub", http_client=http) as aleza:
+        ans = await aleza.ask("Why do cash book and pass book balances differ?")
+    check("answer cut at the token cap is marked", ans.truncated and "cut off" in ans.text, ans.text[-90:])
+
+    seen, http = scripted_ollama("quiz")
+    async with Aleza(model="stub", http_client=http) as aleza:
+        ans = await aleza.ask("What is on page 41 of 93955bos-aps6170-ch3.pdf?")
+    first = next(m["content"] for m in seen[0]["messages"] if m["role"] == "tool")
+    check("quiz items in exercise passages are marked for the model",
+          "[quiz item 8 - may be false]" in first, first[first.find("TEST YOUR"):][:80])
+    from aleza import _mark_answers
+    check("answer key rewritten in plain words for the model",
+          _mark_answers("16. False : Bank rarely makes mistakes.") ==
+          "[quiz item 16 is False; correct position:] Bank rarely makes mistakes.")
+    check("quiz item stated as fact is sent back and relabelled", len(ans.revised_quiz) == 1
+          and not ans.quiz_as_fact and len(seen) == 2, f"revised={ans.revised_quiz} left={ans.quiz_as_fact}")
+
+    # Prefetch routing
+    seen, http = scripted_ollama("asked")
+    async with Aleza(model="stub", http_client=http) as aleza:
+        ans = await aleza.ask("What is on page 999 of 93955bos-aps6170-ch3.pdf?")
+    c0 = ans.tool_calls[0] if ans.tool_calls else {}
+    check("'page N of file.pdf' opens that page (get_page_context)", c0.get("name") == "get_page_context"
+          and c0.get("auto") and not c0.get("ok") and "1-55" in (c0.get("error") or ""), str(c0)[:150])
+    check("file the user named is not flagged as unverified", not ans.unverified_files, str(ans.unverified_files))
+    seen, http = scripted_ollama("ref")
+    async with Aleza(model="stub", http_client=http) as aleza:
+        ans = await aleza.ask("Give me a practice MCQ on bank reconciliation")
+    secs = [c["arguments"].get("section") for c in ans.tool_calls if c.get("auto")]
+    check("practice request searches quiz + answer key", secs == ["exercise", "answers"], str(secs))
+    seen, http = scripted_ollama("ref")
+    hist = [{"role": "user", "content": "Do I need to register under GST?"},
+            {"role": "assistant", "content": "It depends on your turnover. What is it?"}]
+    async with Aleza(model="stub", http_client=http) as aleza:
+        ans = await aleza.ask("Turnover is ₹35 lakh, goods only.", hist)
+    q = ans.tool_calls[0]["arguments"]["query"] if ans.tool_calls else ""
+    check("follow-up is searched with the previous question", q.startswith("Do I need to register under GST?")
+          and "35 lakh" in q, q)
 
 
 # ---------------------------------------------------------------- C
