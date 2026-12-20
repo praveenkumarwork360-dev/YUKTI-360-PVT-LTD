@@ -3,6 +3,9 @@
 Input : E:\\YUKTI\\corpus_active\\manifest.csv (and the PDFs it lists)
 Output: E:\\YUKTI\\chroma_db, collection "ca_kb_may2027"
 
+Markdown notes (.md, e.g. the Yukti 360 user guide) are read directly: one 'page' per
+'## ' section, title = the first '# ' heading. New files are added by add_documents.py.
+
 Per PDF
   1. pdftotext (xpdf 4.06, ships with Git for Windows; reads the AES-encrypted ICAI
      PDFs) -> one text block per page (split on form feed), so page numbers are exact.
@@ -193,19 +196,43 @@ def chunk_units(units: list[tuple[str, int, int]]) -> list[dict]:
     return chunks
 
 
+def md_pages(path: str) -> tuple[list[list[str]], str]:
+    """A Markdown note (the Yukti 360 user guide, or notes you write) as 'pages': one per
+    '## ' section, each a list of plain lines; title = its first '# ' heading."""
+    text = open(path, encoding="utf-8").read().replace("\r\n", "\n")
+    title = next((ln[2:].strip() for ln in text.splitlines() if ln.startswith("# ")), "")
+    pages, cur = [], []
+    for ln in text.splitlines():
+        if ln.startswith("## ") and cur:
+            pages.append(cur)
+            cur = []
+        s = re.sub(r"\*\*|__|`", "", ln).strip()       # bold, code marks
+        s = re.sub(r"^#{1,6}\s*", "", s)                 # headings become plain lines
+        s = re.sub(r"^[-*+]\s+", "- ", s)                # bullets
+        if s and not re.fullmatch(r"[-=*_\s|]+", s):     # skip rules / table borders
+            cur.append(s)
+    if cur:
+        pages.append(cur)
+    return pages, title
+
+
 def chunk_file(row: dict, tok) -> tuple[list[dict], int, str]:
-    """Chunks of one PDF; each chunk's text starts with a short context line,
-    e.g. "[Foundation P1 Accounting | BANK RECONCILIATION STATEMENT]"."""
-    pages = extract_pages(os.path.join(CORPUS, *row["rel_path"].split("/")))
-    page_lines, running = clean_pages(pages)
-    title = doc_title(running, row["paper"])
+    """Chunks of one PDF or Markdown note; each chunk's text starts with a short context
+    line, e.g. "[Foundation P1 Accounting | BANK RECONCILIATION STATEMENT]"."""
+    path = os.path.join(CORPUS, *row["rel_path"].split("/"))
+    if path.lower().endswith(".md"):
+        page_lines, title = md_pages(path)
+    else:
+        pages = extract_pages(path)
+        page_lines, running = clean_pages(pages)
+        title = doc_title(running, row["paper"])
     header = f"[{row['level']} {row['paper']}" + (f" | {title}]" if title else "]")
     header_tok = len(tok(header, add_special_tokens=False)["input_ids"])
     chunks = chunk_units(make_units(page_lines, tok))
     for c in chunks:
         c["text"] = header + "\n" + c["text"]
         c["n_tokens"] += header_tok
-    return chunks, len(pages), title
+    return chunks, len(page_lines), title
 
 
 # ---------------------------------------------------------------- main

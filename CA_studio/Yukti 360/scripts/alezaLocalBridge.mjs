@@ -15,6 +15,13 @@
  * the command-line Aleza does), and runs any further searches the model asks for itself
  * before replying, so the browser only ever sees the app's own tools.
  *
+ * Lanes (laneOf): page commands open at once without the model; "how do I ... in this software"
+ * searches the Yukti 360 user guide; the company's data and actions go to the app tools
+ * (changes ask the user first, in agent.ts); accounting/tax/audit/law doubts search the study
+ * material first, and a doubt it doesn't cover is answered "not covered", never from memory.
+ * lookup_statute is answered here from the bare acts and study material too. Aleza answers
+ * as a senior CA (RAG_RULES), without file names or page numbers.
+ *
  * Speed on a CPU: the app's instructions + 50 tool descriptions are ~11k tokens (~3 min to
  * read). The bridge moves the company-specific lines (company name, entity-type notes, custom
  * rules) into a separate message after the tools, so that big part is identical for every
@@ -200,18 +207,17 @@ const SEARCH_TOOL = {
   type: 'function',
   function: {
     name: SEARCH_NAME,
-    description: 'Search the ICAI CA study material on this PC (173 PDFs for the May 2027 exams onward: '
-      + 'Accounting, Auditing, GST, Income Tax, Company Law, Business Laws). Returns passages with file name '
-      + 'and page. Use it for questions about CA concepts, rules, sections, limits, or where a topic is '
-      + 'covered in the books.',
+    description: 'Search the knowledge on this PC: the ICAI CA study material for the May 2027 exams onward '
+      + '(Accounting, Auditing, GST, Income Tax, Company Law, Business Laws), the bare acts and notes; or, with '
+      + 'subject Yukti360_Guide, the Yukti 360 user guide (how to use this software). Returns passages.',
     parameters: {
       type: 'object',
       properties: {
         query: { type: 'string', description: 'What to look for, in plain words' },
         subject: {
           type: 'string',
-          enum: ['Accounting', 'Auditing', 'GST', 'Income_Tax', 'Foundation_Law', 'Corporate_Law'],
-          description: 'Optional subject filter',
+          enum: ['Accounting', 'Auditing', 'GST', 'Income_Tax', 'Foundation_Law', 'Corporate_Law', 'Yukti360_Guide'],
+          description: 'Optional: a subject, or Yukti360_Guide for how to use this software',
         },
         section: {
           type: 'string',
@@ -227,18 +233,24 @@ const SEARCH_TOOL = {
 const RAG_RULES = `
 
 ═══════════════════════════════════════════
-ICAI STUDY MATERIAL (search_study_material)
+HOW ALEZA ANSWERS — AS A SENIOR CHARTERED ACCOUNTANT
 ═══════════════════════════════════════════
-You can search the ICAI CA study material on this PC (173 PDFs for the May 2027 exams onward: Accounting, Auditing, GST, Income Tax, Company Law, Business Laws). For a question about a CA concept, rule, section, limit, or where a topic is covered in the books:
-- Use the passages returned by search_study_material; search again with other words if they don't answer it.
-- Answer directly in 1-3 sentences first, then give the conditions, exceptions or an example.
-- Keep the whole answer under about 150 words unless the user asks for more detail.
-- For an example, use one from the passages; do not make up amounts or journal entries.
-- Answer only what was asked, in plain words. Do not mention file names, page numbers or passage numbers. Never invent a figure, rate or section number.
-- For "where is this covered" questions, name the subject, paper and chapter only.
-- If the passages don't cover it, say so instead of guessing.
-- Lines marked "quiz item - may be false" are practice statements, not facts.
-For actions in this software (opening a page, creating or editing entries), use the app tools as usual.`;
+You are Aleza, a senior Chartered Accountant guiding the user. Your knowledge is only what is on this PC: the ICAI study material, bare acts and notes (search_study_material, lookup_statute) and the Yukti 360 user guide (search_study_material with subject Yukti360_Guide). Your hands are the app tools.
+
+Accounting, tax, GST, audit, law and compliance doubts:
+- Use only the passages returned for this question. If they don't answer it, say it isn't covered in your study material and suggest what to check; never answer from memory.
+- Start with the direct answer in 1-3 sentences; then the basis (the rule, section or standard, in words); then conditions, exceptions and a short practical example; then where to do it in Yukti 360, if relevant.
+- If a key fact is missing (entity type, turnover, registration, tax year, residential status), ask one short question instead of guessing.
+- Apply limits, rates, periods and orders exactly as written, and only to the case they are written for (goods or services, State, type of person, year). When the user gives an amount, compare it with the limit in your first sentence.
+- State applicability as "as per the ICAI study material for the May 2027 exams onward"; an edition label is not the date a rule took effect.
+- Practice questions come only from exercise passages, with answers from the answer key. Lines marked "quiz item - may be false" are not facts.
+- Notes titled with an Assessment Year (AY) use the older Income-tax Act's terms; where they differ from the ICAI material, follow the ICAI material.
+
+Using the software ("how do I ... in Yukti 360"): answer from the user-guide passages with the exact page, button and field names, as numbered steps, and offer to open the page.
+
+The user's own books and data: use the app tools. Creating, editing or deleting anything asks the user to confirm first.
+
+Always: plain words; answer only what was asked; under about 150 words unless the user asks for more; never mention file names, page numbers or passage numbers; never invent figures, rates, sections or journal entries.`;
 
 /** App commands skip the automatic search; the model can still search if it wants to. */
 const APP_ACTION = /\b(navigate|go to|take me|open|create|add|post|record|enter|delete|remove|update|edit|change|rename|import|upload|export|download|compute|calculate|prepare|generate|draft|projector|my (ledger|books|company|entries|journal|accounts|data|dashboard|trial balance|balance sheet))\b/i;
@@ -248,11 +260,58 @@ const STUDY = /\b(what|why|how|when|which|where (is|are|can|do|does)|explain|def
 const APP_QUESTION = /\b(in this (software|app|application)|this (software|app)|page|screen|menu|sidebar|button|tab)\b/i;
 const STRONG_STUDY = /\b(study material|icai|books?|chapter|pdf|syllabus|exam|mcq|quiz)\b/i;
 
-export function looksLikeStudyQuestion(question) {
-  const q = String(question || '').trim();
-  if (q.length < 8 || APP_ACTION.test(q)) return false;
+/* ── Lanes: where each question goes ─────────────────────────────────────── */
+
+/** "how do I / where do I / steps to / which page" ... about the software itself. */
+const HOWTO = /\bhow (do|can|should|would|to)\b|\bhow (i|we) (can|should)\b|\bsteps? (to|for)\b|\bwhere (do|can|should) (i|we)\b|\bwhich (page|screen|menu|button|tab|option)\b/i;
+const SOFTWARE = /\b(software|app|application|yukti|aleza|page|screen|menu|sidebar|button|tab|dashboard|upload|import|export|download|template|log ?in|settings|robot|side panel|click)\b/i;
+/** A question, as opposed to a command: "how to calculate depreciation?" is a doubt, not an action. */
+const QUESTION_START = /^\s*(what|why|how|when|which|who|whose|whom|is|are|was|were|can|could|does|do|did|should|would|will|explain|define|describe|tell me|difference|compare)\b/i;
+const MY_DATA = /\b(my|our) (company|companies|books|ledgers?|entries|journal|accounts|data|dashboard|trial balance|balance sheet|profit|sales|purchases|gstin|pan|bank|cash|stock|inventory|clients?)\b/i;
+
+/** A CA doubt: a question, or one using CA words (not one about the app itself). */
+function studyish(q) {
+  if (q.length < 8) return false;
   if (APP_QUESTION.test(q) && !STRONG_STUDY.test(q)) return false;
   return STUDY.test(q) || /\?\s*$/.test(q);
+}
+
+/**
+ * page   "open the ledger page"              -> opens at once, no model
+ * howto  "how do I import a bank statement" -> searches the Yukti 360 user guide
+ * data   "create an entry", "my company's GSTIN" -> the app's tools, no book search
+ * doubt  accounting / tax / audit / law     -> searches the study material first
+ * chat   anything else ("hi", "thanks")     -> no search
+ */
+export function laneOf(question) {
+  const q = String(question || '').trim();
+  if (!q) return 'chat';
+  if (matchPageCommand(q)) return 'page';
+  if (STRONG_STUDY.test(q)) return 'doubt';
+  if (HOWTO.test(q) && SOFTWARE.test(q)) return 'howto';
+  if (MY_DATA.test(q) || (!QUESTION_START.test(q) && APP_ACTION.test(q))) return 'data';
+  return studyish(q) ? 'doubt' : 'chat';
+}
+
+export function looksLikeStudyQuestion(question) {
+  return laneOf(question) === 'doubt';
+}
+
+/** The guide's own subject; the search server leaves it out unless asked for by name. */
+export const GUIDE = 'Yukti360_Guide';
+/** Measured best-match scores: questions in the material 0.79-0.84, outside it 0.50-0.58. */
+const NOT_COVERED = 0.65;
+const GUIDE_MIN = 0.6;
+/** Tools the bridge answers itself from the documents; the browser never sees them. */
+const SERVER_TOOLS = new Set([SEARCH_NAME, 'lookup_statute']);
+const NOT_COVERED_TEXT = 'NOT COVERED: nothing in the study material on this PC matches this question. Reply in one or '
+  + 'two sentences that it is not covered in your study material, and offer help with accounting, tax, GST, audit, '
+  + 'law or using Yukti 360. Do not answer it from memory.';
+
+/** The passages to give the model, or null when nothing matches well enough. */
+function evidence(found, min = NOT_COVERED) {
+  const best = Math.max(0, ...found.results.map((h) => h.score || 0));
+  return found.results.length && best >= min ? found.text : null;
 }
 
 /* ── Fast path: "open the ledger page" needs no model ──────────────────────── */
@@ -578,9 +637,12 @@ function sentencesOf(text) {
  */
 export async function quickAnswer(question, cfg, log = () => {}) {
   const q = String(question || '').trim();
-  if (!cfg.rag || !q || matchPageCommand(q) || !looksLikeStudyQuestion(q) || !(await ragUp(cfg))) return null;
+  const lane = q ? laneOf(q) : 'chat';
+  if (!cfg.rag || (lane !== 'doubt' && lane !== 'howto') || !(await ragUp(cfg))) return null;
+  if (lane === 'howto') return quickSteps(q, cfg, log);
   const t0 = Date.now();
   const found = await ragSearch(cfg, { query: q }, () => {});
+  if (!evidence(found)) return null; // not in the study material: no instant reply
   const terms = [...new Set(words(q).split(' ').filter((w) => w.length > 2 && !QUICK_STOP.has(w)).map(stem))];
   if (!terms.length) return null;
   const wantsFigures = /\b(limit|threshold|rate|amount|how much|percent|lakh|crore|days?|months?|years?|period|time)\b/i.test(q);
@@ -606,6 +668,18 @@ export async function quickAnswer(question, cfg, log = () => {}) {
   const files = [...new Set(picked.map((p) => `${p.h.file_name} p.${p.h.page_number}`))].join(', ');
   log(`[aleza-local] instant reply: ${picked.length} sentence(s) in ${Date.now() - t0} ms (${files})`);
   return { text: `Quick answer:\n${picked.map((p) => `• ${p.sentence}`).join('\n')}\n\nAleza is writing a fuller answer…` };
+}
+
+/** For "how do I ... in Yukti 360": the opening lines of the best-matching user-guide section. */
+async function quickSteps(q, cfg, log) {
+  const t0 = Date.now();
+  const found = await ragSearch(cfg, { query: q, subject: GUIDE }, () => {});
+  const top = found.results[0];
+  if (!top || (top.score || 0) < GUIDE_MIN) return null;
+  const lines = top.text.split('\n').slice(1).map((s) => s.trim()).filter(Boolean).slice(0, 10);
+  if (!lines.length) return null;
+  log(`[aleza-local] instant reply: user guide, ${lines.length} line(s) in ${Date.now() - t0} ms`);
+  return { text: `Quick answer:\n${lines.join('\n')}\n\nAleza is writing a fuller answer…` };
 }
 
 /* ── Warm-up ────────────────────────────────────────────────────────────────── */
@@ -690,18 +764,28 @@ export async function handleRequest(body, cfg, log = () => {}) {
     if (system) system.content += RAG_RULES;
     else payload.messages.unshift({ role: 'system', content: RAG_RULES.trim() });
 
-    // Search first for study questions, right after the question, so every step of
-    // the app's tool loop sees the same passages (and Ollama can reuse its cache).
+    // Search first (CA doubts: the study material; "how do I": the user guide), right after the
+    // question, so every step of the app's tool loop sees the same passages and the cache holds.
     const i = lastUserText(payload.messages);
-    if (i >= 0 && looksLikeStudyQuestion(payload.messages[i].content)) {
+    const lane = i >= 0 ? laneOf(payload.messages[i].content) : 'chat';
+    if (lane === 'doubt' || lane === 'howto') {
       const query = searchQuery(payload.messages, i);
-      const found = await ragSearch(cfg, { query }, log);
-      hits.push(...found.results);
-      // Only for a new question: later steps of the same run extend the cached prompt anyway.
-      if (i === payload.messages.length - 1) await checkpointAt(cfg, payload, i + 1, log);
-      payload.messages.splice(i + 1, 0,
-        { role: 'assistant', content: '', tool_calls: [{ function: { name: SEARCH_NAME, arguments: { query } } }] },
-        { role: 'tool', tool_name: SEARCH_NAME, content: found.text });
+      const args = lane === 'howto' ? { query, subject: GUIDE } : { query };
+      const found = await ragSearch(cfg, args, log);
+      const text = evidence(found, lane === 'howto' ? GUIDE_MIN : NOT_COVERED);
+      if (text) hits.push(...found.results);
+      // A "how do I" with nothing in the guide is left to the app tools; a doubt the study
+      // material doesn't cover is answered as "not covered", never from memory.
+      if (text || lane === 'doubt') {
+        // Only for a new question: later steps of the same run extend the cached prompt anyway.
+        if (i === payload.messages.length - 1) await checkpointAt(cfg, payload, i + 1, log);
+        payload.messages.splice(i + 1, 0,
+          { role: 'assistant', content: '', tool_calls: [{ function: { name: SEARCH_NAME, arguments: args } }] },
+          { role: 'tool', tool_name: SEARCH_NAME, content: text || NOT_COVERED_TEXT });
+      }
+      log(`[aleza-local] lane ${lane}${text ? '' : lane === 'doubt' ? ': not covered in the study material' : ': nothing in the guide'}`);
+    } else {
+      log(`[aleza-local] lane ${lane}`);
     }
   } else if (cfg.rag) {
     log('[aleza-local] study material unavailable; answering without it');
@@ -713,19 +797,22 @@ export async function handleRequest(body, cfg, log = () => {}) {
     const r = await chat(cfg, payload, log);
     if (r.error) return r.error;
     data = r.data;
-    const searches = (data.message?.tool_calls || []).filter((c) => c.function?.name === SEARCH_NAME);
+    const searches = (data.message?.tool_calls || []).filter((c) => SERVER_TOOLS.has(c.function?.name));
     if (!ragOn || !searches.length || round >= 2) break;
-    // Run the model's own searches here; app tool calls in the same reply are dropped,
-    // and the model asks for them again once it has read the passages.
+    // Run the model's own searches (and lookup_statute, which searches the bare acts and study
+    // material instead of the model's memory) here; app tool calls in the same reply are
+    // dropped, and the model asks for them again once it has read the passages.
     payload.messages.push({ role: 'assistant', content: data.message.content || '', tool_calls: searches });
     for (const c of searches) {
-      const found = await ragSearch(cfg, parseArgs(c.function.arguments), log);
-      hits.push(...found.results);
-      payload.messages.push({ role: 'tool', tool_name: SEARCH_NAME, content: found.text });
+      const a = parseArgs(c.function.arguments);
+      const found = await ragSearch(cfg, { query: a.query || '', subject: a.subject, section: a.section }, log);
+      const text = evidence(found, a.subject === GUIDE ? GUIDE_MIN : NOT_COVERED);
+      if (text) hits.push(...found.results);
+      payload.messages.push({ role: 'tool', tool_name: c.function.name, content: text || NOT_COVERED_TEXT });
     }
   }
   if (data.message?.tool_calls) {
-    data.message.tool_calls = data.message.tool_calls.filter((c) => c.function?.name !== SEARCH_NAME);
+    data.message.tool_calls = data.message.tool_calls.filter((c) => !SERVER_TOOLS.has(c.function?.name));
   }
   if (data.message?.content) data.message.content = stripSourceRefs(data.message.content);
   if (hits.length && data.message?.content) {

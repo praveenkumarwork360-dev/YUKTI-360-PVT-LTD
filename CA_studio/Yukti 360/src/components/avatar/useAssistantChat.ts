@@ -225,12 +225,12 @@ export function useAssistantChat(
         company.name,
         entityLabel,
         (path) => navigate(path),
-        // The dashboard has no confirmation card, and runAgent executes
-        // destructive tools unconfirmed when no handler is given — so decline
-        // them here and point to the panel that can confirm.
+        // Aleza asks before it changes anything (the side panel shows a card; here on the
+        // dashboard, the browser's Yes/No box). Without a handler runAgent would not ask.
         async (action) => {
-          tools.push(`Needs confirmation in Aleza: ${action.summary}`);
-          return false;
+          const ok = window.confirm(`Aleza wants to:\n${action.summary}\n\nAllow this?`);
+          tools.push(ok ? `Done: ${action.summary}` : `Not done (you said no): ${action.summary}`);
+          return ok;
         },
         (step) => {
           step.toolCalls?.forEach((c, i) => tools.push(toolLabel(c, step.toolResults?.[i])));

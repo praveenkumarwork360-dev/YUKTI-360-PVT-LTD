@@ -55,6 +55,9 @@ DB_DIR = os.environ.get("CA_CHROMA_DIR", r"E:\YUKTI\chroma_db")
 COLLECTION = "ca_kb_may2027"
 EXPECTED_MODEL = "BAAI/bge-small-en-v1.5"
 SUBJECTS = ("Accounting", "Auditing", "GST", "Income_Tax", "Foundation_Law", "Corporate_Law")
+# The Yukti 360 user guide (how to use the software): searched only when asked for by name,
+# so study answers never mix in software steps and "how do I" questions search only the guide.
+GUIDE_SUBJECT = "Yukti360_Guide"
 RESULT_FIELDS = ("subject", "level", "paper", "file_name", "page_number", "page_end",
                  "edition_tag", "doc_title")
 DEFAULT_LIMIT, MAX_LIMIT = 6, 15
@@ -107,9 +110,11 @@ def _norm_subject(value: str | None) -> str | None:
     if value is None or _key(value) in _EMPTY:
         return None
     k = _key(value)
-    for s in SUBJECTS:
+    for s in SUBJECTS + (GUIDE_SUBJECT,):
         if _key(s) == k:
             return s
+    if k in ("guide", "userguide", "software", "yukti360", "yukti", "app"):
+        return GUIDE_SUBJECT
     if k in _ALIASES:
         return _ALIASES[k]
     raise ToolError(f"unknown subject {value!r}; use one of {', '.join(SUBJECTS)}, or omit it")
@@ -199,6 +204,9 @@ class _Store:
                 args.append(val)
         if not section:
             sql += " AND section != 'exercise'"
+        if not subject:
+            sql += " AND subject != ?"
+            args.append(GUIDE_SUBJECT)
         sql += " ORDER BY bm25(fts) LIMIT ?"
         args.append(k)
         with self.fts_lock:
@@ -292,7 +300,8 @@ def search_ca_corpus(
         if sec is None:
             raise ToolError(f"unknown section {section!r}; use text, exercise or answers, or omit it")
     n = max(1, min(MAX_LIMIT, limit or DEFAULT_LIMIT))
-    filters = ([{"subject": subj}] if subj else []) + ([{"edition_tag": tag}] if tag else [])
+    filters = ([{"subject": subj}] if subj else [{"subject": {"$ne": GUIDE_SUBJECT}}]) + \
+              ([{"edition_tag": tag}] if tag else [])
     where = None if not filters else filters[0] if len(filters) == 1 else {"$and": filters}
     q_emb = s.embed(q)
     # Fetch extra candidates so study text can outrank near-tied exercise questions; a section

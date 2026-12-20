@@ -49,15 +49,23 @@ export interface ConfirmAction {
    Write-tool confirmation
    ═══════════════════════════════════════════════════════ */
 
-// Full-access posture: the AI performs reads/creates/edits with NO friction.
-// Only DESTRUCTIVE actions (irreversible deletes) show a one-tap confirm card, plus
-// bulk_move_to_ledger which the bulk-classifier flow deliberately confirms before it
-// posts many rows. Everything else executes immediately.
+// Full access, with the user's OK: anything that changes the books, a ledger, a page's data
+// or the company settings asks first (the side panel shows a confirm card; the dashboard
+// robot shows a Yes/No box). Reading, computing, drafting and creating downloadable files
+// run without asking.
 const WRITE_TOOLS = new Set([
-  'delete_journal_entry', 'bulk_delete_entries',
-  'delete_entity_data',
-  'bulk_move_to_ledger',
+  'create_journal_entry', 'update_journal_entry', 'delete_journal_entry',
+  'bulk_create_entries', 'bulk_update_entries', 'bulk_delete_entries',
+  'bulk_move_to_ledger', 'bulk_create_ledger', 'bulk_add_other_side',
+  'create_account', 'update_entity_data', 'delete_entity_data',
+  'update_company_settings', 'update_register_entry',
 ]);
+const WORKSPACE_CHANGES = new Set(['delete_file', 'rename_file', 'update_file']);
+
+/** True for an action that changes the user's data and so needs their OK first. */
+function needsConfirm(name: string, args: Record<string, unknown>): boolean {
+  return WRITE_TOOLS.has(name) || (name === 'workspace_manage' && WORKSPACE_CHANGES.has(String(args.action)));
+}
 
 function describeAction(name: string, args: Record<string, unknown>): string {
   switch (name) {
@@ -95,6 +103,12 @@ function describeAction(name: string, args: Record<string, unknown>): string {
       return `Update entity data — section: ${String(args.section ?? '')}`;
     case 'update_settings':
       return `Update company settings`;
+    case 'update_company_settings':
+      return `Update company settings — ${Object.keys(args).join(', ') || 'details'}`;
+    case 'create_account':
+      return `Create ledger account — ${String(args.name ?? '')} (${String(args.account_group ?? '')})`;
+    case 'update_register_entry':
+      return `Update register entry — ${String(args.register ?? args.section ?? '')}`;
     default:
       return name.replace(/_/g, ' ');
   }
@@ -402,7 +416,7 @@ export async function runAgent(
       const toolResults: ToolResult[] = [];
       for (const fc of response.functionCalls) {
         let result: ToolResult;
-        if (onConfirm && WRITE_TOOLS.has(fc.name)) {
+        if (onConfirm && needsConfirm(fc.name, fc.args)) {
           const confirmed = await onConfirm({
             toolName: fc.name,
             summary: describeAction(fc.name, fc.args),

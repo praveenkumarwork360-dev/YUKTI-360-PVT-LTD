@@ -142,9 +142,26 @@ In HTTP mode the server also answers plain JSON on `127.0.0.1`, with no MCP clie
 | Route | What it does |
 |---|---|
 | `GET /health` | `{"ok": true, "ready": true}` once the search index is loaded |
-| `POST /search` | Body `{"query": "...", "subject"?, "section"?, "limit"?}`. Returns the same results as `search_ca_corpus`, plus `text`: the passages with file, pages, chapter and quiz labels |
+| `POST /search` | Body `{"query": "...", "subject"?, "section"?, "limit"?, "cite"?}`. Returns the same results as `search_ca_corpus`, plus `text`: the passages with chapter and quiz labels (and file and pages unless `"cite": false`) |
 
 The in-app Aleza in Yukti 360 (`npm run dev`, http://localhost:3000) searches the study material through these routes. Its dev server (`CA_studio\Yukti 360\scripts\alezaLocalBridge.mjs`) starts this server automatically when it isn't running, and logs to `aleza\logs\ca_corpus_http.log`.
+
+How the in-app Aleza routes a question:
+
+- **Page commands** ("open the ledger page") open the page at once, without the model.
+- **"How do I … in this software"** searches the Yukti 360 user guide (subject `Yukti360_Guide`).
+- **Your company's data and actions** ("create an entry", "my GSTIN") use the app's tools. Creating, editing or deleting asks you first.
+- **Accounting, tax, GST, audit and law doubts** search the study material first. If nothing matches well enough (best match below 0.65), Aleza says it isn't covered instead of answering from memory. `lookup_statute` also searches the bare acts and study material.
+- Answers come as a senior CA would give them, without file names or page numbers. Study questions also get an instant reply from the documents first.
+
+## Teaching Aleza new material
+
+Aleza doesn't need retraining: it reads whatever is in the knowledge base.
+
+1. Put PDFs or Markdown notes (`.md`) in `E:\YUKTI\corpus_active\<Subject>\`. Use an existing subject folder or a new one.
+2. Double-click `E:\YUKTI\kb_pipeline\update_kb.bat`. It finds new or changed files, adds them to `manifest.csv`, and indexes only those. It then stops the search server so the next question loads the new index.
+
+The Yukti 360 user guide lives in `aleza\knowledge\yukti360-user-guide.md`; edit it there and run `update_kb.bat`. It is searched only for "how do I" questions about the software. To bring in a file from elsewhere, run `update_kb.bat --add D:\path\note.md --subject GST`. To preview the changes first, run `update_kb.bat --dry-run`.
 
 ## Use from Python
 
