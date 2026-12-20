@@ -14,7 +14,10 @@ practice questions / MCQs searches the quiz and answer-key sections; a short fol
 is searched together with the previous question.
 
 Settings (flag or environment variable):
-  --model   ALEZA_MODEL       Ollama model with tool support (default qwen3.5:4b)
+  --model   ALEZA_MODEL       Ollama model with tool support (default aleza: qwen3.5:4b packaged
+                              as Aleza by aleza/Modelfile)
+            ALEZA_NUM_CTX     context size (default 20480, the same as the Yukti 360 app, so
+                              switching between them never reloads the model)
   --ollama  ALEZA_OLLAMA_URL  Ollama base URL (default http://localhost:11434)
   --server  ALEZA_MCP_SERVER  path to ca_corpus_server.py (started over stdio; default)
                               or the http://.../mcp URL of a server already running
@@ -45,8 +48,9 @@ from fastmcp.client.transports import PythonStdioTransport
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_SERVER = os.environ.get("ALEZA_MCP_SERVER", str(HERE / "ca_corpus_server.py"))
-DEFAULT_MODEL = os.environ.get("ALEZA_MODEL", "qwen3.5:4b")
+DEFAULT_MODEL = os.environ.get("ALEZA_MODEL", "aleza")
 DEFAULT_OLLAMA = os.environ.get("ALEZA_OLLAMA_URL", "http://localhost:11434")
+DEFAULT_NUM_CTX = int(os.environ.get("ALEZA_NUM_CTX", "20480"))
 DEFAULT_NUM_PREDICT = int(os.environ.get("ALEZA_NUM_PREDICT", "1500"))
 DEFAULT_VERIFY = os.environ.get("ALEZA_VERIFY", "1") != "0"
 VERIFY_FIGURES = ("these figures in your answer appear in none of the passages: {figures}. For each one, "
@@ -271,7 +275,7 @@ def format_results(name: str, data: dict, refs: list[int] | None = None) -> str:
 class Aleza:
     def __init__(self, model: str = DEFAULT_MODEL, ollama_url: str = DEFAULT_OLLAMA,
                  server: str = DEFAULT_SERVER, *, max_tool_rounds: int = 4,
-                 temperature: float = 0.2, num_ctx: int = 8192, think: bool | None = False,
+                 temperature: float = 0.2, num_ctx: int = DEFAULT_NUM_CTX, think: bool | None = False,
                  timeout: float = 900.0, http_client: httpx.AsyncClient | None = None,
                  prefetch: bool = True, num_predict: int = DEFAULT_NUM_PREDICT,
                  verify: bool = DEFAULT_VERIFY) -> None:

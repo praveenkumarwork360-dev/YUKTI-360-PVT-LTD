@@ -37,6 +37,7 @@ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import argparse
+import asyncio
 import difflib
 import re
 import sqlite3
@@ -46,6 +47,8 @@ from typing import Annotated, Any
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 from pydantic import Field
 
 DB_DIR = os.environ.get("CA_CHROMA_DIR", r"E:\YUKTI\chroma_db")
@@ -69,6 +72,12 @@ MCQ_CONTINUED = re.compile(r"\A(?:\[[^\]\n]*\]\s*)?\([b-d]\)[^\n]{0,160}\n[ \t]*
 SECTIONS = {"text": "text", "studytext": "text", "exercise": "exercise", "exercises": "exercise",
             "quiz": "exercise", "practice": "exercise", "mcq": "exercise", "mcqs": "exercise",
             "answers": "answers", "answer": "answers", "answerkey": "answers", "hints": "answers"}
+# The publisher's notice on page 1 of each module ("This Study Material has been prepared by
+# the faculty of the Board of Studies ..."): it matches any question that mentions "study
+# material" yet answers none, so search never returns it (15 of the 11,685 chunks).
+FRONT_MATTER = re.compile(r"has been prepared by the faculty of the Board of Studies|has not been "
+                          r"specifically discussed by the Council|No part of this publication may be "
+                          r"reproduced", re.I)
 KEYWORD_SLOTS = 2  # of 6 results, taken by the best BM25 matches not already ranked
 KEYWORD_FLOOR = 0.08  # a keyword match must score within this of the weakest semantic pick
 _STOP = frozenset(
@@ -291,7 +300,8 @@ def search_ca_corpus(
     res = s.col.query(query_embeddings=[q_emb], n_results=150 if sec else min(3 * n, 45), where=where,
                       include=["documents", "metadatas", "distances"])
     cands = [(cid, _result(d, m, 1.0 - dist)) for cid, d, m, dist in
-             zip(res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0])]
+             zip(res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0])
+             if not FRONT_MATTER.search(d)]
     if sec:
         cands = [c for c in cands if c[1]["section"] == sec]
     penalty = 0.0 if sec == "exercise" else EXERCISE_PENALTY
@@ -307,6 +317,8 @@ def search_ca_corpus(
         floor = min((r["score"] for _, r in picked), default=0.0) - KEYWORD_FLOOR
         for cid in extra:
             d, m, e = rows[cid]
+            if FRONT_MATTER.search(d):
+                continue
             score = float(sum(a * b for a, b in zip(q_emb, e)))  # cosine: both vectors are normalised
             if score >= floor:  # a keyword-only hit far off in meaning is noise
                 picked.append((cid, _result(d, m, score) | {"via": "keyword"}))
@@ -345,6 +357,58 @@ def get_page_context(
     hits = sorted(zip(res["documents"], res["metadatas"]), key=lambda dm: dm[1]["chunk_index"])
     return {"file_name": name, "page_number": page_number, "last_page": last,
             "count": len(hits), "results": [_result(d, m) for d, m in hits]}
+
+
+# ── Plain JSON routes for local apps (HTTP mode only; bound to 127.0.0.1 by default) ──
+# Yukti 360's dev server (scripts/alezaLocalBridge.mjs) calls these so the in-app Aleza
+# can search the same study material as the command-line Aleza, without an MCP client.
+
+def _passages_text(data: dict, cite: bool = True) -> str:
+    """Passages as the in-app model sees them: chapter and quiz labels, plus file and pages
+    when cite is true. Without them the model has nothing to cite, so answers stay clean."""
+    import aleza as A  # same directory; shares the quiz/answer-key labelling with the CLI
+    hits = data.get("results") or []
+    if not hits:
+        return "No passages found in the ICAI study material. Try other words, or say it isn't covered."
+    blocks, seen = [], set()
+    for i, h in enumerate(hits, 1):
+        pages = (f"p. {h['page_number']}" if h["page_end"] == h["page_number"]
+                 else f"p. {h['page_number']}-{h['page_end']}")
+        chapter = ("" if h["file_name"] in seen else A._chapter_line(h) if cite
+                   else f"\nchapter: {(h.get('doc_title') or '').title()}")
+        seen.add(h["file_name"])
+        body = (A._mark_quiz(h["text"]) if h.get("section") == "exercise" else
+                A._mark_answers(h["text"]) if h.get("section") == "answers" else h["text"])
+        where = f"{h['file_name']} | {pages} | " if cite else ""
+        blocks.append(f"[{i}] {where}{h['subject']} {h['level']} {h.get('paper') or ''} | "
+                      f"{A.SECTION_LABEL.get(A._section(h), 'study text')}{chapter}\n{body}")
+    rule = ("cite each fact as (file name, p. N)." if cite else
+            "do not mention file names, page numbers or passage numbers.")
+    return ("\n\n".join(blocks) + f"\n\nAnswer only from these passages; {rule} "
+            "Lines marked 'quiz item - may be false' are practice statements, not facts.")
+
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health_route(_request: Request) -> JSONResponse:
+    return JSONResponse({"ok": True, "ready": _store is not None})
+
+
+@mcp.custom_route("/search", methods=["POST"])
+async def search_route(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"error": "body must be JSON"}, status_code=400)
+    query = str((body or {}).get("query") or "").strip()
+    if not query:
+        return JSONResponse({"error": "query is required"}, status_code=400)
+    kwargs = {k: body[k] for k in ("subject", "section", "edition_tag", "limit") if body.get(k) not in (None, "")}
+    fn = getattr(search_ca_corpus, "fn", search_ca_corpus)
+    try:
+        data = await asyncio.to_thread(fn, query=query, **kwargs)
+    except ToolError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    return JSONResponse({**data, "text": _passages_text(data, cite=body.get("cite", True) is not False)})
 
 
 def _warm() -> None:

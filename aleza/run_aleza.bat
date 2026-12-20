@@ -1,5 +1,5 @@
 @echo off
-rem One-command launcher for Aleza (local CA assistant: Ollama qwen3.5:4b + ca-corpus MCP server).
+rem One-command launcher for Aleza (local CA assistant: Ollama model "aleza" (qwen3.5:4b) + ca-corpus MCP server).
 rem   run_aleza.bat                     chat ("exit" quits)
 rem   run_aleza.bat "your question"     ask once
 rem   run_aleza.bat -v "your question"  also show tool calls and PDF pages used

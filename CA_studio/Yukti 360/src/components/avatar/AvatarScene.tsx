@@ -59,6 +59,10 @@ export default function AvatarScene({ controller, active = true, onReady, onOrbC
     <Canvas
       frameloop={active ? 'always' : 'never'}
       dpr={[1, 1.6]}
+      // Measure the canvas by its layout size, not its on-screen size: the docked orb is
+      // shrunk with a CSS scale, and measuring that scaled size (on scroll/resize) made the
+      // canvas shrink itself again inside the scaled box, leaving a dot-sized robot.
+      resize={{ offsetSize: true }}
       // alpha + no scene background = whatever is behind the canvas shows through
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       camera={{ fov: FOV, near: 0.1, far: 60, position: [0, 1, 7] }}

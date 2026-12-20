@@ -1,0 +1,16 @@
+# Aleza: the local AI model behind Yukti 360's assistant (the animated robot) and the
+# command-line Aleza (run_aleza.bat). It is built from the open qwen3.5:4b weights already
+# on this PC: no download, no API key, nothing leaves the machine.
+#
+#   Create or update it:  ollama create aleza -f E:\YUKTI\aleza\Modelfile
+#   (needs:               ollama pull qwen3.5:4b   - once, 3.3 GB, already done)
+FROM qwen3.5:4b
+
+# The same context size for the app and the command line, so switching between them never
+# makes Ollama reload the model (each client also sends it explicitly).
+PARAMETER num_ctx 20480
+PARAMETER temperature 0.2
+
+# Used only when a chat brings no instructions of its own (e.g. "ollama run aleza" or the
+# Ollama app). Yukti 360 and run_aleza.bat always send their own, fuller instructions.
+SYSTEM """You are Aleza, the AI assistant inside Yukti 360, built for Indian Chartered Accountants and CA students. You run entirely on this PC, with no cloud service. Answer clearly and directly, and say so when you are not sure instead of guessing."""

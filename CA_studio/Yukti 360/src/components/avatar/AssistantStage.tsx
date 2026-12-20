@@ -29,6 +29,9 @@ const FALLBACK_DOCK_MS = 6500;
 const EASE_LAYOUT = 'cubic-bezier(.3,.9,.3,1)';
 const EASE_TRAVEL = 'cubic-bezier(.45,.05,.2,1)';
 
+/** The docked orb never gets smaller than this, so Aleza stays easy to see and click. */
+const MIN_ORB = 76;
+
 /** The small resting size. The orb tucks into the bottom-right corner at about
     a third of its former dock size (the original quarter, grown 15% from that
     resting size), so it stays a discreet presence rather than dominating the
@@ -36,8 +39,9 @@ const EASE_TRAVEL = 'cubic-bezier(.45,.05,.2,1)';
 function smallSize(): number {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const base = Math.max(148, Math.min(vw * 0.15, 188));
-  return Math.round(base * 0.2875 * 1.15);
+  return Math.max(MIN_ORB, Math.round(base * 0.2875 * 1.15));
 }
+
 
 interface Geo { W: number; H: number; S: number; big: number; bigLeft: number; bigTop: number; smallLeft: number; smallTop: number }
 
@@ -481,13 +485,31 @@ function Transcript({
             )}
           </div>
         ))}
-        {busy && (
-          <div className="yk-msg yk-msg-bot" aria-label="The assistant is thinking">
-            <span className="yk-dots"><i /><i /><i /></span>
-          </div>
-        )}
+        {busy && <Thinking />}
       </div>
     </aside>
+  );
+}
+
+/** The thinking dots, plus a running timer: a local model on a CPU can take minutes, and
+ *  without one a slow answer looks stuck (and reloading the tab cancels it). */
+function Thinking() {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const id = window.setInterval(() => setSecs(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div className="yk-msg yk-msg-bot" aria-label="The assistant is thinking">
+      <span className="yk-dots"><i /><i /><i /></span>
+      {secs >= 5 && (
+        <span style={{ marginLeft: 8, fontSize: 12, opacity: 0.75 }}>
+          {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
+          {secs >= 20 && ' · Aleza runs on this PC, so an answer can take 1–3 minutes. Please keep this tab open.'}
+        </span>
+      )}
+    </div>
   );
 }
 

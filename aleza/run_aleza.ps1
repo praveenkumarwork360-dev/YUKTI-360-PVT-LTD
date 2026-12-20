@@ -14,7 +14,7 @@
    2. Ollama answers on http://localhost:11434 (starts "ollama serve" hidden if it is not running)
    3. Ollama listens on this PC only (127.0.0.1 / ::1), not on the network
    4. no Ollama account is signed in and Ollama cloud ("turbo") is off (app settings, read-only)
-   5. the model (ALEZA_MODEL, default qwen3.5:4b) is pulled locally and supports tool calling
+   5. the model (ALEZA_MODEL, default aleza = qwen3.5:4b via aleza\Modelfile) is local and supports tool calling
    6. cloud / LLM API-key variables are removed from Aleza's environment (this window only)
 
  If the Ollama app shows a welcome / sign-in screen, click "No thanks, I'll use Ollama locally".
@@ -24,7 +24,7 @@ $ErrorActionPreference = "Stop"
 $Venv   = "E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe"
 $Ollama = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
 $Url    = "http://localhost:11434"
-$Model  = if ($env:ALEZA_MODEL) { $env:ALEZA_MODEL } else { "qwen3.5:4b" }
+$Model  = if ($env:ALEZA_MODEL) { $env:ALEZA_MODEL } else { "aleza" }
 $Strict = $env:ALEZA_ALLOW_REMOTE -ne "1"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $env:PYTHONIOENCODING = "utf-8"
@@ -88,9 +88,12 @@ if (Test-Path $db) {
 try {
     $show = Invoke-RestMethod "$Url/api/show" -Method Post -ContentType "application/json" `
                               -Body (@{ model = $Model } | ConvertTo-Json) -TimeoutSec 15
-} catch { Stop-Launch "model $Model is not downloaded. Run:  & '$Ollama' pull $Model" }
+} catch {
+    if ($Model -eq "aleza") { Stop-Launch "model aleza is not set up. Run:  & '$Ollama' create aleza -f '$PSScriptRoot\Modelfile'" }
+    Stop-Launch "model $Model is not downloaded. Run:  & '$Ollama' pull $Model"
+}
 if ($Strict -and ($Model -match "cloud" -or $show.remote_host)) {
-    Stop-Launch "$Model is an Ollama cloud model. Use a local model (default qwen3.5:4b)."
+    Stop-Launch "$Model is an Ollama cloud model. Use a local model (default aleza)."
 }
 if ($show.capabilities -notcontains "tools") { Stop-Launch "$Model does not support tool calling." }
 Write-Ok "model $Model is local ($($show.details.parameter_size), $($show.details.quantization_level)) with tool calling"

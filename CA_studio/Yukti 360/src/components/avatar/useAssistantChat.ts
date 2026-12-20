@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { runAgent, type CarpMessage, type ToolCall } from '@/lib/carp/agent';
 import type { ToolResult } from '@/lib/carp/tools';
 import { ENTITY_TYPES, type EntityType } from '@/lib/constants/entityTypes';
@@ -19,6 +20,8 @@ export interface ThreadMessage {
   /** short labels for what the assistant did ("Projected: Trial Balance") */
   tools?: string[];
   error?: boolean;
+  /** the instant reply from the study material, shown while Aleza writes its full answer */
+  quick?: boolean;
 }
 
 const threadKey = (companyId: string) => `yukti360.assistant.thread.${companyId}`;
@@ -128,7 +131,26 @@ export function useAssistantChat(
 
   useEffect(() => () => window.clearTimeout(settleTimer.current), []);
 
+  // When Aleza opens the page you asked for, this dashboard (and its chat) unmounts before the
+  // reply arrives; these let append() still keep that reply and show it on the new page.
+  const mounted = useRef(true);
+  const companyRef = useRef(companyId);
+  useEffect(() => { companyRef.current = companyId; }, [companyId]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
   const append = useCallback((m: ThreadMessage) => {
+    if (!mounted.current) {
+      const id = companyRef.current;
+      saveThread(id, [...loadThread(id), m]);
+      if (m.role === 'assistant') {
+        if (m.error) toast.error('Aleza', { description: m.content });
+        else toast('Aleza', { description: m.content, duration: 8000 });
+      }
+      return;
+    }
     setState((s) => ({ ...s, messages: [...s.messages, m] }));
   }, []);
 
@@ -168,11 +190,28 @@ export function useAssistantChat(
     window.clearTimeout(settleTimer.current);
     a?.setExpression('thinking');
 
-    // Error notices are UI text, not things Aleza said: keep them out of the model's history.
-    const history: CarpMessage[] = messages.filter((m) => !m.error).map((m) => ({
+    // Error notices and instant replies are UI text, not Aleza's answers: keep them out of the model's history.
+    const history: CarpMessage[] = messages.filter((m) => !m.error && !m.quick).map((m) => ({
       id: m.id, role: m.role, content: m.content, timestamp: m.timestamp,
     }));
     append({ id: crypto.randomUUID(), role: 'user', content: text, timestamp: Date.now() });
+
+    // On this PC (dev server), reply at once with the key sentences from the study material;
+    // the model's fuller answer follows. Nothing comes back for app commands.
+    if (import.meta.env.DEV) {
+      void fetch('/api/aleza/quick', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: text }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { text?: string } | null) => {
+          if (d?.text && busyRef.current) {
+            append({ id: crypto.randomUUID(), role: 'assistant', content: d.text, timestamp: Date.now(), quick: true });
+          }
+        })
+        .catch(() => { /* the full answer still comes */ });
+    }
 
     const tools: string[] = [];
     let reply = '';

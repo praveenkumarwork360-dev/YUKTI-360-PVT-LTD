@@ -22,6 +22,37 @@ export default defineConfig(({ mode }) => {
 
         const bridgePath = path.resolve(__dirname, 'scripts/alezaLocalBridge.mjs');
         const bridgeUrl = pathToFileURL(bridgePath).href;
+        const log = (line: string) => devServer.config.logger.info(line, { timestamp: true });
+
+        // Once the server is up, read Aleza's shared instructions into the local model so the
+        // first question doesn't wait ~3 minutes (warmUp in the bridge; ALEZA_WARMUP=0 = off).
+        devServer.httpServer?.once('listening', () => {
+          import(`${bridgeUrl}?t=${statSync(bridgePath).mtimeMs}`)
+            .then(({ configFromEnv, warmUp }) => warmUp?.(configFromEnv(env), log))
+            .catch(() => { /* warm-up is optional */ });
+        });
+
+        // The instant reply: key sentences from the study material while Aleza writes (see quickAnswer).
+        devServer.middlewares.use('/api/aleza/quick', async (req, res) => {
+          if (req.method !== 'POST') {
+            res.statusCode = 405;
+            res.end('Method not allowed');
+            return;
+          }
+          let raw = '';
+          req.on('data', (chunk) => { raw += chunk; });
+          req.on('end', async () => {
+            res.setHeader('content-type', 'application/json');
+            try {
+              const { configFromEnv, quickAnswer } = await import(`${bridgeUrl}?t=${statSync(bridgePath).mtimeMs}`);
+              const out = await quickAnswer(JSON.parse(raw || '{}').question, configFromEnv(env), log);
+              res.end(JSON.stringify(out || {}));
+            } catch (e: any) {
+              res.statusCode = 500;
+              res.end(JSON.stringify({ error: `Instant reply failed: ${e?.message || e}` }));
+            }
+          });
+        });
 
         devServer.middlewares.use('/.netlify/functions/gemini-plan', async (req, res) => {
           if (req.method !== 'POST') {
@@ -36,11 +67,7 @@ export default defineConfig(({ mode }) => {
               // Cache-bust by mtime so edits to the bridge apply without a restart.
               const mtime = statSync(bridgePath).mtimeMs;
               const { configFromEnv, handleRequest } = await import(`${bridgeUrl}?t=${mtime}`);
-              const { status, data } = await handleRequest(
-                JSON.parse(raw || '{}'),
-                configFromEnv(env),
-                (line: string) => devServer.config.logger.info(line, { timestamp: true }),
-              );
+              const { status, data } = await handleRequest(JSON.parse(raw || '{}'), configFromEnv(env), log);
               res.statusCode = status;
               res.setHeader('content-type', 'application/json');
               res.end(JSON.stringify(data));

@@ -12,7 +12,7 @@ no account, no API keys, no cloud LLM.
 > - `run_aleza.bat` checks all of the above, starts Ollama if it isn't running, and uses `E:\YUKTI\kb_pipeline\.venv`.
 
 ```
-you -> run_aleza.bat -> run_aleza.ps1 (checks) -> aleza.py --HTTP 127.0.0.1:11434--> Ollama: qwen3.5:4b (tool calling)
+you -> run_aleza.bat -> run_aleza.ps1 (checks) -> aleza.py --HTTP 127.0.0.1:11434--> Ollama: aleza (qwen3.5:4b, tool calling)
                        |
                        +--MCP over stdio--> ca_corpus_server.py --> E:\YUKTI\chroma_db
                                             (search_ca_corpus,      collection ca_kb_may2027
@@ -41,7 +41,7 @@ Before starting, it checks the following and stops with a message if any check f
 2. Ollama answers on `http://localhost:11434`. If it doesn't, the launcher starts `ollama serve` hidden.
 3. Ollama listens on this PC only (`127.0.0.1` / `::1`).
 4. No Ollama account is signed in, and Ollama cloud ("turbo") is off. The launcher reads the app's settings read-only.
-5. The model (`qwen3.5:4b`) is downloaded locally and supports tool calling.
+5. The model (`aleza`, built from `qwen3.5:4b`) is on this PC and supports tool calling.
 6. API-key variables (`*_API_KEY`, `*_TOKEN`, OpenAI/Gemini/Groq/Anthropic…) are removed from Aleza's environment, for that window only; values are never shown.
 
 It then runs `aleza.py`, which starts the retrieval server itself with no separate window.
@@ -103,11 +103,16 @@ The system prompt is `SYSTEM_PROMPT` in `aleza.py`. It tells the model to:
 
 Answers use ₹ with Indian digit grouping and DD-MM-YYYY dates. They are study and reference guidance, not legal advice.
 
+## The model: aleza
+
+`aleza` is the Ollama model both Alezas use: the robot in Yukti 360 and this command-line Aleza. `Modelfile` builds it from the open `qwen3.5:4b` weights already on this PC (it shares their 3.3 GB file, so there's no download or extra disk), with a 20,480-token context and Aleza's identity for chats that bring no instructions of their own (`ollama run aleza`). Re-run `ollama create aleza -f E:\YUKTI\aleza\Modelfile` after editing `Modelfile`.
+
 ## Settings (environment variables)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ALEZA_MODEL` | `qwen3.5:4b` | Ollama model; must list `tools` in `ollama show` |
+| `ALEZA_MODEL` | `aleza` | Ollama model; must list `tools` in `ollama show` |
+| `ALEZA_NUM_CTX` | `20480` | Context size; the same as the Yukti 360 app, so switching never reloads the model |
 | `ALEZA_OLLAMA_URL` | `http://localhost:11434` | Ollama address (local only) |
 | `ALEZA_MCP_SERVER` | `ca_corpus_server.py` | Script started over stdio, or `http://127.0.0.1:8765/mcp` |
 | `ALEZA_ALLOW_REMOTE` | unset | `1` disables the local-only guard |
@@ -129,6 +134,17 @@ The 9B model needs about 7.5 GB of free RAM.
 E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe E:\YUKTI\aleza\ca_corpus_server.py --http --port 8765
 set ALEZA_MCP_SERVER=http://127.0.0.1:8765/mcp
 ```
+
+## Used by the Yukti 360 app
+
+In HTTP mode the server also answers plain JSON on `127.0.0.1`, with no MCP client needed:
+
+| Route | What it does |
+|---|---|
+| `GET /health` | `{"ok": true, "ready": true}` once the search index is loaded |
+| `POST /search` | Body `{"query": "...", "subject"?, "section"?, "limit"?}`. Returns the same results as `search_ca_corpus`, plus `text`: the passages with file, pages, chapter and quiz labels |
+
+The in-app Aleza in Yukti 360 (`npm run dev`, http://localhost:3000) searches the study material through these routes. Its dev server (`CA_studio\Yukti 360\scripts\alezaLocalBridge.mjs`) starts this server automatically when it isn't running, and logs to `aleza\logs\ca_corpus_http.log`.
 
 ## Use from Python
 
@@ -155,6 +171,7 @@ Run it with `E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe` from `E:\YUKTI\aleza
 winget install --id Ollama.Ollama --source winget                          # app on C:
 [Environment]::SetEnvironmentVariable("OLLAMA_MODELS", "E:\YUKTI\.ollama\models", "User")
 ollama pull qwen3.5:4b                                                     # 3.3 GB, to E:
+ollama create aleza -f E:\YUKTI\aleza\Modelfile                            # names it Aleza; no download
 E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe -m pip install -r E:\YUKTI\aleza\requirements.txt
 ```
 
@@ -173,7 +190,7 @@ E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe -m pip install -r E:\YUKTI\aleza\r
 ## Troubleshooting
 
 - **"Ollama not reachable":** run `run_aleza.bat`, which starts it, or open Ollama from the Start menu. If a sign-in screen appears, choose the local option above.
-- **"model 'qwen3.5:4b' not pulled":** run `ollama pull qwen3.5:4b`.
+- **"model aleza is not set up":** run `ollama create aleza -f E:\YUKTI\aleza\Modelfile` (after `ollama pull qwen3.5:4b`).
 - **"cited but not retrieved" warning:** the model named a PDF it never retrieved. Don't rely on that citation; ask again with `-v` to see the sources.
 - **"figures not found in the retrieved passages":** the model stated a rate, limit, period or section number that none of the retrieved passages contains. It may come from the model's memory (often an older law); look it up in the cited chapter.
 - **Very slow or the PC is swapping:** close other apps. The model needs about 4 GB and the retrieval server about 0.75 GB of free RAM.
