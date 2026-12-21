@@ -37,7 +37,7 @@
 import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** E:\YUKTI\ — this file lives in E:\YUKTI\CA_studio\Yukti 360\scripts\. */
@@ -55,7 +55,7 @@ export function configFromEnv(env = {}) {
     warmFile: path.join(YUKTI_ROOT, '.cache', 'aleza-local', 'yukti360-warmup.json'),
     rag: env.ALEZA_RAG !== '0',
     ragUrl: (env.ALEZA_RAG_URL || 'http://127.0.0.1:8765').replace(/\/+$/, ''),
-    ragLimit: int(env.ALEZA_RAG_LIMIT, 5),
+    ragLimit: int(env.ALEZA_RAG_LIMIT, 4),
     ragPython: env.ALEZA_RAG_PYTHON || path.join(YUKTI_ROOT, 'kb_pipeline', '.venv', 'Scripts', 'python.exe'),
     ragServer: env.ALEZA_RAG_SERVER || path.join(YUKTI_ROOT, 'aleza', 'ca_corpus_server.py'),
   };
@@ -640,7 +640,7 @@ export async function quickAnswer(question, cfg, log = () => {}) {
   const q = String(question || '').trim();
   const lane = q ? laneOf(q) : 'chat';
   if (!cfg.rag || (lane !== 'doubt' && lane !== 'howto') || !(await ragUp(cfg))) return null;
-  if (lane === 'howto') return quickSteps(q, cfg, log);
+  if (lane === 'howto') return null; // answered in full at once from the user guide (handleRequest)
   const t0 = Date.now();
   const found = await ragSearch(cfg, { query: q }, () => {});
   if (!evidence(found)) return null; // not in the study material: no instant reply
@@ -671,16 +671,61 @@ export async function quickAnswer(question, cfg, log = () => {}) {
   return { text: `Quick answer:\n${picked.map((p) => `• ${p.sentence}`).join('\n')}\n\nAleza is writing a fuller answer…` };
 }
 
-/** For "how do I ... in Yukti 360": the opening lines of the best-matching user-guide section. */
-async function quickSteps(q, cfg, log) {
-  const t0 = Date.now();
-  const found = await ragSearch(cfg, { query: q, subject: GUIDE }, () => {});
-  const top = found.results[0];
-  if (!top || (top.score || 0) < GUIDE_MIN) return null;
-  const lines = top.text.split('\n').slice(1).map((s) => s.trim()).filter(Boolean).slice(0, 10);
-  if (!lines.length) return null;
-  log(`[aleza-local] instant reply: user guide, ${lines.length} line(s) in ${Date.now() - t0} ms`);
-  return { text: `Quick answer:\n${lines.join('\n')}\n\nAleza is writing a fuller answer…` };
+/* ── "How do I ... in Yukti 360": answered at once from the user guide ────────── */
+
+const GUIDE_FILE = path.join(YUKTI_ROOT, 'aleza', 'knowledge', 'yukti360-user-guide.md');
+const HOWTO_STOP = new Set([...QUICK_STOP, ...('how does page pages screen software app application yukti 360 '
+  + 'use using step steps find show way want need new').split(' ')]);
+const singular = (w) => (w.endsWith('ies') ? `${w.slice(0, -3)}y` : w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+const norm = (w) => stem(singular(w));
+let guideCache = { mtime: -1, sections: [] };
+
+/** The guide's "## " sections: title, route, lines and their words (re-read when the file changes). */
+function guideSections() {
+  let mtime;
+  try { mtime = statSync(GUIDE_FILE).mtimeMs; } catch { return []; }
+  if (mtime !== guideCache.mtime) {
+    const sections = [];
+    let cur = null;
+    for (const raw of readFileSync(GUIDE_FILE, 'utf8').replace(/\r\n/g, '\n').split('\n')) {
+      if (raw.startsWith('## ')) sections.push(cur = { heading: raw.slice(3).trim(), lines: [] });
+      else if (raw.startsWith('# ')) cur = null;
+      else if (cur && raw.trim()) cur.lines.push(raw.replace(/\*\*/g, '').trimEnd());
+    }
+    for (const s of sections) {
+      const m = s.heading.match(/^(.*?)\s*\((\/[^)]*)\)\s*$/);
+      s.title = m ? m[1] : s.heading;
+      s.route = m ? m[2] : '';
+      s.head = new Set(words(s.title).split(' ').map(norm));
+      s.text = words(s.lines.join(' '));
+      s.body = new Set(s.text.split(' ').map(norm));
+    }
+    guideCache = { mtime, sections };
+  }
+  return guideCache.sections;
+}
+
+/**
+ * The user-guide section that answers a "how do I" question: its words in the section title
+ * count most, then in the body, plus the sections the search ranked first. Null if none fits.
+ */
+export function guideAnswer(question, hits = []) {
+  const terms = [...new Set(words(question).split(' ').filter((w) => w.length > 2 && !HOWTO_STOP.has(w)).map(norm))];
+  if (!terms.length) return null;
+  const snippets = hits.slice(0, 3).map((h) => words(h.text.split('\n').slice(1).join(' ')).slice(0, 60));
+  let best = null;
+  for (const s of guideSections()) {
+    const head = terms.filter((t) => s.head.has(t)).length;
+    const body = terms.filter((t) => s.body.has(t)).length;
+    const searched = snippets.reduce((a, sn, r) => a + (sn.length > 20 && s.text.includes(sn) ? 3 - r : 0), 0);
+    const score = 3 * head + body + 2 * searched;
+    if (!best || score > best.score) best = { s, score, head, body };
+  }
+  if (!best || (best.head === 0 && best.body < Math.max(2, Math.ceil(terms.length * 0.7)))) return null;
+  const { s } = best;
+  const shown = s.lines.slice(0, 18);
+  const open = s.route.startsWith('/company/') ? `\n\nSay "open ${s.title} page" and I'll take you there.` : '';
+  return { title: s.title, text: `${s.title}\n${shown.join('\n')}${s.lines.length > 18 ? '\n…' : ''}${open}` };
 }
 
 /* ── Warm-up ────────────────────────────────────────────────────────────────── */
@@ -755,6 +800,18 @@ export async function warmUp(cfg, log = () => {}) {
 export async function handleRequest(body, cfg, log = () => {}) {
   const fast = fastPath(body, log);
   if (fast) return fast;
+
+  // "How do I ... in this software": the matching user-guide section is the answer, at once.
+  const last = body.contents?.at(-1);
+  const asked = last?.role === 'user' ? textOf(last.parts || []).trim() : '';
+  if (asked && cfg.rag && laneOf(asked) === 'howto' && (await ensureRag(cfg, log))) {
+    const found = await ragSearch(cfg, { query: asked, subject: GUIDE }, () => {});
+    const g = evidence(found, GUIDE_MIN) ? guideAnswer(asked, found.results) : null;
+    if (g) {
+      log(`[aleza-local] lane howto: answered from the user guide, "${g.title}", no model needed`);
+      return { status: 200, data: gemini([{ text: g.text }]) };
+    }
+  }
   const payload = toOllama(body, cfg);
 
   const hits = []; // every passage the model was given for this answer
