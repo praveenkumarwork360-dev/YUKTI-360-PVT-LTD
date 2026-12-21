@@ -301,7 +301,8 @@ export function looksLikeStudyQuestion(question) {
 export const GUIDE = 'Yukti360_Guide';
 /** Measured best-match scores: questions in the material 0.79-0.84, outside it 0.50-0.58. */
 const NOT_COVERED = 0.65;
-const GUIDE_MIN = 0.6;
+/** Measured on the user guide: questions about the app 0.71-0.86, unrelated ones 0.57-0.65. */
+const GUIDE_MIN = 0.68;
 /** Tools the bridge answers itself from the documents; the browser never sees them. */
 const SERVER_TOOLS = new Set([SEARCH_NAME, 'lookup_statute']);
 const NOT_COVERED_TEXT = 'NOT COVERED: nothing in the study material on this PC matches this question. Reply in one or '
