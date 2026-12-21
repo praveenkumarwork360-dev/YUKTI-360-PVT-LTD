@@ -11,6 +11,8 @@ import { attachProgressSocket } from './bridge/progress.js';
 import { allSessions } from './bridge/session.js';
 import { storeCredentials, loadCredentials, listPortals } from './bridge/auth.js';
 import * as itPortal from './portals/itPortal.js';
+import * as gstPortal from './portals/gstPortal.js';
+import * as tracesPortal from './portals/tracesPortal.js';
 
 const PORT = 7360;
 const app = express();
@@ -48,6 +50,14 @@ app.post('/api/portal/login', async (req, res) => {
     const result = await itPortal.login(credentials.username, credentials.password);
     return res.json(result);
   }
+  if (portal === 'gst') {
+    const result = await gstPortal.login(credentials.username, credentials.password);
+    return res.json(result);
+  }
+  if (portal === 'traces') {
+    const result = await tracesPortal.login(credentials.username, credentials.password);
+    return res.json(result);
+  }
 
   return res.status(400).json({ success: false, error: `Portal "${portal}" not yet supported` });
 });
@@ -67,8 +77,31 @@ app.post('/api/portal/download', async (req, res) => {
       default: return res.status(400).json({ success: false, error: `Unknown action: ${action}` });
     }
   }
+  if (portal === 'gst') {
+    switch (action) {
+      case 'gstr2b': return res.json(await gstPortal.downloadGstr2b(req.body.retPeriod));
+      default: return res.status(400).json({ success: false, error: `Unknown action: ${action}` });
+    }
+  }
+  if (portal === 'traces') {
+    switch (action) {
+      case 'form16': return res.json(await tracesPortal.downloadForm16(req.body.fy, req.body.pan));
+      case 'form16a': return res.json(await tracesPortal.downloadForm16A(req.body.fy, req.body.quarter, req.body.pan));
+      case 'justification': return res.json(await tracesPortal.downloadJustification(req.body.fy, req.body.quarter));
+      default: return res.status(400).json({ success: false, error: `Unknown action: ${action}` });
+    }
+  }
 
   return res.status(400).json({ success: false, error: `Portal "${portal}" not yet supported` });
+});
+
+// ── Portal OTP (GST) ───────────────────────────────────────────────
+app.post('/api/portal/otp', async (req, res) => {
+  const { portal, otp } = req.body;
+  if (portal === 'gst' && otp) {
+    return res.json(await gstPortal.submitOtp(otp));
+  }
+  return res.status(400).json({ success: false, error: 'Missing portal or otp' });
 });
 
 // ── Portal File (upload) ────────────────────────────────────────────
@@ -80,6 +113,17 @@ app.post('/api/portal/file', async (req, res) => {
 
   if (portal === 'it' && action === 'itr-upload') {
     return res.json(await itPortal.uploadItr(data));
+  }
+  if (portal === 'gst') {
+    switch (action) {
+      case 'gstr1-save': return res.json(await gstPortal.saveGstr1(req.body.retPeriod, data));
+      case 'gstr1-file': return res.json(await gstPortal.fileGstr1(req.body.retPeriod));
+      case 'gstr3b-file': return res.json(await gstPortal.fileGstr3b(req.body.retPeriod, data));
+      default: return res.status(400).json({ success: false, error: `Unknown action: ${action}` });
+    }
+  }
+  if (portal === 'traces' && action === 'upload-return') {
+    return res.json(await tracesPortal.uploadReturn(req.body.formType, req.body.fvuFilePath));
   }
 
   return res.status(400).json({ success: false, error: `Unsupported: ${portal}/${action}` });
@@ -119,7 +163,7 @@ server.listen(PORT, () => {
 
 process.on('SIGINT', async () => {
   console.log('\nShutting down...');
-  await itPortal.close();
+  await Promise.all([itPortal.close(), gstPortal.close(), tracesPortal.close()]);
   server.close();
   process.exit(0);
 });
