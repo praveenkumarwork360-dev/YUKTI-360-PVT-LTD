@@ -87,10 +87,15 @@ def main() -> None:
         for p in args.add:
             if not os.path.isfile(p) or not p.lower().endswith(EXTS):
                 sys.exit(f"not a PDF or .md file: {p}")
-            if not args.dry_run:
+            if args.dry_run:
+                print(f"would copy {p} -> {os.path.join(CORPUS, args.subject)} and index it")
+            else:
                 copy_if_changed(p, args.subject)
-    if os.path.isfile(GUIDE_SRC) and not args.dry_run:
-        copy_if_changed(GUIDE_SRC, GUIDE_SUBJECT)
+    if os.path.isfile(GUIDE_SRC):
+        if not args.dry_run:
+            copy_if_changed(GUIDE_SRC, GUIDE_SUBJECT)
+        elif not os.path.isfile(os.path.join(CORPUS, GUIDE_SUBJECT, os.path.basename(GUIDE_SRC))):
+            print(f"would copy the user guide {GUIDE_SRC} -> {os.path.join(CORPUS, GUIDE_SUBJECT)} and index it")
 
     with open(MANIFEST, encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
@@ -116,13 +121,17 @@ def main() -> None:
                     changed.append(name)
                 continue
             md, guide = name.lower().endswith(".md"), subject == GUIDE_SUBJECT
+            # --level/--paper/--edition/--doc-type apply to the --subject being added (or to all
+            # new files when no subject is given), never to the user guide synced alongside
+            own = (not args.subject or subject == args.subject) and not guide
+            lv, pp, ed, dt = ((args.level, args.paper, args.edition, args.doc_type) if own else (None, None, None, None))
             row = dict.fromkeys(fields, "")
             row.update(
                 file_name=name, rel_path=rel, subject=subject, sha256=sha, size_mb=size, original_path=path,
-                level=args.level or ("Software" if guide else common("level") or "Notes"),
-                paper=args.paper or ("Yukti 360 user guide" if guide else common("paper") or subject),
-                doc_type=args.doc_type or ("software_guide" if guide else "notes" if md else "study_material"),
-                edition_tag=args.edition or ("current" if guide else "notes" if md else common("edition_tag") or "unknown"),
+                level=lv or ("Software" if guide else common("level") or "Notes"),
+                paper=pp or ("Yukti 360 user guide" if guide else common("paper") or subject),
+                doc_type=dt or ("software_guide" if guide else "notes" if md else "study_material"),
+                edition_tag=ed or ("current" if guide else "notes" if md else common("edition_tag") or "unknown"),
                 set=common("set") if not guide else "yukti360",
             )
             rows.append(row)

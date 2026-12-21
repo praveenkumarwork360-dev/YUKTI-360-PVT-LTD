@@ -59,10 +59,14 @@ Write-Ok "Ollama $($ver.version) is answering on $Url"
 $listen = @(Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction SilentlyContinue |
             Select-Object -ExpandProperty LocalAddress -Unique)
 $exposed = @($listen | Where-Object { $_ -notin @("127.0.0.1", "::1") })
-if ($exposed.Count -and $Strict) {
+# Sharing with your own other PC on the local network is deliberate when OLLAMA_HOST=0.0.0.0 is
+# set for your user (the firewall rules "Aleza: ... (local network)" allow only your local network).
+$lanShare = [Environment]::GetEnvironmentVariable("OLLAMA_HOST", "User") -like "0.0.0.0*"
+if ($exposed.Count -and $Strict -and -not $lanShare) {
     Stop-Launch ("Ollama listens on $($exposed -join ', ') (reachable from the network). Turn off " +
                  "'Expose Ollama to the network' in Ollama Settings and unset OLLAMA_HOST.")
 } elseif (-not $listen.Count) { Write-Warn "could not read Ollama's listening address" }
+elseif ($exposed.Count) { Write-Ok "shared on your local network ($($listen -join ', ')) for your other PC (OLLAMA_HOST=0.0.0.0); not reachable from the internet" }
 else { Write-Ok "listening on this PC only ($($listen -join ', '))" }
 
 # 4. No Ollama account signed in, cloud ("turbo") off - Ollama app settings, opened read-only
