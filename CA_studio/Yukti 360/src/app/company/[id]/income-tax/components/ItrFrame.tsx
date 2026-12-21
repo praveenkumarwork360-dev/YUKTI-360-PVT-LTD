@@ -22,6 +22,8 @@ import { prefillFromCompany } from '../lib/itrPrefill';
 import { isReady, readState, writeState } from '../lib/itrBridge';
 import { ItrTabs } from './ItrTabs';
 import { EFilingModal } from './EFilingModal';
+import { AgentStatus } from './AgentStatus';
+import { PrefillButton } from './PrefillButton';
 
 const AUTOSAVE_MS = 1500;
 const BOOT_POLL_MS = 150;
@@ -134,6 +136,10 @@ export function ItrFrame({ companyId, company, itrKey, forms, onSelect }: Props)
        against the header, with no gap above the Yukti title bar */
     <div className="-m-4 relative">
       <ItrTabs forms={forms} active={itrKey} onSelect={onSelect} />
+      <div className="flex items-center justify-between px-3 py-1 bg-slate-50 border-b border-slate-200">
+        <AgentStatus />
+        <PrefillButton form={itrKey} companyId={companyId} year={2025} frame={frameRef.current} />
+      </div>
       <iframe
         ref={frameRef}
         key={itrKey}
