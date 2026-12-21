@@ -32,7 +32,9 @@
  * ALEZA_MODEL (aleza: qwen3.5:4b packaged as Aleza by E:\YUKTI\aleza\Modelfile), ALEZA_NUM_CTX (20480), ALEZA_NUM_PREDICT (2048),
  * ALEZA_KEEP_ALIVE (how long Ollama keeps the model loaded, 30m), ALEZA_WARMUP (1; 0 = off),
  * ALEZA_RAG (1; 0 turns study-material search off), ALEZA_RAG_URL (http://127.0.0.1:8765),
- * ALEZA_RAG_LIMIT (passages per search, 5), ALEZA_RAG_PYTHON, ALEZA_RAG_SERVER.
+ * ALEZA_RAG_LIMIT (passages per search, 4), ALEZA_RAG_PYTHON, ALEZA_RAG_SERVER, ALEZA_RAG_LISTEN (0.0.0.0
+ * shares this PC's search server with your other PC). On the other PC set ALEZA_OLLAMA_HOST and
+ * ALEZA_RAG_URL to this PC's address (see aleza/README.md, "Using Aleza from your other PC").
  */
 import http from 'node:http';
 import path from 'node:path';
@@ -58,6 +60,8 @@ export function configFromEnv(env = {}) {
     ragLimit: int(env.ALEZA_RAG_LIMIT, 4),
     ragPython: env.ALEZA_RAG_PYTHON || path.join(YUKTI_ROOT, 'kb_pipeline', '.venv', 'Scripts', 'python.exe'),
     ragServer: env.ALEZA_RAG_SERVER || path.join(YUKTI_ROOT, 'aleza', 'ca_corpus_server.py'),
+    // where this PC's own search server listens when the bridge starts it: 0.0.0.0 shares it with your other PC
+    ragListen: env.ALEZA_RAG_LISTEN || '',
   };
 }
 
@@ -461,6 +465,11 @@ async function ragUp(cfg) {
 /** True when the search server answers; starts it (once) when it doesn't. */
 async function ensureRag(cfg, log) {
   if (await ragUp(cfg)) return true;
+  // A search server on another PC (ALEZA_RAG_URL=http://<main PC>:8765) is not started from here.
+  if (!['127.0.0.1', 'localhost', '[::1]', '0.0.0.0'].includes(new URL(cfg.ragUrl).hostname)) {
+    log(`[aleza-local] the search server at ${cfg.ragUrl} is not answering; start Yukti 360 (or Aleza) on that PC`);
+    return false;
+  }
   if (!rag.starting) {
     rag.starting = (async () => {
       const { hostname, port } = new URL(cfg.ragUrl);
@@ -469,7 +478,7 @@ async function ensureRag(cfg, log) {
       const out = openSync(path.join(logDir, 'ca_corpus_http.log'), 'a');
       log(`[aleza-local] starting the study-material search server on ${cfg.ragUrl} ...`);
       let exited = false;
-      const child = spawn(cfg.ragPython, [cfg.ragServer, '--http', '--host', hostname, '--port', port || '8765'],
+      const child = spawn(cfg.ragPython, [cfg.ragServer, '--http', '--host', cfg.ragListen || hostname, '--port', port || '8765'],
         { cwd: path.dirname(cfg.ragServer), stdio: ['ignore', out, out], windowsHide: true });
       rag.child = child;
       child.on('exit', () => { exited = true; if (rag.child === child) rag.child = null; });

@@ -154,6 +154,28 @@ How the in-app Aleza routes a question:
 - **Accounting, tax, GST, audit and law doubts** search the study material first. If nothing matches well enough (best match below 0.65), Aleza says it isn't covered instead of answering from memory. `lookup_statute` also searches the bare acts and study material.
 - Answers come as a senior CA would give them, without file names or page numbers. Study questions also get an instant reply from the documents first.
 
+## Using Aleza from your other PC
+
+Your other PC (for example a laptop on the same Wi-Fi, using the same repo) can use this PC's model and study material. The PDFs, their index and the model stay on this PC.
+
+On this PC (the main PC), once:
+
+1. Run `aleza\setup_lan_access.ps1`: right-click it, choose **Run with PowerShell**, then click **Yes**. It sets `OLLAMA_HOST=0.0.0.0` and opens ports 11434 and 8765 in Windows Firewall, for your local network only. To reverse it, run the script with `-Undo`.
+2. Restart the Ollama app.
+3. Put `ALEZA_RAG_LISTEN=0.0.0.0` in `CA_studio\Yukti 360\.env`, so the study-material search is shared too.
+
+While you use the other PC, keep this PC on with the Ollama app running. Also keep either Yukti 360 (`npm run dev`) or `aleza\serve_for_laptop.bat` running here.
+
+On the other PC:
+
+1. `git pull`.
+2. Put these lines in `CA_studio\Yukti 360\.env`, using this PC's address (`ipconfig`, e.g. 192.168.1.16) or its name (e.g. `DESKTOP-AOS0JGK`):
+   ```
+   ALEZA_OLLAMA_HOST=http://192.168.1.16:11434
+   ALEZA_RAG_URL=http://192.168.1.16:8765
+   ```
+3. Run `npm run dev`. To test the connection, open `http://192.168.1.16:11434/api/version` and `http://192.168.1.16:8765/health` in a browser on the other PC.
+
 ## Teaching Aleza new material
 
 Aleza doesn't need retraining: it reads whatever is in the knowledge base.
