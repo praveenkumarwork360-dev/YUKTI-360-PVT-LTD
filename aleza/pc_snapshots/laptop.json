@@ -20,14 +20,20 @@
   }
  },
  "corpus_active": {
-  "present": false
+  "documents": 177,
+  "files_changed": 0,
+  "files_missing": 0,
+  "files_ok": 177,
+  "fingerprint": "088375d7931e8b63",
+  "pdfs_on_disk": 173,
+  "present": true
  },
  "folder": "C:\\YUKTI",
  "git": {
   "branch": "main",
-  "head": "9525cb702d6a970758f69b0e82c6050f877bd059",
+  "head": "96e2ef546774afeb76313644fce4755b4e82605d",
   "tracked_files": 47251,
-  "uncommitted": 1,
+  "uncommitted": 0,
   "uncommitted_generated": 17
  },
  "language_files": {
@@ -59,7 +65,7 @@
   "passages": 11749,
   "present": true
  },
- "taken": "2026-12-22T12:09:38",
+ "taken": "2026-12-22T12:29:28",
  "tools": {
   "git": "git version 2.45.1.windows.1",
   "node": "v24.19.0",
@@ -93,7 +99,7 @@
    "mb": 0
   },
   "aleza": {
-   "files": 20,
+   "files": 22,
    "in_git": 16,
    "mb": 0
   },
@@ -102,20 +108,25 @@
    "in_git": 0,
    "mb": 166
   },
+  "aleza_laptop_pdfs.zip": {
+   "files": 1,
+   "in_git": 0,
+   "mb": 303
+  },
   "chroma_db": {
    "files": 6,
    "in_git": 0,
    "mb": 180
   },
-  "kb_pipeline": {
-   "files": 50509,
-   "in_git": 9,
-   "mb": 1508
-  },
-  "ollama setup": {
-   "files": 1,
+  "corpus_active": {
+   "files": 179,
    "in_git": 0,
-   "mb": 166
+   "mb": 303
+  },
+  "kb_pipeline": {
+   "files": 50545,
+   "in_git": 9,
+   "mb": 1509
   },
   "yukti-agent": {
    "files": 9,
