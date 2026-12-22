@@ -46,4 +46,25 @@ Apps such as Node, Python and Ollama are installed on C:. On the office PC, all 
   (made by `aleza\pack_for_laptop.ps1`) into Downloads, then run `aleza\setup_laptop.ps1`.
   The laptop's `.env` must NOT point `ALEZA_OLLAMA_HOST` / `ALEZA_RAG_URL` at the office PC
   (192.168.1.16): those lines only work on the office Wi-Fi, and at home they cause "network issue".
-- Details: `aleza\README.md`. Tests: `kb_pipeline\.venv\Scripts\python.exe aleza\test_aleza_e2e.py --skip-live`.
+- Details: `aleza\README.md`. Tests:
+  - `kb_pipeline\.venv\Scripts\python.exe aleza\test_aleza_e2e.py --skip-live` (search server and CLI; 52 checks)
+  - from `CA_studio\Yukti 360`: `node scripts/aleza-tests/test_bridge_rag.mjs` (the app's bridge; 36 checks).
+    Run it after every bridge change. See `scripts/aleza-tests/README.md`.
+- This repo also tracks `node_modules` (about 47,000 files). If git says "Filename too long", run
+  `git config core.longpaths true`.
+
+## Open work (as of 22-12-2026, when work moved to the laptop for about 10 days)
+
+1. **Run the 25-question "after" test** of the in-app bot (`scripts/aleza-tests/README.md`; about 45 min, with
+   Ollama busy, so pick a time the user isn't using the bot). Compare it with `eval_before_2026-12-20.json` and report.
+2. **App gaps found while writing the user guide** (marked "(check)" in `aleza\knowledge\yukti360-user-guide.md`).
+   Confirm each on screen before fixing, and ask the user which to fix first:
+   - The Aleza side panel (`CarpPanel`) has no visible button to open it.
+   - 10 pages lose what is typed when you leave them: Tax Audit / Form 3CD, Deferred Tax, LLP Compliance Tracker,
+     Segment Reporting (AS-17), Related Party (AS-18), Accounting Policies, AS Compliance, Directors' Report checklist,
+     CARO checklist, and the Member Register (cooperative societies).
+   - GST e-Invoicing, e-Way Bill Register, GSTR-9 and GSTR-9C still say "Opens 31 October 2026" and stay locked,
+     although that date has passed.
+   - Settings → Financial Year and Book Closing tabs have no Save button.
+   - The create-company wizard's Address step has no visible Proceed button (only Enter moves on to Review).
+3. Whenever the study material changes on the office PC: run `aleza\pack_for_laptop.ps1` and carry the zip.
