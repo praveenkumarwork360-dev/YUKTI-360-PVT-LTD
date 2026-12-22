@@ -58,6 +58,9 @@ Apps such as Node, Python and Ollama are installed on C:. On the office PC, all 
   - `kb_pipeline\.venv\Scripts\python.exe aleza\test_aleza_e2e.py --skip-live` (search server and CLI; 52 checks)
   - from `CA_studio\Yukti 360`: `node scripts/aleza-tests/test_bridge_rag.mjs` (the app's bridge; 36 checks).
     Run it after every bridge change. See `scripts/aleza-tests/README.md`.
+  - Same setup on both PCs: `kb_pipeline\.venv\Scripts\python.exe aleza\pc_snapshot.py --compare office-pc --save laptop`
+    compares this PC with the office PC's snapshot (`aleza\pc_snapshots\office-pc.json`): code, folders, study
+    material, PDFs, packages, model, tools, `.env` names. Every line should say same / expected / info / newer.
 - This repo also tracks `node_modules` (about 47,000 files). If git says "Filename too long", run
   `git config core.longpaths true`.
 
