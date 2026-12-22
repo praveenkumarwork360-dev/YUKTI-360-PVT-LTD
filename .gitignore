@@ -15,6 +15,8 @@ chroma_db.old/
 # The study-material package for a second PC (aleza/pack_for_laptop.ps1): copy it by pendrive/Drive
 aleza_laptop_data.zip
 aleza_laptop_data.zip.partial
+aleza_laptop_pdfs.zip
+aleza_laptop_pdfs.zip.partial
 # Run logs
 aleza/logs/
 kb_pipeline/*.log
