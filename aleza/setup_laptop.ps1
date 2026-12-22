@@ -7,12 +7,14 @@
 #   2. Model "aleza"   downloads qwen3.5:4b once (about 3.4 GB) and builds aleza from aleza\Modelfile
 #   3. Study material  unpacks aleza_laptop_data.zip, made on the office PC by pack_for_laptop.ps1
 #                      (looked for in the YUKTI folder and in Downloads; -DataZip <file> to name it,
-#                      which also replaces an older copy)
+#                      which also replaces an older copy). Also unpacks aleza_laptop_pdfs.zip when it
+#                      is there (the PDFs + manifest.csv, needed only to ADD study material on this
+#                      PC; -PdfZip <file> to name or refresh it)
 #   4. Search engine   makes kb_pipeline\.venv (Python 3.12) with the office PC's exact packages
 #   5. Yukti 360 .env  turns off lines that point Aleza at the office PC (kept as comments; .env.bak)
 #
 # Then: cd "CA_studio\Yukti 360"; npm run dev   - and ask the robot a question.
-param([string]$DataZip = '')
+param([string]$DataZip = '', [string]$PdfZip = '')
 
 $ErrorActionPreference = 'Continue'   # pip and ollama print progress on stderr; failures are checked below
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -27,6 +29,20 @@ function Warn($t) { Write-Host "   !!  $t" -ForegroundColor Yellow }
 function Ask($q) { try { (Read-Host "   $q (Y/N)") -match '^(y|yes)$' } catch { $false } }
 function Close-Window { try { [void](Read-Host 'Press Enter to close') } catch {} }
 function Get-Json($url, $sec = 5) { try { Invoke-RestMethod $url -TimeoutSec $sec } catch { $null } }
+
+# Unpack a zip made by pack_for_laptop.ps1 into the YUKTI folder (overwrites; never writes outside it).
+function Expand-Package([string]$zipPath) {
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+    try {
+        foreach ($e in $zip.Entries) {
+            if (-not $e.Name) { continue }
+            $dest = [System.IO.Path]::GetFullPath((Join-Path $root $e.FullName))
+            if (-not $dest.StartsWith($root + '\', 'OrdinalIgnoreCase')) { continue }
+            New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
+        }
+    } finally { $zip.Dispose() }
+}
 
 # Python 3.12, also right after it was installed: a new install only reaches PATH in windows opened
 # later, so look where the python.org / winget installer puts it as well. Returns the command to run
@@ -124,16 +140,7 @@ if ($DataZip) {
     $old = "$db.old"
     if (Test-Path $old) { Remove-Item $old -Recurse -Force }
     if (Test-Path $db) { Rename-Item $db $old -ErrorAction Stop }
-    $zip = [System.IO.Compression.ZipFile]::OpenRead($DataZip)
-    try {
-        foreach ($e in $zip.Entries) {
-            if (-not $e.Name) { continue }
-            $dest = [System.IO.Path]::GetFullPath((Join-Path $root $e.FullName))
-            if (-not $dest.StartsWith($root + '\', 'OrdinalIgnoreCase')) { continue }
-            New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
-            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
-        }
-    } finally { $zip.Dispose() }
+    Expand-Package $DataZip
     if (Test-Path (Join-Path $db 'chroma.sqlite3')) { if (Test-Path $old) { Remove-Item $old -Recurse -Force }; $haveDb = $true; Ok "study material unpacked" }
     else { if (Test-Path $old) { Rename-Item $old $db }; Warn "the zip had no chroma_db in it" }
 } elseif ($haveDb) { Ok "already here" }
@@ -142,6 +149,22 @@ if (-not $haveDb) {
     Warn "laptop's Downloads, and run this again. Until then Aleza answers, but not from your study material."
     $problems += 'study material'
 }
+
+# The PDFs + manifest.csv: not needed for answers, only to add or rebuild study material here.
+$corpus = Join-Path $root 'corpus_active'
+$haveCorpus = Test-Path (Join-Path $corpus 'manifest.csv')
+if (-not $PdfZip) {
+    $PdfZip = @((Join-Path $root 'aleza_laptop_pdfs.zip')) + @(Get-ChildItem "$HOME\Downloads" -Filter 'aleza_laptop_pdfs*.zip' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | ForEach-Object FullName) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($haveCorpus) { $PdfZip = '' }   # already unpacked; name the zip with -PdfZip to refresh it
+} elseif (-not (Test-Path $PdfZip)) { Warn "not found: $PdfZip"; $PdfZip = '' }
+if ($PdfZip) {
+    Write-Host "   unpacking the PDFs from $PdfZip ..."
+    Expand-Package $PdfZip
+    $haveCorpus = Test-Path (Join-Path $corpus 'manifest.csv')
+}
+if ($haveCorpus) { Ok "PDFs for adding study material: $(@(Get-ChildItem $corpus -Recurse -File -Include *.pdf, *.md).Count) files in corpus_active" }
+else { Write-Host "   --  no PDFs here (aleza_laptop_pdfs.zip). Aleza answers without them; only adding new study material needs them." }
 
 # ---------------------------------------------------------------- 4. Search engine (Python)
 Step "4/5 Search engine (Python 3.12 + packages)"
@@ -169,6 +192,12 @@ else {
 if ($haveDb -and (Test-Path $vpy)) {
     $count = & $vpy -c "import chromadb,sys; print(chromadb.PersistentClient(path=sys.argv[1]).get_collection('ca_kb_may2027').count())" $db 2>$null
     if ($count -match '^\d+$') { Ok "study material opens: $count passages" } else { Warn "the study material did not open"; $problems += 'chroma_db' }
+}
+
+if (Test-Path $vpy) {
+    $pdftotext = & $vpy -c "import sys; sys.path.insert(0, sys.argv[1]); import ingest_chroma as i; print(i.PDFTOTEXT)" (Join-Path $root 'kb_pipeline') 2>$null
+    if ("$pdftotext".Trim()) { Ok "pdftotext (reads new PDFs when you add them): $("$pdftotext".Trim())" }
+    else { Write-Host "   --  pdftotext not found: adding new PDFs needs it (it comes with Git for Windows). .md notes and the user guide work without it." }
 }
 
 # ---------------------------------------------------------------- 5. Yukti 360 .env

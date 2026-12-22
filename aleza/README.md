@@ -160,23 +160,28 @@ For working from home, give the laptop its own copy of Aleza. It then answers wi
 
 On the office PC, before you leave:
 
-1. Right-click `aleza\pack_for_laptop.ps1` and choose **Run with PowerShell**. It makes `E:\YUKTI\aleza_laptop_data.zip` (about 160 MB: `chroma_db` plus the search's language files). Git ignores it.
-2. Copy that zip to a pendrive or to Google Drive.
+1. Right-click `aleza\pack_for_laptop.ps1` and choose **Run with PowerShell**. It makes two zips in `E:\YUKTI`. Git ignores both:
+   - `aleza_laptop_data.zip` (about 160 MB): `chroma_db` plus the search's language files. This is what Aleza answers from.
+   - `aleza_laptop_pdfs.zip` (about 290 MB): `corpus_active`, the PDFs, notes and `manifest.csv`. Needed only to add or rebuild study material on the laptop. Add `-DataOnly` or `-PdfsOnly` to make just one of them.
+2. Copy the zips to a pendrive or to Google Drive.
 
 On the laptop, once:
 
-1. `git pull`, then put `aleza_laptop_data.zip` in the laptop's Downloads folder, or in the YUKTI folder.
+1. `git pull`, then put the zips in the laptop's Downloads folder, or in the YUKTI folder.
 2. Right-click `aleza\setup_laptop.ps1` and choose **Run with PowerShell**. It runs these steps, skipping any that are already done:
    - installs Ollama, if it's missing (it asks first). If an `OLLAMA_HOST` setting points at the office PC, it offers to remove it, because Ollama can't start on the laptop with it
    - finds Python 3.12 even straight after it was installed, before PATH has updated
    - downloads qwen3.5:4b (about 3.4 GB) and builds `aleza` from the `Modelfile`
-   - unpacks the zip
+   - unpacks the zips
    - sets up `kb_pipeline\.venv` with Python 3.12 and the office PC's exact packages (`requirements-lock.txt`, about 400 MB)
    - turns off any `.env` lines that point Aleza at the office PC, keeping them as comments
+   - reports whether `pdftotext` is there; adding new PDFs needs it, and it comes with Git for Windows
    - asks aleza a test question
 3. `cd "CA_studio\Yukti 360"`, then `npm run dev`.
 
-After you add new documents on the office PC (`update_kb.bat`), run `pack_for_laptop.ps1` again. Then copy the new zip and run `setup_laptop.ps1 -DataZip <path to zip>` on the laptop: it replaces the older copy. The laptop needs about 6 GB of free memory while Aleza answers.
+The laptop then has the same tools as the office PC: the app, the bot, the command-line Aleza (`run_aleza.bat`), the tests, and `update_kb.bat` for adding study material. Every script finds its files relative to the repo, so the laptop's YUKTI folder can be anywhere.
+
+Study material moves between the two PCs by zip, not by git. Whichever PC added documents runs `pack_for_laptop.ps1`. The other runs `setup_laptop.ps1 -DataZip <data zip> -PdfZip <pdfs zip>`, which replaces its older copy. The same two scripts work in both directions. The laptop needs about 6 GB of free memory while Aleza answers.
 
 ## Using Aleza from your other PC on the same Wi-Fi
 
@@ -204,8 +209,8 @@ On the other PC:
 
 Aleza doesn't need retraining: it reads whatever is in the knowledge base.
 
-1. Put PDFs or Markdown notes (`.md`) in `E:\YUKTI\corpus_active\<Subject>\`. Use an existing subject folder or a new one.
-2. Double-click `E:\YUKTI\kb_pipeline\update_kb.bat`. It finds new or changed files, adds them to `manifest.csv`, and indexes only those. It then stops the search server so the next question loads the new index.
+1. Put PDFs or Markdown notes (`.md`) in `corpus_active\<Subject>\` in the YUKTI folder (`E:\YUKTI` on the office PC). Use an existing subject folder or a new one.
+2. Double-click `kb_pipeline\update_kb.bat`. It finds new or changed files, adds them to `manifest.csv`, and indexes only those. It then stops the search server so the next question loads the new index.
 
 The Yukti 360 user guide lives in `aleza\knowledge\yukti360-user-guide.md`; edit it there and run `update_kb.bat`. It is searched only for "how do I" questions about the software. To bring in a file from elsewhere, run `update_kb.bat --add D:\path\note.md --subject GST`. To preview the changes first, run `update_kb.bat --dry-run`.
 

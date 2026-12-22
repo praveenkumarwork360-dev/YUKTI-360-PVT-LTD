@@ -33,7 +33,7 @@ The same repo is worked on from two PCs: the **office PC** (`E:\YUKTI`, DESKTOP-
 | `CA_studio\Yukti 360\scripts\alezaLocalBridge.mjs` | Dev-only bridge: the app's assistant requests go to local Ollama + study-material search |
 | `aleza\` | Aleza: Modelfile (model `aleza` = qwen3.5:4b), `ca_corpus_server.py` (search on :8765), CLI, tests, README |
 | `aleza\knowledge\yukti360-user-guide.md` | User guide used for "how do I..." answers |
-| `kb_pipeline\` | Building and updating the study-material database (`update_kb.bat` adds documents; office PC) |
+| `kb_pipeline\` | Building and updating the study-material database (`update_kb.bat` adds documents; works on either PC) |
 | `chroma_db\`, `corpus_active\`, `.ollama\`, `.cache\`, `kb_pipeline\.venv\` | Not in git (too big). On the laptop they come from `aleza\setup_laptop.ps1` |
 
 Apps such as Node, Python and Ollama are installed on C:. On the office PC, all Yukti data, caches and venvs stay inside `E:\YUKTI`.
@@ -42,10 +42,18 @@ Apps such as Node, Python and Ollama are installed on C:. On the office PC, all 
 
 - **Office PC:** has everything. `npm run dev` in `CA_studio\Yukti 360` starts the bot. Its Windows account
   `YUKTI360` is *not* an administrator: firewall or system changes need the `user` account's password.
-- **Laptop (home):** has its own Aleza. To set it up or refresh it, copy `aleza_laptop_data.zip` from the office PC
-  (made by `aleza\pack_for_laptop.ps1`) into Downloads, then run `aleza\setup_laptop.ps1`.
+- **Laptop (home):** has its own Aleza and the same tools as the office PC: the app and bot, `run_aleza.bat`, the
+  tests, and `update_kb.bat` for adding study material. Every script finds its files relative to the repo, so the
+  repo can be anywhere. To set it up or refresh it, copy `aleza_laptop_data.zip` (database plus the search's language
+  files) and `aleza_laptop_pdfs.zip` (`corpus_active`: PDFs and `manifest.csv`) from the office PC (made by
+  `aleza\pack_for_laptop.ps1`) into Downloads or the YUKTI folder, then run `aleza\setup_laptop.ps1`.
   The laptop's `.env` must NOT point `ALEZA_OLLAMA_HOST` / `ALEZA_RAG_URL` at the office PC
   (192.168.1.16): those lines only work on the office Wi-Fi, and at home they cause "network issue".
+- **Study material moves by zip, never by git.** The PC that added documents runs `pack_for_laptop.ps1`, and the
+  other runs `setup_laptop.ps1 -DataZip <zip> -PdfZip <zip>`, which works in both directions. If documents were
+  added on the laptop during the 10 days, carry both zips back to the office.
+- **The app's own data** (companies, entries) is kept in each PC's browser: online storage (Supabase) isn't set up.
+  It doesn't travel with git, and the app has no export yet.
 - Details: `aleza\README.md`. Tests:
   - `kb_pipeline\.venv\Scripts\python.exe aleza\test_aleza_e2e.py --skip-live` (search server and CLI; 52 checks)
   - from `CA_studio\Yukti 360`: `node scripts/aleza-tests/test_bridge_rag.mjs` (the app's bridge; 36 checks).
@@ -67,4 +75,5 @@ Apps such as Node, Python and Ollama are installed on C:. On the office PC, all 
      although that date has passed.
    - Settings → Financial Year and Book Closing tabs have no Save button.
    - The create-company wizard's Address step has no visible Proceed button (only Enter moves on to Review).
-3. Whenever the study material changes on the office PC: run `aleza\pack_for_laptop.ps1` and carry the zip.
+3. Whenever the study material changes on either PC: run `aleza\pack_for_laptop.ps1` there and carry both zips
+   to the other PC (`setup_laptop.ps1 -DataZip ... -PdfZip ...`).

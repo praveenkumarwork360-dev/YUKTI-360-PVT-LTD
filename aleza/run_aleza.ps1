@@ -7,10 +7,10 @@
    run_aleza.bat --check               run the pre-flight checks only
    run_aleza.bat --test                run the end-to-end tests
    run_aleza.bat --eval [--only S4,S8] beginner + practising-CA scenario evaluation
- (or: powershell -ExecutionPolicy Bypass -File E:\YUKTI\aleza\run_aleza.ps1 [same arguments])
+ (or: powershell -ExecutionPolicy Bypass -File <YUKTI folder>\aleza\run_aleza.ps1 [same arguments])
 
  Pre-flight checks - the launcher stops with a message if one fails:
-   1. the Python venv E:\YUKTI\kb_pipeline\.venv exists
+   1. the Python venv <YUKTI folder>\kb_pipeline\.venv exists (E:\YUKTI on the office PC)
    2. Ollama answers on http://localhost:11434 (starts "ollama serve" hidden if it is not running)
    3. Ollama listens on this PC only (127.0.0.1 / ::1), not on the network
    4. no Ollama account is signed in and Ollama cloud ("turbo") is off (app settings, read-only)
@@ -21,14 +21,17 @@
  Aleza needs no account and no API key.
 #>
 $ErrorActionPreference = "Stop"
-$Venv   = "E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe"
+$Root   = Split-Path $PSScriptRoot -Parent   # the YUKTI folder, wherever this repo is
+$Venv   = Join-Path $Root "kb_pipeline\.venv\Scripts\python.exe"
 $Ollama = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
 $Url    = "http://localhost:11434"
 $Model  = if ($env:ALEZA_MODEL) { $env:ALEZA_MODEL } else { "aleza" }
 $Strict = $env:ALEZA_ALLOW_REMOTE -ne "1"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $env:PYTHONIOENCODING = "utf-8"
-if (-not $env:OLLAMA_MODELS) { $env:OLLAMA_MODELS = "E:\YUKTI\.ollama\models" }
+# The office PC keeps Ollama's models in the YUKTI folder; any other PC uses Ollama's own default.
+$LocalModels = Join-Path $Root ".ollama\models"
+if (-not $env:OLLAMA_MODELS -and (Test-Path $LocalModels)) { $env:OLLAMA_MODELS = $LocalModels }
 
 function Stop-Launch([string]$Msg) { Write-Host "  FAIL  $Msg" -ForegroundColor Red; exit 2 }
 function Write-Ok([string]$Msg)    { Write-Host "  ok    $Msg" -ForegroundColor Green }
@@ -37,7 +40,7 @@ function Get-OllamaVersion { try { Invoke-RestMethod "$Url/api/version" -Timeout
 
 Write-Host "Aleza pre-flight (local only)"
 
-# 1. Python venv that built E:\YUKTI\chroma_db
+# 1. Python venv that reads chroma_db
 if (-not (Test-Path $Venv)) { Stop-Launch "Python venv not found: $Venv" }
 Write-Ok "Python venv: $Venv"
 

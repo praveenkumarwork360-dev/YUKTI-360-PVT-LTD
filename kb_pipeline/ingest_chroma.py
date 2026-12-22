@@ -1,7 +1,8 @@
 """Chunk + embed the active CA corpus into a persistent ChromaDB store.
 
-Input : E:\\YUKTI\\corpus_active\\manifest.csv (and the PDFs it lists)
-Output: E:\\YUKTI\\chroma_db, collection "ca_kb_may2027"
+Input : <YUKTI folder>\\corpus_active\\manifest.csv (and the PDFs it lists)
+Output: <YUKTI folder>\\chroma_db, collection "ca_kb_may2027"
+(the YUKTI folder is the repo this file is in: E:\\YUKTI on the office PC, anywhere on a laptop)
 
 Markdown notes (.md, e.g. the Yukti 360 user guide) are read directly: one 'page' per
 '## ' section, title = the first '# ' heading. New files are added by add_documents.py.
@@ -22,9 +23,10 @@ Each chunk's text starts with a context line, e.g. "[Foundation P1 Accounting | 
 RECONCILIATION STATEMENT]", so the chapter is known to the embedding and to a reader.
 Queries must use the same model, with the query prompt stored in the collection metadata.
 
-Usage (from E:\\YUKTI\\kb_pipeline):
+Usage (from <YUKTI folder>\\kb_pipeline):
   .venv\\Scripts\\python.exe ingest_chroma.py --only FILE [FILE ...] --show 3   # test, no writes
-  .venv\\Scripts\\python.exe ingest_chroma.py              # index new/changed files, prune removed
+  .venv\\Scripts\\python.exe ingest_chroma.py              # index new/changed files; prune files
+                                                           # no longer listed in manifest.csv
   .venv\\Scripts\\python.exe ingest_chroma.py --rebuild    # drop the collection, index everything
 """
 import argparse
@@ -33,15 +35,42 @@ import csv
 import datetime
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
 
-PDFTOTEXT = os.environ.get(
-    "PDFTOTEXT", r"C:\Users\YUKTI360\AppData\Local\Programs\Git\ucrt64\bin\pdftotext.exe")
-CORPUS = r"E:\YUKTI\corpus_active"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the YUKTI folder
+
+
+def find_pdftotext() -> str:
+    """pdftotext.exe: the PDFTOTEXT environment variable, else on PATH, else the copy that comes
+    with Git for Windows (per-user or Program Files install; ucrt64 or mingw64). '' if none."""
+    if os.environ.get("PDFTOTEXT"):
+        return os.environ["PDFTOTEXT"]
+    if shutil.which("pdftotext"):
+        return shutil.which("pdftotext")
+    roots = []
+    git = shutil.which("git")
+    if git:  # ...\Git\cmd\git.exe or ...\Git\mingw64\bin\git.exe -> ...\Git
+        d = os.path.dirname(git)
+        for _ in range(3):
+            d = os.path.dirname(d)
+            roots.append(d)
+    roots += [os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Git"),
+              os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Git")]
+    for root in roots:
+        for flavour in ("ucrt64", "mingw64", "clang64"):
+            exe = os.path.join(root, flavour, "bin", "pdftotext.exe")
+            if os.path.isfile(exe):
+                return exe
+    return ""
+
+
+PDFTOTEXT = find_pdftotext()
+CORPUS = os.path.join(ROOT, "corpus_active")
 MANIFEST = os.path.join(CORPUS, "manifest.csv")
-DB_DIR = r"E:\YUKTI\chroma_db"
+DB_DIR = os.path.join(ROOT, "chroma_db")
 COLLECTION = "ca_kb_may2027"
 MODEL = "BAAI/bge-small-en-v1.5"
 QUERY_PROMPT = "Represent this sentence for searching relevant passages: "
@@ -67,6 +96,9 @@ KEEP_WORDS = {"solution", "solutions", "illustration", "answer", "answers", "que
 
 # ---------------------------------------------------------------- extraction
 def extract_pages(path: str) -> list[str]:
+    if not (PDFTOTEXT and os.path.isfile(PDFTOTEXT)):  # only PDFs need it; .md notes never do
+        sys.exit(f"pdftotext not found{f' at {PDFTOTEXT}' if PDFTOTEXT else ''}: it reads the PDFs. "
+                 "It comes with Git for Windows; or set the PDFTOTEXT environment variable to pdftotext.exe")
     res = subprocess.run([PDFTOTEXT, "-enc", "UTF-8", "-q", path, "-"],
                          capture_output=True, timeout=900)
     if res.returncode != 0:
@@ -244,9 +276,13 @@ def main() -> None:
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console is cp1252
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    # the embedding model's files: the same local copy the search server reads (no download)
+    os.environ.setdefault("HF_HOME", os.path.join(ROOT, ".cache", "huggingface"))
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-    if not os.path.isfile(PDFTOTEXT):
-        sys.exit(f"pdftotext not found: {PDFTOTEXT} (set PDFTOTEXT env var)")
+    if not os.path.isfile(MANIFEST):
+        sys.exit(f"not found: {MANIFEST}. On a second PC, copy corpus_active from the office PC "
+                 "(aleza_laptop_pdfs.zip; aleza\\setup_laptop.ps1 unpacks it).")
     rows = list(csv.DictReader(open(MANIFEST, encoding="utf-8")))
     all_shas = {r["sha256"] for r in rows}
     if args.only:

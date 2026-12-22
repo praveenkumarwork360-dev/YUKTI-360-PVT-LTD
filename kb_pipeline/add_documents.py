@@ -1,9 +1,9 @@
 """Add new or changed documents to Aleza's knowledge base - no retraining, one command.
 
 How Aleza "learns": put the file where it belongs and run update_kb.bat (this script).
-  - PDFs or Markdown notes (.md) go in  E:\\YUKTI\\corpus_active\\<Subject>\\
+  - PDFs or Markdown notes (.md) go in  <YUKTI folder>\\corpus_active\\<Subject>\\
     (Accounting, Auditing, GST, Income_Tax, Foundation_Law, Corporate_Law, or a new folder)
-  - The Yukti 360 user guide is edited in  E:\\YUKTI\\aleza\\knowledge\\yukti360-user-guide.md
+  - The Yukti 360 user guide is edited in  <YUKTI folder>\\aleza\\knowledge\\yukti360-user-guide.md
     and copied in automatically (subject Yukti360_Guide, searched only for "how do I" questions)
 
 What it does:
@@ -14,7 +14,7 @@ What it does:
   4. stops the search server on 127.0.0.1:8765, so the next question loads the new index
      (Yukti 360 restarts it by itself; run_aleza.bat starts its own each time).
 
-Usage (from E:\\YUKTI\\kb_pipeline):
+Usage (from <YUKTI folder>\\kb_pipeline; E:\\YUKTI on the office PC):
   .venv\\Scripts\\python.exe add_documents.py                  # pick up new/changed files
   .venv\\Scripts\\python.exe add_documents.py --dry-run        # only show what would change
   .venv\\Scripts\\python.exe add_documents.py --add D:\\notes\\x.md --subject GST [--edition TAG]
@@ -30,11 +30,12 @@ import subprocess
 import sys
 import urllib.request
 
-CORPUS = r"E:\YUKTI\corpus_active"
-MANIFEST = os.path.join(CORPUS, "manifest.csv")
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)  # the YUKTI folder (E:\YUKTI on the office PC; anywhere on a laptop)
+CORPUS = os.path.join(ROOT, "corpus_active")
+MANIFEST = os.path.join(CORPUS, "manifest.csv")
 GUIDE_SUBJECT = "Yukti360_Guide"
-GUIDE_SRC = r"E:\YUKTI\aleza\knowledge\yukti360-user-guide.md"
+GUIDE_SRC = os.path.join(ROOT, "aleza", "knowledge", "yukti360-user-guide.md")
 EXTS = (".pdf", ".md")
 SEARCH_URL = "http://127.0.0.1:8765/health"
 
@@ -80,6 +81,9 @@ def main() -> None:
     ap.add_argument("--no-index", action="store_true", help="update the manifest only")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if not os.path.isfile(MANIFEST):  # check before copying anything in
+        sys.exit(f"not found: {MANIFEST}. On a second PC, copy corpus_active from the office PC first "
+                 "(aleza_laptop_pdfs.zip; aleza\\setup_laptop.ps1 unpacks it).")
 
     if args.add:
         if not args.subject:
