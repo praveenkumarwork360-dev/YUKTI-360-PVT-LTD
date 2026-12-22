@@ -1,0 +1,127 @@
+{
+ "app_env": {
+  "aleza_points_at_another_pc": false,
+  "present": true,
+  "settings": {
+   "GEMINI_API_KEY": "empty",
+   "SANDBOX_API_KEY": "empty",
+   "SANDBOX_API_SECRET": "empty",
+   "SANDBOX_API_VERSION": "set",
+   "SANDBOX_ERI_PASSWORD": "empty",
+   "SANDBOX_ERI_USER_ID": "empty",
+   "SANDBOX_HOST": "set",
+   "SUPABASE_SERVICE_ROLE_KEY": "empty",
+   "VITE_GEMINI_FALLBACK_MODELS": "empty",
+   "VITE_GEMINI_MODEL": "set",
+   "VITE_MCA_API_KEY": "empty",
+   "VITE_MCA_API_URL": "empty",
+   "VITE_SUPABASE_ANON_KEY": "empty",
+   "VITE_SUPABASE_URL": "empty"
+  }
+ },
+ "corpus_active": {
+  "present": false
+ },
+ "folder": "C:\\YUKTI",
+ "git": {
+  "branch": "main",
+  "head": "9525cb702d6a970758f69b0e82c6050f877bd059",
+  "tracked_files": 47251,
+  "uncommitted": 1,
+  "uncommitted_generated": 17
+ },
+ "language_files": {
+  "files": 13,
+  "fingerprint": "3859dc8207f4c258",
+  "present": true
+ },
+ "ollama": {
+  "aleza_fingerprint": "717eeb2ceb8982a1",
+  "models": {
+   "aleza:latest": "11195562c74c",
+   "qwen3.5:4b": "d8b0f5e9760c"
+  },
+  "running": true,
+  "version": "0.40.25"
+ },
+ "pc": "Rahul",
+ "python_packages": {
+  "fingerprint": "9fa924b870363904",
+  "packages": 135,
+  "present": true,
+  "python": "3.12.10",
+  "same_as_requirements_lock": true
+ },
+ "study_material": {
+  "checked": true,
+  "documents": 177,
+  "fingerprint": "d03926ade9fd2849",
+  "passages": 11749,
+  "present": true
+ },
+ "taken": "2026-12-22T12:09:38",
+ "tools": {
+  "git": "git version 2.45.1.windows.1",
+  "node": "v24.19.0",
+  "npm": "11.17.0",
+  "pdftotext": true
+ },
+ "top_level": {
+  ".cache": {
+   "files": 20,
+   "in_git": 0,
+   "mb": 135
+  },
+  ".gitignore": {
+   "files": 1,
+   "in_git": 1,
+   "mb": 0
+  },
+  "CA_studio": {
+   "files": 47205,
+   "in_git": 47203,
+   "mb": 689
+  },
+  "CLAUDE.md": {
+   "files": 1,
+   "in_git": 1,
+   "mb": 0
+  },
+  "Yukti Agent": {
+   "files": 12,
+   "in_git": 12,
+   "mb": 0
+  },
+  "aleza": {
+   "files": 20,
+   "in_git": 16,
+   "mb": 0
+  },
+  "aleza_laptop_data.zip": {
+   "files": 1,
+   "in_git": 0,
+   "mb": 166
+  },
+  "chroma_db": {
+   "files": 6,
+   "in_git": 0,
+   "mb": 180
+  },
+  "kb_pipeline": {
+   "files": 50509,
+   "in_git": 9,
+   "mb": 1508
+  },
+  "ollama setup": {
+   "files": 1,
+   "in_git": 0,
+   "mb": 166
+  },
+  "yukti-agent": {
+   "files": 9,
+   "in_git": 9,
+   "mb": 0
+  }
+ },
+ "yukti_agent_env_present": false
+}
