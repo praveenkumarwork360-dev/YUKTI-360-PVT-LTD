@@ -154,13 +154,37 @@ How the in-app Aleza routes a question:
 - **Accounting, tax, GST, audit and law doubts** search the study material first. If nothing matches well enough (best match below 0.65), Aleza says it isn't covered instead of answering from memory. `lookup_statute` also searches the bare acts and study material.
 - Answers come as a senior CA would give them, without file names or page numbers. Study questions also get an instant reply from the documents first.
 
-## Using Aleza from your other PC
+## Aleza on your laptop, away from the office
 
-Your other PC (for example a laptop on the same Wi-Fi, using the same repo) can use this PC's model and study material. The PDFs, their index and the model stay on this PC.
+For working from home, give the laptop its own copy of Aleza. It then answers with no office PC, no office Wi-Fi and no API key. GitHub carries the code, but not the model, the study-material database or the search's language files: they are too big for git.
+
+On the office PC, before you leave:
+
+1. Right-click `aleza\pack_for_laptop.ps1` and choose **Run with PowerShell**. It makes `E:\YUKTI\aleza_laptop_data.zip` (about 160 MB: `chroma_db` plus the search's language files). Git ignores it.
+2. Copy that zip to a pendrive or to Google Drive.
+
+On the laptop, once:
+
+1. `git pull`, then put `aleza_laptop_data.zip` in the laptop's Downloads folder, or in the YUKTI folder.
+2. Right-click `aleza\setup_laptop.ps1` and choose **Run with PowerShell**. It runs these steps, skipping any that are already done:
+   - installs Ollama, if it's missing (it asks first). If an `OLLAMA_HOST` setting points at the office PC, it offers to remove it, because Ollama can't start on the laptop with it
+   - finds Python 3.12 even straight after it was installed, before PATH has updated
+   - downloads qwen3.5:4b (about 3.4 GB) and builds `aleza` from the `Modelfile`
+   - unpacks the zip
+   - sets up `kb_pipeline\.venv` with Python 3.12 and the office PC's exact packages (`requirements-lock.txt`, about 400 MB)
+   - turns off any `.env` lines that point Aleza at the office PC, keeping them as comments
+   - asks aleza a test question
+3. `cd "CA_studio\Yukti 360"`, then `npm run dev`.
+
+After you add new documents on the office PC (`update_kb.bat`), run `pack_for_laptop.ps1` again. Then copy the new zip and run `setup_laptop.ps1 -DataZip <path to zip>` on the laptop: it replaces the older copy. The laptop needs about 6 GB of free memory while Aleza answers.
+
+## Using Aleza from your other PC on the same Wi-Fi
+
+Your other PC, for example a laptop in the office on the same Wi-Fi, can use this PC's model and study material without its own copy. This works only on the same network. From home, use the section above.
 
 On this PC (the main PC), once:
 
-1. Run `aleza\setup_lan_access.ps1`: right-click it, choose **Run with PowerShell**, then click **Yes**. It sets `OLLAMA_HOST=0.0.0.0` and opens ports 11434 and 8765 in Windows Firewall, for your local network only. To reverse it, run the script with `-Undo`.
+1. Run `aleza\setup_lan_access.ps1`: right-click it, choose **Run with PowerShell**, then click **Yes**. On this PC Windows asks for the password of the administrator account `user`, because the everyday account is not an administrator. It sets `OLLAMA_HOST=0.0.0.0` and opens ports 11434 and 8765 in Windows Firewall, for your local network only. To reverse it, run the script with `-Undo`. (Done on 21-12-2026.)
 2. Restart the Ollama app.
 3. Put `ALEZA_RAG_LISTEN=0.0.0.0` in `CA_studio\Yukti 360\.env`, so the study-material search is shared too.
 
@@ -220,10 +244,13 @@ E:\YUKTI\kb_pipeline\.venv\Scripts\python.exe -m pip install -r E:\YUKTI\aleza\r
 |---|---|
 | `run_aleza.bat` / `run_aleza.ps1` | One-command launcher: local-only checks, starts Ollama if needed, runs Aleza or the tests |
 | `aleza.py` | Aleza: system prompt, Ollama tool-calling loop, citation check, CLI |
-| `ca_corpus_server.py` | FastMCP retrieval server over `E:\YUKTI\chroma_db` |
+| `ca_corpus_server.py` | FastMCP retrieval server over `chroma_db` in the YUKTI folder (`E:\YUKTI\chroma_db` here) |
+| `pack_for_laptop.ps1` / `setup_laptop.ps1` | Give a laptop its own Aleza (see "Aleza on your laptop, away from the office") |
+| `setup_lan_access.ps1` / `serve_for_laptop.bat` | Share this PC's Aleza with a PC on the same Wi-Fi |
 | `test_aleza_e2e.py` | Tests: (A) MCP retrieval, (B) tool loop with a scripted model, (C) live Ollama |
 | `eval_scenarios.py` | Scenario evaluation (`--eval`): beginner and practising-CA questions back to back, with latency, RAM/CPU and automatic checks; full answers in `logs\eval_*.json` |
 | `requirements.txt` | Python packages (installed in `kb_pipeline\.venv`) |
+| `requirements-lock.txt` | The exact versions in this PC's `kb_pipeline\.venv`, used to set up a second PC |
 | `logs\` | `ca_corpus_server.log` and test logs (not tracked by git) |
 
 ## Troubleshooting

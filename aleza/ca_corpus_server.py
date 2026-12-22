@@ -29,8 +29,12 @@ Run with E:\\YUKTI\\kb_pipeline\\.venv\\Scripts\\python.exe:
 """
 import os
 
-# Before any Hugging Face import: never touch the network, use the E: cache.
-os.environ.setdefault("HF_HOME", r"E:\YUKTI\.cache\huggingface")
+# The YUKTI folder this file sits in (E:\YUKTI on the office PC; wherever the repo is cloned on
+# another PC). The store and the model cache are found from here, not from a fixed drive letter.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Before any Hugging Face import: never touch the network, use the local cache.
+os.environ.setdefault("HF_HOME", os.path.join(ROOT, ".cache", "huggingface"))
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
@@ -51,7 +55,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from pydantic import Field
 
-DB_DIR = os.environ.get("CA_CHROMA_DIR", r"E:\YUKTI\chroma_db")
+DB_DIR = os.environ.get("CA_CHROMA_DIR", os.path.join(ROOT, "chroma_db"))
 COLLECTION = "ca_kb_may2027"
 EXPECTED_MODEL = "BAAI/bge-small-en-v1.5"
 SUBJECTS = ("Accounting", "Auditing", "GST", "Income_Tax", "Foundation_Law", "Corporate_Law")
