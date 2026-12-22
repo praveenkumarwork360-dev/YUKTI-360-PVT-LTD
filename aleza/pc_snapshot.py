@@ -322,8 +322,13 @@ def compare(old: dict, new: dict) -> list:
                 ("same" if a == b else ("expected" if model == "aleza:latest" else "DIFFERENT")),
                 "built on each PC: its contents are checked on the next line" if model == "aleza:latest" and a != b and b else
                 ("a different download: answers may differ slightly" if a != b and b else ""))
+        # The same ID means the same model, byte for byte. The fingerprint is only needed when the IDs
+        # differ: it is read from "ollama show", whose layout changes between Ollama versions.
+        same_id = bool(o.get("models", {}).get("aleza:latest")) and \
+            o["models"]["aleza:latest"] == n["models"].get("aleza:latest")
         add("Model aleza: weights and settings", o.get("aleza_fingerprint"), n.get("aleza_fingerprint", "absent"),
-            same(o.get("aleza_fingerprint"), n.get("aleza_fingerprint")), "from qwen3.5:4b + aleza\\Modelfile")
+            "same" if same_id else same(o.get("aleza_fingerprint"), n.get("aleza_fingerprint")),
+            "identical model (same ID)" if same_id else "from qwen3.5:4b + aleza\\Modelfile")
 
     o, n = old["tools"], new["tools"]
     for tool in ("git", "node", "npm"):
