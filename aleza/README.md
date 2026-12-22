@@ -167,7 +167,8 @@ On the laptop, once:
 
 1. `git pull`, then put `aleza_laptop_data.zip` in the laptop's Downloads folder, or in the YUKTI folder.
 2. Right-click `aleza\setup_laptop.ps1` and choose **Run with PowerShell**. It runs these steps, skipping any that are already done:
-   - installs Ollama, if it's missing (it asks first)
+   - installs Ollama, if it's missing (it asks first). If an `OLLAMA_HOST` setting points at the office PC, it offers to remove it, because Ollama can't start on the laptop with it
+   - finds Python 3.12 even straight after it was installed, before PATH has updated
    - downloads qwen3.5:4b (about 3.4 GB) and builds `aleza` from the `Modelfile`
    - unpacks the zip
    - sets up `kb_pipeline\.venv` with Python 3.12 and the office PC's exact packages (`requirements-lock.txt`, about 400 MB)

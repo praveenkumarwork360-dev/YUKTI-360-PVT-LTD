@@ -2,7 +2,8 @@
 # no office Wi-Fi, no API key. Right-click > Run with PowerShell. Safe to run again: it skips
 # whatever is already done. Needs no administrator, except the one-time installs it offers.
 #
-#   1. Ollama          installs it if missing (winget), or tells you where to get it
+#   1. Ollama          installs it if missing (winget), or tells you where to get it; offers to remove
+#                      an OLLAMA_HOST setting that points at the office PC (Ollama cannot start with it)
 #   2. Model "aleza"   downloads qwen3.5:4b once (about 3.4 GB) and builds aleza from aleza\Modelfile
 #   3. Study material  unpacks aleza_laptop_data.zip, made on the office PC by pack_for_laptop.ps1
 #                      (looked for in the YUKTI folder and in Downloads; -DataZip <file> to name it,
@@ -27,6 +28,24 @@ function Ask($q) { try { (Read-Host "   $q (Y/N)") -match '^(y|yes)$' } catch { 
 function Close-Window { try { [void](Read-Host 'Press Enter to close') } catch {} }
 function Get-Json($url, $sec = 5) { try { Invoke-RestMethod $url -TimeoutSec $sec } catch { $null } }
 
+# Python 3.12, also right after it was installed: a new install only reaches PATH in windows opened
+# later, so look where the python.org / winget installer puts it as well. Returns the command to run
+# (an array, e.g. py -3.12) or $null.
+function Find-Python312 {
+    $cands = @()
+    foreach ($l in @((Get-Command py -ErrorAction SilentlyContinue).Source, "$env:LOCALAPPDATA\Programs\Python\Launcher\py.exe", "$env:WINDIR\py.exe")) {
+        if ($l -and (Test-Path $l)) { $cands += , @($l, '-3.12') }
+    }
+    foreach ($x in @("$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "$env:ProgramFiles\Python312\python.exe", (Get-Command python -ErrorAction SilentlyContinue).Source)) {
+        if ($x -and (Test-Path $x)) { $cands += , @($x) }
+    }
+    foreach ($c in $cands) {
+        $ver = & $c[0] $c[1..9] -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null
+        if ("$ver".Trim() -eq '3.12') { return , $c }
+    }
+    $null
+}
+
 Write-Host "Setting up Aleza on this PC ($env:COMPUTERNAME), repo folder: $root"
 $ramGb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
 if ($ramGb -lt 8) { Warn "This PC has $ramGb GB of memory; Aleza needs about 6 GB free. Close other apps, or put ALEZA_NUM_CTX=8192 in CA_studio\Yukti 360\.env" }
@@ -43,6 +62,22 @@ if (-not $ollama) {
     if (-not $ollama -or -not (Test-Path $ollama)) {
         Warn "Install Ollama from https://ollama.com/download , start it, then run this script again."
         Close-Window; exit 1
+    }
+}
+# An OLLAMA_HOST setting that names another PC (e.g. the office PC, 192.168.1.16) stops Ollama from
+# starting on this one. 0.0.0.0 / 127.0.0.1 / localhost are fine.
+foreach ($scope in 'User', 'Machine') {
+    $h = [Environment]::GetEnvironmentVariable('OLLAMA_HOST', $scope)
+    if ($h -and $h -notmatch '^(https?://)?(0\.0\.0\.0|127\.0\.0\.1|localhost|\[?::1?\]?)(:\d+)?/?$') {
+        Warn "OLLAMA_HOST=$h (Windows $scope setting) points at another PC, so Ollama cannot run on this one."
+        if ($scope -eq 'User' -and (Ask "Remove that setting so Ollama runs on this PC?")) {
+            [Environment]::SetEnvironmentVariable('OLLAMA_HOST', $null, 'User')
+            if (-not (Get-Json "$api/api/version")) { Get-Process 'ollama app', 'ollama' -ErrorAction SilentlyContinue | Stop-Process -Force }
+            Ok "removed; Ollama starts again below with the right setting"
+        } else {
+            Warn "To fix: [Environment]::SetEnvironmentVariable('OLLAMA_HOST', `$null, '$scope'), quit Ollama (tray icon), run this again."
+            $problems += 'OLLAMA_HOST'
+        }
     }
 }
 if (-not (Get-Json "$api/api/version")) {
@@ -116,16 +151,14 @@ $check = 'import chromadb, sentence_transformers, fastmcp; print(chromadb.__vers
 $ready = (Test-Path $vpy) -and ((& $vpy -c $check 2>$null) -eq '1.5.9')
 if ($ready) { Ok "already set up" }
 else {
-    $py = $null
-    if (Get-Command py -ErrorAction SilentlyContinue) { & py -3.12 -c "1" 2>$null; if (-not $LASTEXITCODE) { $py = @('py', '-3.12') } }
-    if (-not $py -and (Get-Command python -ErrorAction SilentlyContinue) -and ((& python --version 2>&1) -match '3\.12\.')) { $py = @('python') }
+    $py = Find-Python312
     if (-not $py -and (Get-Command winget -ErrorAction SilentlyContinue) -and (Ask "Python 3.12 is not installed. Install it now with winget?")) {
         winget install --id Python.Python.3.12 -e --accept-package-agreements --accept-source-agreements
-        $p312 = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-        if (Test-Path $p312) { $py = @($p312) }
+        $py = Find-Python312
     }
-    if (-not $py) { Warn "Install Python 3.12 (https://www.python.org/downloads/), then run this again."; $problems += 'python' }
+    if (-not $py) { Warn "Install Python 3.12 (winget install --id Python.Python.3.12 -e, or https://www.python.org/downloads/), then run this again."; $problems += 'python' }
     else {
+        Ok "using Python 3.12: $($py -join ' ')"
         if (-not (Test-Path $vpy)) { Write-Host "   making kb_pipeline\.venv ..."; & $py[0] $py[1..9] -m venv $venv }
         Write-Host "   installing packages (about 400 MB download, a few minutes) ..."
         & $vpy -m pip install --upgrade pip --quiet
