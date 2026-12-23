@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { formatIndianCurrency } from '@/lib/utils/currencyFormat';
 import { ENTITY_TYPES } from '@/lib/constants/entityTypes';
@@ -20,10 +21,9 @@ interface Member {
 }
 
 export default function MemberRegisterPage() {
-  const { company, loading: companyLoading } = useCompany();
-  const [members, setMembers] = useState<Member[]>([
-    { name: '', fatherName: '', address: '', dateOfAdmission: '', sharesPurchased: '', shareValue: '', nominalValue: '', dateOfCessation: '', remarks: '' },
-  ]);
+  const { company, companyId, loading: companyLoading } = useCompany();
+  const BLANK: Member = { name: '', fatherName: '', address: '', dateOfAdmission: '', sharesPurchased: '', shareValue: '', nominalValue: '', dateOfCessation: '', remarks: '' };
+  const [members, setMembers] = useEntityData<Member[]>(companyId, 'page', 'member_register', [BLANK]);
 
   if (companyLoading || !company) {
     return <div className="flex items-center justify-center py-16"><div className="h-6 w-6 border-2 border-[var(--navy)] border-t-transparent rounded-full animate-spin" /></div>;

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { ENTITY_TYPES } from '@/lib/constants/entityTypes';
 import type { EntityType } from '@/types/company';
@@ -45,9 +46,9 @@ const AS_LIST: Omit<ASItem, 'applicable' | 'complied' | 'remarks'>[] = [
 ];
 
 export default function ASChecklistPage() {
-  const { company, loading: companyLoading } = useCompany();
+  const { company, companyId, loading: companyLoading } = useCompany();
 
-  const [items, setItems] = useState<ASItem[]>(
+  const [items, setItems] = useEntityData<ASItem[]>(companyId, 'page', 'as_checklist',
     AS_LIST.map(as => ({ ...as, applicable: 'yes' as const, complied: 'na' as const, remarks: '' }))
   );
 

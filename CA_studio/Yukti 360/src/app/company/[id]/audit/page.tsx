@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { getEntityData, upsertEntityData } from '@/lib/offlineDb';
 import { useJournalEntries } from '@/hooks/useJournalEntries';
 import { DateRangeFilter } from '@/components/export/DateRangeFilter';
 import { ExportButtons } from '@/components/export/ExportButtons';
@@ -47,7 +48,7 @@ export default function AuditPage() {
   useEffect(() => {
     if (!company || initializedRef.current) return;
     initializedRef.current = true;
-    setChecklist([
+    const fresh: AuditCheckItem[] = [
       { clause: '1-4', description: 'Name, Address, PAN, Status', status: 'pending', remarks: '', autoValue: company.name },
       { clause: '7(a)', description: 'Particulars of Registration under GST', status: 'pending', remarks: '' },
       { clause: '8', description: 'Previous year ended on / Assessment Year', status: 'pending', remarks: '' },
@@ -61,8 +62,30 @@ export default function AuditPage() {
       { clause: '27(a)', description: 'Tax paid — advance tax, TDS', status: 'pending', remarks: '' },
       { clause: '40', description: 'GST Turnover Reconciliation', status: 'pending', remarks: '' },
       { clause: '44', description: 'Expenditure by way of penalty or fine', status: 'pending', remarks: '' },
-    ]);
-  }, [company, turnover]);
+    ];
+    // Restore user-edited status/remarks from IndexedDB
+    try {
+      const saved = companyId ? getEntityData(companyId, 'page', 'audit_checklist') : null;
+      if (saved && saved.data) {
+        const prev = saved.data as AuditCheckItem[];
+        const map = new Map(prev.map(c => [c.clause, c]));
+        for (const item of fresh) {
+          const old = map.get(item.clause);
+          if (old) { item.status = old.status; item.remarks = old.remarks; }
+        }
+      }
+    } catch {}
+    setChecklist(fresh);
+  }, [company, turnover, companyId]);
+
+  // Auto-save checklist to IndexedDB
+  useEffect(() => {
+    if (!companyId || !checklist.length) return;
+    const id = setTimeout(() => {
+      try { upsertEntityData(companyId, 'page', 'audit_checklist', checklist); } catch {}
+    }, 800);
+    return () => clearTimeout(id);
+  }, [checklist, companyId]);
 
   if (companyLoading || !company) {
     return <div className="flex items-center justify-center py-16"><div className="h-6 w-6 border-2 border-[var(--navy)] border-t-transparent rounded-full animate-spin" /></div>;

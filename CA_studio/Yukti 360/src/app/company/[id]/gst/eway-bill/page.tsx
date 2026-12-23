@@ -54,11 +54,6 @@ function computeEWayBillRegister(entries: JournalEntry[]): EWayBillRow[] {
 }
 
 export default function EWayBillPage() {
-  return <ModuleLocked title="e-Way Bill Register" description="Goods movement register and automated generation for consignments above threshold" />;
-}
-
-// Unlocks 31 Oct 2026 — restore by swapping the default export back to this component.
-function EWayBillPageUnlocked() {
   const { company, companyId, loading: companyLoading } = useCompany();
   const fy = getCurrentFY();
   const [tab, setTab] = useState<'generate' | 'register'>('generate');

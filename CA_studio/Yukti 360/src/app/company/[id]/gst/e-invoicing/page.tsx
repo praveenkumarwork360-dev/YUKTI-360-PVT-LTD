@@ -11,11 +11,6 @@ import { listEInvoices, updateEInvoice, getEinvToken, type EInvRecord } from '@/
 import { ModuleLocked } from '@/components/gst/ModuleLocked';
 
 export default function EInvoicingPage() {
-  return <ModuleLocked title="e-Invoicing" description="Generate and manage IRNs directly with the IRP portal" />;
-}
-
-// Unlocks 31 Oct 2026 — restore by swapping the default export back to this component.
-function EInvoicingPageUnlocked() {
   const { company, companyId, loading } = useCompany();
   const [tab, setTab] = useState<'generate' | 'register'>('generate');
   const [tick, setTick] = useState(0);

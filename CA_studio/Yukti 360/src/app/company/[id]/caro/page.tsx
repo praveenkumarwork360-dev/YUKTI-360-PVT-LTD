@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { ENTITY_TYPES } from '@/lib/constants/entityTypes';
 import type { EntityType } from '@/types/company';
@@ -43,8 +44,8 @@ function initItems(): CAROItem[] {
 }
 
 export default function CAROPage() {
-  const { company, loading: companyLoading } = useCompany();
-  const [items, setItems] = useState<CAROItem[]>(initItems);
+  const { company, companyId, loading: companyLoading } = useCompany();
+  const [items, setItems] = useEntityData<CAROItem[]>(companyId, 'page', 'caro_checklist', initItems());
 
   if (companyLoading || !company) {
     return (

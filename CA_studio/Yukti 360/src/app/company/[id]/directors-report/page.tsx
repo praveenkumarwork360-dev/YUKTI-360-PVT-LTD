@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { ENTITY_TYPES } from '@/lib/constants/entityTypes';
 import type { EntityType } from '@/types/company';
@@ -32,8 +33,8 @@ function initItems(): DirectorsReportItem[] {
 }
 
 export default function DirectorsReportPage() {
-  const { company, loading: companyLoading } = useCompany();
-  const [items, setItems] = useState<DirectorsReportItem[]>(initItems);
+  const { company, companyId, loading: companyLoading } = useCompany();
+  const [items, setItems] = useEntityData<DirectorsReportItem[]>(companyId, 'page', 'directors_report', initItems());
 
   if (companyLoading || !company) {
     return (

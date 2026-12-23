@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Sparkles } from 'lucide-react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Header } from '@/components/layout/Header';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
@@ -177,6 +177,17 @@ export default function CompanyLayout() {
               <Outlet />
             </ErrorBoundary>
           </main>
+
+          {/* Aleza toggle */}
+          {!alezaOpen && (
+            <button
+              onClick={() => setAlezaOpen(true)}
+              title="Open Aleza"
+              className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--navy)] text-white shadow-lg shadow-[var(--navy)]/30 transition-transform hover:scale-105 active:scale-95"
+            >
+              <Sparkles className="h-5 w-5" />
+            </button>
+          )}
 
           {/* Aleza Panel */}
           <CarpPanel

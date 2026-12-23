@@ -913,7 +913,10 @@ export default function CreateCompanyPage() {
                 {saving ? 'Creating…' : 'Create'}
               </button>
             ) : (
-              <button type="submit" className="sr-only" tabIndex={-1} aria-hidden>Proceed</button>
+              <button type="submit"
+                className="btn-pill-primary ml-auto">
+                <ArrowRight className="h-4 w-4" /> Proceed
+              </button>
             )}
           </div>
         </form>

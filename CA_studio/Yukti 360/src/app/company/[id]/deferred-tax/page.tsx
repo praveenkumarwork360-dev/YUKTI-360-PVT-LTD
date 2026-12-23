@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { useJournalEntries } from '@/hooks/useJournalEntries';
 import { DateRangeFilter } from '@/components/export/DateRangeFilter';
 import { ExportButtons } from '@/components/export/ExportButtons';
@@ -24,19 +25,33 @@ export default function DeferredTaxPage() {
   const fy = getCurrentFY();
   const [fromDate, setFromDate] = useState(fy.start);
   const [toDate, setToDate] = useState(fy.end);
-  const [taxRate, setTaxRate] = useState('25.168'); // 22% + 10% surcharge + 4% cess = 25.168% effective
-
-  // Timing differences — user editable
-  const [differences, setDifferences] = useState<TimingDifference[]>([
-    { description: 'Depreciation (Book vs Tax)', bookAmount: '', taxAmount: '', difference: 0, type: 'DTL' },
-    { description: 'Provision for Bad Debts', bookAmount: '', taxAmount: '0', difference: 0, type: 'DTA' },
-    { description: 'Provision for Leave Encashment', bookAmount: '', taxAmount: '0', difference: 0, type: 'DTA' },
-    { description: 'Provision for Gratuity', bookAmount: '', taxAmount: '0', difference: 0, type: 'DTA' },
-  ]);
-
-  // Opening DTA/DTL from previous year
-  const [openingDTA, setOpeningDTA] = useState('');
-  const [openingDTL, setOpeningDTL] = useState('');
+  interface DeferredTaxState {
+    taxRate: string;
+    differences: TimingDifference[];
+    openingDTA: string;
+    openingDTL: string;
+  }
+  const DEFAULT_DT: DeferredTaxState = {
+    taxRate: '25.168',
+    differences: [
+      { description: 'Depreciation (Book vs Tax)', bookAmount: '', taxAmount: '', difference: 0, type: 'DTL' },
+      { description: 'Provision for Bad Debts', bookAmount: '', taxAmount: '0', difference: 0, type: 'DTA' },
+      { description: 'Provision for Leave Encashment', bookAmount: '', taxAmount: '0', difference: 0, type: 'DTA' },
+      { description: 'Provision for Gratuity', bookAmount: '', taxAmount: '0', difference: 0, type: 'DTA' },
+    ],
+    openingDTA: '',
+    openingDTL: '',
+  };
+  const [dtState, setDtState] = useEntityData<DeferredTaxState>(companyId, 'page', 'deferred_tax', DEFAULT_DT);
+  const taxRate = dtState.taxRate;
+  const setTaxRate = (v: string) => setDtState(s => ({ ...s, taxRate: v }));
+  const differences = dtState.differences;
+  const setDifferences = (v: TimingDifference[] | ((prev: TimingDifference[]) => TimingDifference[])) =>
+    setDtState(s => ({ ...s, differences: typeof v === 'function' ? v(s.differences) : v }));
+  const openingDTA = dtState.openingDTA;
+  const setOpeningDTA = (v: string) => setDtState(s => ({ ...s, openingDTA: v }));
+  const openingDTL = dtState.openingDTL;
+  const setOpeningDTL = (v: string) => setDtState(s => ({ ...s, openingDTL: v }));
 
   const { entries, loading } = useJournalEntries({
     companyId: companyId || '',

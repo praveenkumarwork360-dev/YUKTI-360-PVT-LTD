@@ -804,6 +804,15 @@ export default function SettingsPage() {
                   <p className="text-xs text-[var(--navy-2)]/95 mt-1 leading-relaxed">In India, the standard financial year runs from April 1 to March 31. Modifying the start month alters calendar calculations, ledger periods, and tax schedules across all worksheets.</p>
                 </div>
               </div>
+
+              <div className="flex items-center gap-3 pt-6 border-t border-slate-100 mt-6">
+                <button type="button" onClick={handleSaveGeneral} disabled={saveStatus === 'saving'}
+                  className="inline-flex items-center gap-2 h-11 px-7 text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl shadow-[0_4px_14px_0_rgba(37,99,235,0.39)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.23)] hover:scale-[1.01] transition-all disabled:opacity-60">
+                  {saveStatus === 'saving' ? (<><div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Saving…</>) : 'Save Changes'}
+                </button>
+                {saveStatus === 'saved' && <span className="text-sm font-semibold text-green-600 flex items-center gap-1.5 animate-in fade-in duration-300"><Check className="h-4 w-4" /> Changes saved.</span>}
+                {saveStatus === 'error' && <span className="text-sm font-semibold text-red-600 flex items-center gap-1.5 animate-in fade-in duration-300"><AlertCircle className="h-4 w-4" /> Failed to save.</span>}
+              </div>
             </div>
           )}
 
@@ -861,6 +870,15 @@ export default function SettingsPage() {
                   <li className="flex items-center gap-2 font-medium"><Check className="h-3.5 w-3.5 text-emerald-500" /> Net profit/loss is carried into Capital / Reserves on the Balance Sheet</li>
                   <li className="flex items-center gap-2 font-medium"><Check className="h-3.5 w-3.5 text-emerald-500" /> Opening balances roll forward when you open the next financial year</li>
                 </ul>
+              </div>
+
+              <div className="flex items-center gap-3 pt-6 border-t border-slate-100 mt-6">
+                <button type="button" onClick={handleSaveGeneral} disabled={saveStatus === 'saving'}
+                  className="inline-flex items-center gap-2 h-11 px-7 text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl shadow-[0_4px_14px_0_rgba(37,99,235,0.39)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.23)] hover:scale-[1.01] transition-all disabled:opacity-60">
+                  {saveStatus === 'saving' ? (<><div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Saving…</>) : 'Save Changes'}
+                </button>
+                {saveStatus === 'saved' && <span className="text-sm font-semibold text-green-600 flex items-center gap-1.5 animate-in fade-in duration-300"><Check className="h-4 w-4" /> Changes saved.</span>}
+                {saveStatus === 'error' && <span className="text-sm font-semibold text-red-600 flex items-center gap-1.5 animate-in fade-in duration-300"><AlertCircle className="h-4 w-4" /> Failed to save.</span>}
               </div>
             </div>
           )}

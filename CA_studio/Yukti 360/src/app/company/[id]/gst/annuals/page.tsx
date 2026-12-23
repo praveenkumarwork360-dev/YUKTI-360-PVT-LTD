@@ -12,11 +12,6 @@ import { recentFinancialYears } from '@/lib/gst/sandbox/period';
 import { ModuleLocked } from '@/components/gst/ModuleLocked';
 
 export default function Gstr9Page() {
-  return <ModuleLocked title="GST Annuals — GSTR-9" description="Load and review the annual return figures from the GST portal" />;
-}
-
-// Unlocks 31 Oct 2026 — restore by swapping the default export back to this component.
-function Gstr9PageUnlocked() {
   const { company, companyId, loading: companyLoading } = useCompany();
   const gstin = (company?.gst_details?.gstin || '').trim();
   const fys = recentFinancialYears(6).slice(1); // completed years (GSTR-9 is filed after year end)

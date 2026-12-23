@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { DateRangeFilter } from '@/components/export/DateRangeFilter';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { getCurrentFY } from '@/lib/utils/dateUtils';
@@ -28,12 +29,12 @@ const RELATIONSHIPS = [
 ];
 
 export default function RelatedPartyPage() {
-  const { company, loading: companyLoading } = useCompany();
+  const { company, companyId, loading: companyLoading } = useCompany();
   const fy = getCurrentFY();
   const [fromDate, setFromDate] = useState(fy.start);
   const [toDate, setToDate] = useState(fy.end);
 
-  const [transactions, setTransactions] = useState<RelatedPartyTransaction[]>([
+  const [transactions, setTransactions] = useEntityData<RelatedPartyTransaction[]>(companyId, 'page', 'related_party', [
     { partyName: '', relationship: 'Key Management Personnel', transactionType: 'Remuneration', amount: '', outstanding: '' },
   ]);
 

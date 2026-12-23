@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { ENTITY_TYPES } from '@/lib/constants/entityTypes';
 import type { EntityType } from '@/types/company';
@@ -26,8 +27,8 @@ const LLP_FORMS: Omit<LLPFormItem, 'status' | 'filedDate' | 'remarks'>[] = [
 ];
 
 export default function LLPFormsPage() {
-  const { company, loading: companyLoading } = useCompany();
-  const [forms, setForms] = useState<LLPFormItem[]>(
+  const { company, companyId, loading: companyLoading } = useCompany();
+  const [forms, setForms] = useEntityData<LLPFormItem[]>(companyId, 'page', 'llp_forms',
     LLP_FORMS.map(f => ({ ...f, status: 'pending' as const, filedDate: '', remarks: '' }))
   );
 

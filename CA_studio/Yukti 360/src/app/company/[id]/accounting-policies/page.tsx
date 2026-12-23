@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { ENTITY_TYPES } from '@/lib/constants/entityTypes';
 import type { EntityType } from '@/types/company';
@@ -23,8 +23,8 @@ const DEFAULT_POLICIES: Policy[] = [
 ];
 
 export default function AccountingPoliciesPage() {
-  const { company, loading: companyLoading } = useCompany();
-  const [policies, setPolicies] = useState<Policy[]>(DEFAULT_POLICIES);
+  const { company, companyId, loading: companyLoading } = useCompany();
+  const [policies, setPolicies] = useEntityData<Policy[]>(companyId, 'page', 'accounting_policies', DEFAULT_POLICIES);
 
   if (companyLoading || !company) {
     return <div className="flex items-center justify-center py-16"><div className="h-6 w-6 border-2 border-[var(--navy)] border-t-transparent rounded-full animate-spin" /></div>;

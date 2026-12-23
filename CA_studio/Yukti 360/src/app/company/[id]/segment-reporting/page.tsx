@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCompany } from '@/hooks/useCompany';
+import { useEntityData } from '@/hooks/useEntityData';
 import { DateRangeFilter } from '@/components/export/DateRangeFilter';
 import { ExportButtons } from '@/components/export/ExportButtons';
 import { getCurrentFY } from '@/lib/utils/dateUtils';
@@ -18,12 +19,12 @@ interface Segment {
 }
 
 export default function SegmentReportingPage() {
-  const { company, loading: companyLoading } = useCompany();
+  const { company, companyId, loading: companyLoading } = useCompany();
   const fy = getCurrentFY();
   const [fromDate, setFromDate] = useState(fy.start);
   const [toDate, setToDate] = useState(fy.end);
 
-  const [segments, setSegments] = useState<Segment[]>([
+  const [segments, setSegments] = useEntityData<Segment[]>(companyId, 'page', 'segment_reporting', [
     { name: 'Segment A', revenue: '', expenses: '', assets: '', liabilities: '' },
     { name: 'Segment B', revenue: '', expenses: '', assets: '', liabilities: '' },
   ]);
