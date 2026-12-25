@@ -10,10 +10,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
     react(),
-    // Dev-only: the in-app Aleza on localhost runs on the LOCAL Ollama model
-    // (scripts/alezaLocalBridge.mjs) — no Gemini, no API key, nothing leaves this PC.
-    // The app still posts to `/.netlify/functions/gemini-plan`; the bridge converts the
-    // Gemini-format request to Ollama /api/chat and the reply back, so agent.ts is unchanged.
+    // Dev-only: the in-app Aleza on localhost runs through the Kimi API
+    // (scripts/alezaLocalBridge.mjs, platform.kimi.ai). The app still posts to
+    // `/.netlify/functions/gemini-plan`; the bridge converts the Gemini-format request
+    // to OpenAI format for Kimi and the reply back, so agent.ts is unchanged.
     {
       name: 'aleza-local-model-dev-middleware',
       configureServer(devServer) {
@@ -24,8 +24,7 @@ export default defineConfig(({ mode }) => {
         const bridgeUrl = pathToFileURL(bridgePath).href;
         const log = (line: string) => devServer.config.logger.info(line, { timestamp: true });
 
-        // Once the server is up, read Aleza's shared instructions into the local model so the
-        // first question doesn't wait ~3 minutes (warmUp in the bridge; ALEZA_WARMUP=0 = off).
+        // Once the server is up, start the RAG search server if needed (warmUp in the bridge).
         devServer.httpServer?.once('listening', () => {
           import(`${bridgeUrl}?t=${statSync(bridgePath).mtimeMs}`)
             .then(({ configFromEnv, warmUp }) => warmUp?.(configFromEnv(env), log))

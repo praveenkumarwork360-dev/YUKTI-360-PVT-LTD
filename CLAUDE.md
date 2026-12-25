@@ -6,9 +6,9 @@ The same repo is worked on from two PCs: the **office PC** (`E:\YUKTI`, DESKTOP-
 
 ## Hard rules
 
-- **No external or cloud LLM API keys, ever** (no Gemini, OpenAI, Groq...). The in-app assistant
-  **Aleza** runs on local Ollama only, plus local search (RAG) over the ICAI study material.
-  The user said: "I DONT WANT GEMINI KEY".
+- **Aleza uses the Kimi API** (`platform.kimi.ai`, model `kimi-k3` by default). The API key
+  (`MOONSHOT_API_KEY`) lives in `.env` only — never commit it. Local RAG search over the ICAI
+  study material (`ca_corpus_server.py` on port 8765) is still used for accounting/tax questions.
 - Never commit `.env` files, keys or tokens. `CA_studio\Yukti 360\.env` is git-ignored: never print
   its values. `Yukti Agent\.env` holds a key: never read it out or copy it anywhere.
 - Answers that Aleza shows users never name PDF files or page numbers. They give the answer, as a senior CA would.
@@ -30,8 +30,8 @@ The same repo is worked on from two PCs: the **office PC** (`E:\YUKTI`, DESKTOP-
 | Path | What |
 |---|---|
 | `CA_studio\Yukti 360\` | The Yukti 360 app (React + Vite). `npm run dev` serves http://localhost:3000 |
-| `CA_studio\Yukti 360\scripts\alezaLocalBridge.mjs` | Dev-only bridge: the app's assistant requests go to local Ollama + study-material search |
-| `aleza\` | Aleza: Modelfile (model `aleza` = qwen3.5:4b), `ca_corpus_server.py` (search on :8765), CLI, tests, README |
+| `CA_studio\Yukti 360\scripts\alezaLocalBridge.mjs` | Dev-only bridge: the app's assistant requests go to Kimi API + study-material search |
+| `aleza\` | Aleza: `ca_corpus_server.py` (RAG search on :8765), CLI, tests, README |
 | `aleza\knowledge\yukti360-user-guide.md` | User guide used for "how do I..." answers |
 | `kb_pipeline\` | Building and updating the study-material database (`update_kb.bat` adds documents; works on either PC) |
 | `chroma_db\`, `corpus_active\`, `.ollama\`, `.cache\`, `kb_pipeline\.venv\` | Not in git (too big). On the laptop they come from `aleza\setup_laptop.ps1` |

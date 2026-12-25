@@ -7,6 +7,7 @@ import { AssistantAvatar } from './AssistantAvatar';
 import { Hologram, HoloStyles, ProjectorBeam, type HoloSlide } from './Hologram';
 import { captureCompanyRoute } from './reportCapture';
 import { useAssistantChat, type ThreadMessage } from './useAssistantChat';
+import { useVoiceSession } from './useVoiceSession';
 import type { AssistantAvatarHandle } from './types';
 
 /* ── The dashboard assistant ───────────────────────────────────────────────
@@ -133,7 +134,18 @@ const CSS = `
 @keyframes yk-hint-in{from{opacity:0}to{opacity:1}}
 @keyframes yk-msg-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes yk-dot{0%,80%,100%{opacity:.35;transform:none}40%{opacity:1;transform:translateY(-2px)}}
-@media (prefers-reduced-motion: reduce){.yk-ask,.yk-ask-out,.yk-bubble,.yk-hint,.yk-msg,.yk-dots i{animation:none!important}}
+/* voice session */
+.yk-ask-mic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:50%;
+  color:var(--ink-3);background:transparent;transition:color 160ms ease,background-color 160ms ease}
+.yk-ask-mic:hover{color:var(--navy);background:var(--navy-soft)}
+.yk-ask-mic.is-active{color:#fff;background:#D94040;animation:yk-mic-pulse 1.6s ease-in-out infinite}
+.yk-ask-mic.is-active:hover{background:#C03030}
+.yk-voice-x{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0;border-radius:50%;
+  color:var(--ink-3);background:var(--sand);transition:color 160ms ease,background-color 160ms ease}
+.yk-voice-x:hover{color:#8C2E27;background:var(--bad-soft)}
+.yk-ask.yk-voice-on{border-color:rgba(217,64,64,.45);box-shadow:0 2px 4px rgba(24,44,70,.06),0 26px 48px -24px rgba(24,44,70,.42),inset 0 1px 0 rgba(255,255,255,.9),0 0 0 2px rgba(217,64,64,.18)}
+@keyframes yk-mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,64,64,.4)}50%{box-shadow:0 0 0 8px rgba(217,64,64,0)}}
+@media (prefers-reduced-motion: reduce){.yk-ask,.yk-ask-out,.yk-bubble,.yk-hint,.yk-msg,.yk-dots i,.yk-ask-mic.is-active{animation:none!important}}
 `;
 
 export function AssistantStage() {
@@ -248,6 +260,43 @@ export function AssistantStage() {
   draftRef.current = draft;
   const touch = () => { lastActivity.current = Date.now(); };
 
+  /* ── voice session ── */
+  const voiceSend = useCallback((text: string) => {
+    setDraft('');
+    touch();
+    void chat.send(text, true);
+  }, [chat]);
+  const voice = useVoiceSession(voiceSend);
+
+  const startVoice = useCallback(() => {
+    if (!voice.supported) return;
+    // ensure ask-bar is open first
+    avatar.current?.stopSpeaking();
+    pendingGreet.current = null;
+    dock();
+    setAskLeaving(false);
+    setAskOpen(true);
+    lastActivity.current = Date.now();
+    voice.start();
+  }, [voice, dock]);
+
+  const stopVoice = useCallback(() => {
+    voice.stop();
+    avatar.current?.stopSpeaking();
+  }, [voice, avatar]);
+
+  // auto-relisten once the bot finishes replying
+  useEffect(() => {
+    if (!voice.active || chat.busy || chat.talking) return;
+    const t = window.setTimeout(() => voice.relisten(), 600);
+    return () => window.clearTimeout(t);
+  }, [voice.active, chat.busy, chat.talking, voice.relisten]);
+
+  // voice session keeps the bar alive
+  useEffect(() => {
+    if (voice.active) lastActivity.current = Date.now();
+  }, [voice.active, voice.listening]);
+
   const openAsk = useCallback(() => {
     // clicking the orb ends the intro: hush the greeting, snap to the dock
     avatar.current?.stopSpeaking();
@@ -264,22 +313,23 @@ export function AssistantStage() {
   useEffect(() => {
     if (!askOpen) return;
     const id = window.setInterval(() => {
-      if (draftRef.current.trim() || chat.busy || chat.talking) { lastActivity.current = Date.now(); return; }
+      if (draftRef.current.trim() || chat.busy || chat.talking || voice.active) { lastActivity.current = Date.now(); return; }
       if (Date.now() - lastActivity.current >= IDLE_MS) {
         setAskLeaving(true);
         window.setTimeout(() => { setAskOpen(false); setAskLeaving(false); }, 280);
       }
     }, 500);
     return () => window.clearInterval(id);
-  }, [askOpen, chat.busy, chat.talking]);
+  }, [askOpen, chat.busy, chat.talking, voice.active]);
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     const text = draft.trim();
     if (!text || chat.busy) return;
+    if (chat.talking) avatar.current?.stopSpeaking();
     setDraft('');
     touch();
-    void chat.send(text);
+    void chat.send(text, false);
   };
 
   /* ── projector ── */
@@ -402,23 +452,46 @@ export function AssistantStage() {
               <Transcript
                 messages={chat.messages}
                 busy={chat.busy}
-                voice={chat.voice}
-                onVoice={chat.setVoice}
                 onClear={chat.clear}
               />
             )}
             {askOpen && (
-              <form className={`yk-ask ${askLeaving ? 'yk-ask-out' : ''}`} onSubmit={submit}>
+              <form className={`yk-ask ${askLeaving ? 'yk-ask-out' : ''} ${voice.active ? 'yk-voice-on' : ''}`} onSubmit={submit}>
                 <input
                   ref={inputRef}
                   value={draft}
                   onChange={(e) => { setDraft(e.target.value); touch(); if (chat.talking) avatar.current?.stopSpeaking(); }}
                   onFocus={touch}
                   onKeyDown={touch}
-                  placeholder={chat.busy ? 'Thinking…' : 'Ask about these books…'}
+                  placeholder={
+                    chat.busy ? 'Thinking…'
+                    : chat.talking ? 'Aleza is responding…'
+                    : voice.active ? (voice.interim || 'Listening…')
+                    : 'Ask about these books…'
+                  }
                   aria-label="Message the assistant"
                   autoComplete="off"
                 />
+                {voice.active && (
+                  <button type="button" className="yk-voice-x" onClick={stopVoice} aria-label="Exit voice mode" title="Exit voice mode">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                  </button>
+                )}
+                {voice.supported && (
+                  <button
+                    type="button"
+                    className={`yk-ask-mic ${voice.active ? 'is-active' : ''}`}
+                    onClick={voice.active ? stopVoice : startVoice}
+                    aria-label={voice.active ? 'Stop voice session' : 'Start voice session'}
+                    title={voice.active ? 'Voice on — click to stop' : 'Ask by voice'}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="9" y="1" width="6" height="12" rx="3" />
+                      <path d="M5 10a7 7 0 0 0 14 0" />
+                      <line x1="12" y1="17" x2="12" y2="22" />
+                    </svg>
+                  </button>
+                )}
                 <button type="submit" className="yk-ask-send" disabled={!draft.trim() || chat.busy}>Send</button>
               </form>
             )}
@@ -447,12 +520,10 @@ export function AssistantStage() {
 /* ── the conversation ── */
 
 function Transcript({
-  messages, busy, voice, onVoice, onClear,
+  messages, busy, onClear,
 }: {
   messages: ThreadMessage[];
   busy: boolean;
-  voice: boolean;
-  onVoice: (on: boolean) => void;
   onClear: () => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
@@ -461,18 +532,11 @@ function Transcript({
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages.length, busy]);
 
-  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
-
   return (
     <aside className="yk-thread yk-thread-dock" aria-label="Conversation">
       <div className="flex items-center gap-2 px-3.5 py-2.5" style={{ borderBottom: '1px solid rgba(212,226,240,.7)' }}>
         <span className="eyebrow">Conversation</span>
         <div className="ml-auto flex items-center gap-1.5">
-          {canSpeak && (
-            <button type="button" className="yk-tool-btn" aria-pressed={voice} onClick={() => onVoice(!voice)} title={voice ? 'Mute the voice' : 'Speak replies aloud'}>
-              {voice ? 'Voice on' : 'Voice off'}
-            </button>
-          )}
           <button type="button" className="yk-tool-btn" onClick={onClear} title="Forget this conversation">Clear</button>
         </div>
       </div>

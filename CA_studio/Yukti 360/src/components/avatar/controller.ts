@@ -224,7 +224,21 @@ export class AvatarController {
 
       if (synth) {
         const u = new SpeechSynthesisUtterance(text);
-        u.rate = options.rate ?? 1;
+        u.rate = options.rate ?? 0.95;
+        u.pitch = 1;
+        const voices = synth.getVoices();
+        const scoreVoice = (v: SpeechSynthesisVoice) => {
+          if (!v.lang.startsWith('en')) return -1;
+          let s = v.lang === 'en-IN' ? 10 : 5;
+          const n = v.name.toLowerCase();
+          if (n.includes('natural') || n.includes('neural')) s += 20;
+          if (n.includes('online')) s += 15;
+          if (n.includes('enhanced')) s += 8;
+          if (n.includes('compact') || n.includes('espeak')) s -= 10;
+          return s;
+        };
+        const best = [...voices].filter(v => scoreVoice(v) > 0).sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+        if (best) u.voice = best;
         u.onstart = () => {
           if (this.speech !== run) return;
           run.started = true;

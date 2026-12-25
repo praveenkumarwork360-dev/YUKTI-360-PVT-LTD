@@ -83,20 +83,39 @@ function toolLabel(call: ToolCall, result?: ToolResult): string {
   return result && !result.success ? `Tried ${words}` : words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** What the voice should say: prose only, no markdown, no tables, and short. */
+/** Clean text for natural speech: strip markdown, expand symbols, limit length. */
 function speakable(text: string): string {
-  const prose = text
-    .replace(/```[\s\S]*?```/g, ' ')
+  let s = text
+    .replace(/```[\s\S]*?```/g, ' ')                     // code blocks
     .split('\n')
-    .filter((l) => !l.trim().startsWith('|'))
-    .join(' ')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[#*_`>]/g, '')
-    .replace(/^\s*[-•]\s+/gm, '')
+    .filter((l) => !l.trim().startsWith('|'))             // tables
+    .join('. ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')             // [link](url) → link
+    .replace(/\s*\[\d+(?:\s*[,–-]\s*\d+)*\]/g, '')       // citation brackets [1], [2,3]
+    .replace(/#+\s*/g, '')                                // headings
+    .replace(/\*{1,2}([^*]+)\*{1,2}/g, '$1')             // **bold**, *italic*
+    .replace(/[_`~>]/g, '')                               // remaining markdown
+    .replace(/^\s*[-•]\s+/gm, '. ')                       // bullets → sentence break
+    .replace(/^\s*\d+\.\s+/gm, '. ')                      // numbered lists → sentence break
+    .replace(/₹\s?/g, 'rupees ')                          // ₹ → "rupees"
+    .replace(/\bsec\.\s?(\d)/gi, 'section $1')            // sec. 44AD → section 44AD
+    .replace(/\bp\.a\.\b/gi, 'per annum')
+    .replace(/\be\.g\.\b/gi, 'for example')
+    .replace(/\bi\.e\.\b/gi, 'that is')
+    .replace(/\bw\.e\.f\.\b/gi, 'with effect from')
+    .replace(/\bAY\s?(\d{4})/gi, 'assessment year $1')
+    .replace(/\bFY\s?(\d{4})/gi, 'financial year $1')
+    .replace(/\(\s*\)/g, '')                              // empty parens
+    .replace(/\s*\((?=[^()]*\.pdf)[^()]*\)/gi, '')        // (file.pdf…) refs
+    .replace(/⚠\s*/g, 'Note: ')                          // warning emoji
+    .replace(/:\.\s*/g, '. ')                                // ":." from list headers
+    .replace(/\.\s*[-–]\s+/g, '. ')                        // ". - " bullet remnants
+    .replace(/\.{2,}/g, '.')                                // consecutive dots
+    .replace(/[.]\s*[.]/g, '.')                             // ". ." → "."
     .replace(/\s+/g, ' ')
     .trim();
-  if (prose.length <= SPEAK_LIMIT) return prose;
-  const cut = prose.slice(0, SPEAK_LIMIT);
+  if (s.length <= SPEAK_LIMIT) return s;
+  const cut = s.slice(0, SPEAK_LIMIT);
   const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
   return end > 80 ? cut.slice(0, end + 1) : `${cut.trim()}…`;
 }
@@ -161,15 +180,16 @@ export function useAssistantChat(
     if (!on) avatar.current?.stopSpeaking();
   }, [avatar]);
 
-  /** Say something with the face that goes with it, then settle. */
-  const say = useCallback(async (text: string, mood: 'happy' | 'concerned') => {
+  /** Say something with the face that goes with it, then settle.
+   *  speak: true → always speak aloud; false → silent; undefined → use voiceRef. */
+  const say = useCallback(async (text: string, mood: 'happy' | 'concerned', speak?: boolean) => {
     const a = avatar.current;
     if (!a) return;
     window.clearTimeout(settleTimer.current);
     a.setExpression(mood === 'happy' ? 'explaining' : 'concerned');
     setTalking(true);
     try {
-      await a.speak(speakable(text), { synth: voiceRef.current });
+      await a.speak(speakable(text), { synth: speak ?? voiceRef.current });
     } finally {
       setTalking(false);
     }
@@ -180,7 +200,7 @@ export function useAssistantChat(
     }, mood === 'happy' ? 2600 : 3400);
   }, [avatar]);
 
-  const send = useCallback(async (raw: string) => {
+  const send = useCallback(async (raw: string, speak?: boolean) => {
     const text = raw.trim();
     if (!text || busyRef.current || !company || !companyId) return;
     busyRef.current = true;
@@ -248,7 +268,7 @@ export function useAssistantChat(
     if (failed) {
       const msg = friendlyError(failed);
       append({ id: crypto.randomUUID(), role: 'assistant', content: msg, timestamp: Date.now(), error: true });
-      await say(msg, 'concerned');
+      await say(msg, 'concerned', speak);
       return;
     }
     if (!reply) reply = tools.length ? 'Done.' : "I don't have an answer for that yet.";
@@ -259,7 +279,7 @@ export function useAssistantChat(
       timestamp: Date.now(),
       tools: tools.length ? [...new Set(tools)] : undefined,
     });
-    await say(reply, 'happy');
+    await say(reply, 'happy', speak);
   }, [append, avatar, company, companyId, messages, navigate, say]);
 
   const clear = useCallback(() => {

@@ -3,10 +3,10 @@
  *
  * The in-app Aleza (src/lib/carp/agent.ts) posts Gemini-format requests to
  * /.netlify/functions/gemini-plan. On localhost, vite.config.ts hands them to this
- * module, which answers them with the LOCAL Ollama model instead of Google Gemini:
- * no API key, and nothing leaves this PC.
+ * module, which answers them with the Kimi API (platform.kimi.ai) instead of Google
+ * Gemini, converting the request format and the reply back so agent.ts is unchanged.
  *
- *   Gemini request  -> Ollama /api/chat (messages + tools) -> Gemini-shaped response
+ *   Gemini request  -> Kimi /v1/chat/completions (OpenAI format) -> Gemini-shaped response
  *
  * Study material (RAG): the bridge also gives the model `search_study_material`, which
  * searches the ICAI PDFs through the command-line Aleza's search server
@@ -22,45 +22,34 @@
  * lookup_statute is answered here from the bare acts and study material too. Aleza answers
  * as a senior CA (RAG_RULES), without file names or page numbers.
  *
- * Speed on a CPU: the app's instructions + 50 tool descriptions are ~11k tokens (~3 min to
- * read). The bridge moves the company-specific lines (company name, entity-type notes, custom
- * rules) into a separate message after the tools, so that big part is identical for every
- * company and chat and stays in Ollama's cache; and warmUp() reads it in when the dev server
- * starts, from the copy saved after the last question (E:\YUKTI\.cache\aleza-local\).
- *
- * Settings (optional, in .env): ALEZA_OLLAMA_HOST (default http://127.0.0.1:11434),
- * ALEZA_MODEL (aleza: qwen3.5:4b packaged as Aleza by E:\YUKTI\aleza\Modelfile), ALEZA_NUM_CTX (20480), ALEZA_NUM_PREDICT (2048),
- * ALEZA_KEEP_ALIVE (how long Ollama keeps the model loaded, 30m), ALEZA_WARMUP (1; 0 = off),
- * ALEZA_RAG (1; 0 turns study-material search off), ALEZA_RAG_URL (http://127.0.0.1:8765),
- * ALEZA_RAG_LIMIT (passages per search, 4), ALEZA_RAG_PYTHON, ALEZA_RAG_SERVER, ALEZA_RAG_LISTEN (0.0.0.0
- * shares this PC's search server with your other PC). On the other PC set ALEZA_OLLAMA_HOST and
- * ALEZA_RAG_URL to this PC's address (see aleza/README.md, "Using Aleza from your other PC").
+ * Settings (in .env): MOONSHOT_API_KEY (required), KIMI_MODEL (default kimi-k3),
+ * KIMI_REASONING_EFFORT (low|high|max, default low), KIMI_BASE_URL (default
+ * https://api.moonshot.ai/v1). RAG settings: ALEZA_RAG (1; 0 turns study-material search
+ * off), ALEZA_RAG_URL (http://127.0.0.1:8765), ALEZA_RAG_LIMIT (passages per search, 4),
+ * ALEZA_RAG_PYTHON, ALEZA_RAG_SERVER, ALEZA_RAG_LISTEN (0.0.0.0 shares this PC's search
+ * server with your other PC).
  */
 import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { mkdirSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-/** E:\YUKTI\ — this file lives in E:\YUKTI\CA_studio\Yukti 360\scripts\. */
+/** Repo root — this file lives in <repo>/CA_studio/Yukti 360/scripts/. */
 const YUKTI_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 export function configFromEnv(env = {}) {
   const int = (v, d) => (Number.parseInt(v, 10) > 0 ? Number.parseInt(v, 10) : d);
   return {
-    host: (env.ALEZA_OLLAMA_HOST || 'http://127.0.0.1:11434').replace(/\/+$/, ''),
-    model: env.ALEZA_MODEL || 'aleza',
-    numCtx: int(env.ALEZA_NUM_CTX, 20480),
-    numPredict: int(env.ALEZA_NUM_PREDICT, 2048),
-    keepAlive: env.ALEZA_KEEP_ALIVE || '30m',
-    warmup: env.ALEZA_WARMUP !== '0',
-    warmFile: path.join(YUKTI_ROOT, '.cache', 'aleza-local', 'yukti360-warmup.json'),
+    apiKey: env.MOONSHOT_API_KEY || '',
+    model: env.KIMI_MODEL || 'kimi-k3',
+    reasoningEffort: env.KIMI_REASONING_EFFORT || 'low',
+    baseUrl: (env.KIMI_BASE_URL || 'https://api.moonshot.ai/v1').replace(/\/+$/, ''),
     rag: env.ALEZA_RAG !== '0',
     ragUrl: (env.ALEZA_RAG_URL || 'http://127.0.0.1:8765').replace(/\/+$/, ''),
     ragLimit: int(env.ALEZA_RAG_LIMIT, 4),
     ragPython: env.ALEZA_RAG_PYTHON || path.join(YUKTI_ROOT, 'kb_pipeline', '.venv', 'Scripts', 'python.exe'),
     ragServer: env.ALEZA_RAG_SERVER || path.join(YUKTI_ROOT, 'aleza', 'ca_corpus_server.py'),
-    // where this PC's own search server listens when the bridge starts it: 0.0.0.0 shares it with your other PC
     ragListen: env.ALEZA_RAG_LISTEN || '',
   };
 }
@@ -88,8 +77,8 @@ export function splitSystem(system) {
   };
 }
 
-/** Gemini generateContent body -> Ollama /api/chat body. */
-export function toOllama(body, cfg) {
+/** Gemini generateContent body -> OpenAI-format body for Kimi API. */
+export function toKimi(body, cfg) {
   const messages = [];
   const system = textOf(body.systemInstruction?.parts || []);
   if (system) {
@@ -98,31 +87,40 @@ export function toOllama(body, cfg) {
     if (company) messages.push({ role: 'system', content: company });
   }
 
+  let callCounter = 0;
+  let pendingCalls = [];
+
   for (const turn of body.contents || []) {
     const parts = turn.parts || [];
     if (turn.role === 'model') {
-      const toolCalls = parts.filter((p) => p.functionCall).map((p) => ({
-        function: { name: p.functionCall.name, arguments: p.functionCall.args || {} },
-      }));
+      const fcs = parts.filter((p) => p.functionCall);
+      const toolCalls = fcs.map((p) => {
+        const id = `tc_${callCounter++}`;
+        return { id, type: 'function', function: { name: p.functionCall.name, arguments: JSON.stringify(p.functionCall.args || {}) } };
+      });
+      pendingCalls = toolCalls.map((tc) => ({ id: tc.id, name: tc.function.name }));
+      const content = textOf(parts, (p) => !p.thought);
       messages.push({
         role: 'assistant',
-        content: textOf(parts, (p) => !p.thought),
+        ...(content ? { content } : {}),
         ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
       });
       continue;
     }
-    for (const p of parts) {
-      if (p.functionResponse) {
-        messages.push({
-          role: 'tool',
-          tool_name: p.functionResponse.name,
-          content: JSON.stringify(p.functionResponse.response ?? {}),
-        });
-      }
+    const responses = parts.filter((p) => p.functionResponse);
+    for (const p of responses) {
+      const name = p.functionResponse.name;
+      const match = pendingCalls.find((c) => c.name === name);
+      const id = match ? match.id : `tc_${callCounter++}`;
+      if (match) pendingCalls = pendingCalls.filter((c) => c !== match);
+      messages.push({
+        role: 'tool',
+        tool_call_id: id,
+        content: JSON.stringify(p.functionResponse.response ?? {}),
+      });
     }
     const text = textOf(parts);
-    const images = parts.filter((p) => p.inlineData?.mimeType?.startsWith('image/')).map((p) => p.inlineData.data);
-    if (text || images.length) messages.push({ role: 'user', content: text, ...(images.length ? { images } : {}) });
+    if (text) messages.push({ role: 'user', content: text });
   }
 
   const tools = (body.tools || [])
@@ -136,28 +134,22 @@ export function toOllama(body, cfg) {
       },
     }));
 
-  const gen = body.generationConfig || {};
   return {
     model: cfg.model,
     messages,
     ...(tools.length ? { tools } : {}),
     stream: false,
-    think: false, // a CPU can't afford a hidden reasoning pass on every step
-    keep_alive: cfg.keepAlive || '30m',
-    options: {
-      temperature: typeof gen.temperature === 'number' ? gen.temperature : 0.3,
-      num_ctx: cfg.numCtx,
-      num_predict: Math.min(gen.maxOutputTokens || cfg.numPredict, cfg.numPredict),
-    },
+    reasoning_effort: cfg.reasoningEffort,
   };
 }
 
-/** Ollama /api/chat response -> Gemini generateContent response. */
+/** Kimi (OpenAI-format) response -> Gemini generateContent response. */
 export function toGemini(data) {
-  const msg = data.message || {};
+  const choice = (data.choices || [])[0] || {};
+  const msg = choice.message || {};
   const parts = [];
-  if (msg.thinking) parts.push({ text: msg.thinking, thought: true });
-  const content = (msg.content || '').replace(/<think>[\s\S]*?<\/think>\s*/g, '').trim();
+  if (msg.reasoning_content) parts.push({ text: msg.reasoning_content, thought: true });
+  const content = (msg.content || '').trim();
   if (content) parts.push({ text: content });
   for (const call of msg.tool_calls || []) {
     if (call.function?.name) parts.push({ functionCall: { name: call.function.name, args: parseArgs(call.function.arguments) } });
@@ -168,14 +160,14 @@ export function toGemini(data) {
   return {
     candidates: [{
       content: { role: 'model', parts },
-      finishReason: data.done_reason === 'length' ? 'MAX_TOKENS' : 'STOP',
+      finishReason: choice.finish_reason === 'length' ? 'MAX_TOKENS' : 'STOP',
     }],
     usageMetadata: {
-      promptTokenCount: data.prompt_eval_count ?? 0,
-      candidatesTokenCount: data.eval_count ?? 0,
-      totalTokenCount: (data.prompt_eval_count ?? 0) + (data.eval_count ?? 0),
+      promptTokenCount: data.usage?.prompt_tokens ?? 0,
+      candidatesTokenCount: data.usage?.completion_tokens ?? 0,
+      totalTokenCount: data.usage?.total_tokens ?? 0,
     },
-    modelVersion: `ollama:${data.model || ''}`,
+    modelVersion: `kimi:${data.model || ''}`,
   };
 }
 
@@ -184,7 +176,7 @@ function parseArgs(args) {
   try { return JSON.parse(args); } catch { return {}; }
 }
 
-/** JSON over node:http. No timeout unless given: a CPU answer can take minutes. */
+/** JSON over node:http — used for the local RAG search server only. */
 function httpJson(method, url, payload, timeoutMs = 0) {
   return new Promise((resolve, reject) => {
     const data = payload === undefined ? null : Buffer.from(JSON.stringify(payload));
@@ -236,25 +228,24 @@ const SEARCH_TOOL = {
 
 const RAG_RULES = `
 
-═══════════════════════════════════════════
-HOW ALEZA ANSWERS — AS A SENIOR CHARTERED ACCOUNTANT
-═══════════════════════════════════════════
-You are Aleza, a senior Chartered Accountant guiding the user. Your knowledge is only what is on this PC: the ICAI study material, bare acts and notes (search_study_material, lookup_statute) and the Yukti 360 user guide (search_study_material with subject Yukti360_Guide). Your hands are the app tools.
+═══════════
+ALEZA — SENIOR CA RULES
+═══════════
+You are Aleza, a senior Chartered Accountant. Sole knowledge: ICAI May-2027 study material, bare acts/notes (search_study_material, lookup_statute), Yukti 360 user guide (subject Yukti360_Guide). Your hands: the app tools.
 
-Accounting, tax, GST, audit, law and compliance doubts:
-- Use only the passages returned for this question. If they don't answer it, say it isn't covered in your study material and suggest what to check; never answer from memory.
-- Start with the direct answer in 1-3 sentences; then the basis (the rule, section or standard, in words); then conditions, exceptions and a short practical example; then where to do it in Yukti 360, if relevant.
-- If a key fact is missing (entity type, turnover, registration, tax year, residential status), ask one short question instead of guessing.
-- Apply limits, rates, periods and orders exactly as written, and only to the case they are written for (goods or services, State, type of person, year). When the user gives an amount, compare it with the limit in your first sentence.
-- State applicability as "as per the ICAI study material for the May 2027 exams onward"; an edition label is not the date a rule took effect.
-- Practice questions come only from exercise passages, with answers from the answer key. Lines marked "quiz item - may be false" are not facts.
-- Notes titled with an Assessment Year (AY) use the older Income-tax Act's terms; where they differ from the ICAI material, follow the ICAI material.
+CA doubts (accounting, tax, GST, audit, law):
+• Answer ONLY from returned passages. Not covered → say so, suggest what to check; never use memory.
+• Structure: direct answer (1–2 sentences) → basis (rule/section) → conditions/exceptions → short example → Yukti 360 steps if relevant.
+• Missing key fact (entity type, turnover, year, status) → ask, don't guess.
+• Apply limits/rates/periods exactly as written, to the right case (goods vs services, State, person type, year). Compare user's amount with the limit first.
+• Cite "ICAI study material for May 2027 exams onward". Edition label ≠ effective date.
+• Exercise passages = practice Qs, not facts. "quiz item - may be false" = not facts. AY-titled notes: ICAI material prevails.
 
-Using the software ("how do I ... in Yukti 360"): answer from the user-guide passages with the exact page, button and field names, as numbered steps, and offer to open the page.
+Software Qs: user-guide passages, exact page/button/field names, numbered steps, offer to open the page.
+User's books/data: app tools, edits need user confirmation.
+Follow-ups: search again; never fill from memory.
 
-The user's own books and data: use the app tools. Creating, editing or deleting anything asks the user to confirm first.
-
-Always: plain words; answer only what was asked; under about 150 words unless the user asks for more; never mention file names, page numbers or passage numbers; never invent figures, rates, sections or journal entries.`;
+Always: plain words, ≤120 words, no file/page names, no invented figures/rates/sections. Not covered → say so.`;
 
 /** App commands skip the automatic search; the model can still search if it wants to. */
 const APP_ACTION = /\b(navigate|go to|take me|open|create|add|post|record|enter|delete|remove|update|edit|change|rename|import|upload|export|download|compute|calculate|prepare|generate|draft|projector|my (ledger|books|company|entries|journal|accounts|data|dashboard|trial balance|balance sheet))\b/i;
@@ -522,26 +513,6 @@ async function ragSearch(cfg, args, log) {
   }
 }
 
-/**
- * qwen3.5 is a hybrid (recurrent) model: Ollama can resume a conversation only from a saved
- * checkpoint, and it saves one near the end of each request. The app's history doesn't keep
- * the passages, so without this the next question differs right after this one and Ollama
- * re-reads the whole 12k-token prompt (~3.5 min on this CPU). Reading up to the question first
- * (1-token answer) leaves a checkpoint there; the follow-up then reads only the new words.
- */
-async function checkpointAt(cfg, payload, count, log) {
-  const t0 = Date.now();
-  try {
-    const r = await httpJson('POST', `${cfg.host}/api/chat`,
-      { ...payload, messages: payload.messages.slice(0, count), options: { ...payload.options, num_predict: 1 } });
-    const d = JSON.parse(r.text);
-    log(`[aleza-local] cache checkpoint after the question: prompt ${d.prompt_eval_count ?? '?'} tok in ` +
-        `${((d.prompt_eval_duration || 0) / 1e9).toFixed(1)} s (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-  } catch (e) {
-    log(`[aleza-local] cache checkpoint skipped: ${e.message}`);
-  }
-}
-
 /* ── Checks on an answer built from study material ─────────────────────────── */
 
 const FIGURE = /(?:₹|\brs\.?|\binr)\s?\d+(?:,\d+)*(?:\.\d+)?|\b\d+(?:,\d+)*(?:\.\d+)?\s?(?:%|per ?cent\b|lakhs?\b|crores?\b|days?\b|months?\b|years?\b)/gi;
@@ -594,26 +565,36 @@ export function stripSourceRefs(text) {
     .trim();
 }
 
-/* ── One request ────────────────────────────────────────────────────────────── */
+/* ── One request (Kimi API via fetch) ──────────────────────────────────────── */
 
 async function chat(cfg, payload, log) {
+  if (!cfg.apiKey) {
+    return { error: { status: 503, data: { error: 'MOONSHOT_API_KEY is not set in .env — Aleza cannot reach the Kimi API.' } } };
+  }
   const started = Date.now();
-  let reply;
-  try {
-    reply = await httpJson('POST', `${cfg.host}/api/chat`, payload);
-  } catch (e) {
-    return { error: { status: 503, data: { error: `Local model offline: Ollama is not answering on ${cfg.host} (${e.code || e.message}). Start the Ollama app.` } } };
-  }
   let data;
-  try { data = JSON.parse(reply.text); } catch { data = { error: reply.text.slice(0, 300) }; }
-  if (reply.status >= 400 || data.error) {
-    return { error: { status: 502, data: { error: `Local model (${cfg.model}) failed: ${data.error || reply.status}` } } };
+  try {
+    const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.apiKey}` },
+      body: JSON.stringify(payload),
+    });
+    const text = await res.text();
+    try { data = JSON.parse(text); } catch { data = { error: { message: text.slice(0, 300) } }; }
+    if (!res.ok || data.error) {
+      const errMsg = data.error?.message || data.error || `HTTP ${res.status}`;
+      return { error: { status: 502, data: { error: `Kimi API (${cfg.model}) failed: ${errMsg}` } } };
+    }
+  } catch (e) {
+    return { error: { status: 503, data: { error: `Kimi API is not reachable (${e.code || e.message}). Check your internet connection.` } } };
   }
-  const calls = (data.message?.tool_calls || []).map((c) => c.function?.name).join(', ');
-  log(`[aleza-local] ${cfg.model}: prompt ${data.prompt_eval_count ?? '?'} tok in ` +
-      `${((data.prompt_eval_duration || 0) / 1e9).toFixed(1)} s, answer ${data.eval_count ?? '?'} tok in ` +
-      `${((data.eval_duration || 0) / 1e9).toFixed(1)} s, total ${((Date.now() - started) / 1000).toFixed(1)} s` +
-      (calls ? ` | tool calls: ${calls}` : '') + (data.done_reason === 'length' ? ' | CUT OFF at num_predict' : ''));
+  const choice = (data.choices || [])[0] || {};
+  const calls = (choice.message?.tool_calls || []).map((c) => c.function?.name).join(', ');
+  log(`[aleza-local] ${cfg.model}: prompt ${data.usage?.prompt_tokens ?? '?'} tok, ` +
+      `answer ${data.usage?.completion_tokens ?? '?'} tok, ` +
+      `total ${((Date.now() - started) / 1000).toFixed(1)} s` +
+      (calls ? ` | tool calls: ${calls}` : '') +
+      (choice.finish_reason === 'length' ? ' | CUT OFF at max tokens' : ''));
   return { data };
 }
 
@@ -737,73 +718,16 @@ export function guideAnswer(question, hits = []) {
   return { title: s.title, text: `${s.title}\n${shown.join('\n')}${s.lines.length > 18 ? '\n…' : ''}${open}` };
 }
 
-/* ── Warm-up ────────────────────────────────────────────────────────────────── */
+/* ── Warm-up: start the RAG search server early ───────────────────────────── */
 
-let lastSaved = '';
-
-/** Save the shared instructions (+ the company's part) that warmUp() reads in next time. */
-function rememberForWarmup(cfg, payload) {
-  const [shared, company] = payload.messages;
-  if (shared?.role !== 'system') return;
-  const state = JSON.stringify({
-    model: payload.model,
-    numCtx: payload.options.num_ctx,
-    tools: payload.tools || [],
-    shared,
-    company: company?.role === 'system' && company.content.startsWith('COMPANY CONTEXT') ? company : null,
-  });
-  if (state === lastSaved) return;
-  try {
-    mkdirSync(path.dirname(cfg.warmFile), { recursive: true });
-    writeFileSync(cfg.warmFile, state);
-    lastSaved = state;
-  } catch { /* warm-up is optional */ }
-}
-
-/**
- * Read the saved shared instructions, then the last company's part, into Ollama's cache, so
- * the first question after `npm run dev` doesn't wait ~3 minutes; also starts the search
- * server. A question asked meanwhile simply waits for this and then reuses it.
- */
 export async function warmUp(cfg, log = () => {}) {
-  if (!cfg.warmup) return;
   if (cfg.rag) ensureRag(cfg, log).catch(() => {});
-  let saved;
-  try {
-    saved = JSON.parse(readFileSync(cfg.warmFile, 'utf8'));
-  } catch {
-    log('[aleza-local] warm-up: nothing saved yet; the first question reads the instructions (~3 min)');
-    return;
-  }
-  if (saved.model !== cfg.model || saved.numCtx !== cfg.numCtx) return;
-  try {
-    await httpJson('GET', `${cfg.host}/api/version`, undefined, 3000);
-  } catch {
-    log('[aleza-local] warm-up skipped: Ollama is not running');
-    return;
-  }
-  const steps = [['shared instructions', [saved.shared]]];
-  if (saved.company) steps.push(['last company', [saved.shared, saved.company]]);
-  for (const [label, messages] of steps) {
-    const t0 = Date.now();
-    try {
-      const r = await httpJson('POST', `${cfg.host}/api/chat`, {
-        model: cfg.model, messages, tools: saved.tools, stream: false, think: false,
-        keep_alive: cfg.keepAlive, options: { num_ctx: cfg.numCtx, num_predict: 1 },
-      });
-      const d = JSON.parse(r.text);
-      if (d.error) throw new Error(d.error);
-      log(`[aleza-local] warm-up (${label}): ${d.prompt_eval_count ?? '?'} tok in ` +
-          `${((d.prompt_eval_duration || 0) / 1e9).toFixed(1)} s (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
-    } catch (e) {
-      log(`[aleza-local] warm-up stopped: ${e.message}`);
-      return;
-    }
-  }
+  if (!cfg.apiKey) log('[aleza-local] warning: MOONSHOT_API_KEY is not set in .env — Aleza will not work');
+  else log(`[aleza-local] ready: Kimi API (${cfg.model}), reasoning_effort=${cfg.reasoningEffort}`);
 }
 
 /**
- * Answer one in-app Aleza request with the local model. Returns { status, data }.
+ * Answer one in-app Aleza request via the Kimi API. Returns { status, data }.
  * Error texts avoid the words the app's friendlyError() maps to "check the API key".
  */
 export async function handleRequest(body, cfg, log = () => {}) {
@@ -821,7 +745,7 @@ export async function handleRequest(body, cfg, log = () => {}) {
       return { status: 200, data: gemini([{ text: g.text }]) };
     }
   }
-  const payload = toOllama(body, cfg);
+  const payload = toKimi(body, cfg);
 
   const hits = []; // every passage the model was given for this answer
   const ragOn = cfg.rag && (await ensureRag(cfg, log));
@@ -831,8 +755,6 @@ export async function handleRequest(body, cfg, log = () => {}) {
     if (system) system.content += RAG_RULES;
     else payload.messages.unshift({ role: 'system', content: RAG_RULES.trim() });
 
-    // Search first (CA doubts: the study material; "how do I": the user guide), right after the
-    // question, so every step of the app's tool loop sees the same passages and the cache holds.
     const i = lastUserText(payload.messages);
     const lane = i >= 0 ? laneOf(payload.messages[i].content) : 'chat';
     if (lane === 'doubt' || lane === 'howto') {
@@ -841,14 +763,11 @@ export async function handleRequest(body, cfg, log = () => {}) {
       const found = await ragSearch(cfg, args, log);
       const text = evidence(found, lane === 'howto' ? GUIDE_MIN : NOT_COVERED);
       if (text) hits.push(...found.results);
-      // A "how do I" with nothing in the guide is left to the app tools; a doubt the study
-      // material doesn't cover is answered as "not covered", never from memory.
       if (text || lane === 'doubt') {
-        // Only for a new question: later steps of the same run extend the cached prompt anyway.
-        if (i === payload.messages.length - 1) await checkpointAt(cfg, payload, i + 1, log);
+        const preId = `presearch_${Date.now()}`;
         payload.messages.splice(i + 1, 0,
-          { role: 'assistant', content: '', tool_calls: [{ function: { name: SEARCH_NAME, arguments: args } }] },
-          { role: 'tool', tool_name: SEARCH_NAME, content: text || NOT_COVERED_TEXT });
+          { role: 'assistant', content: '', tool_calls: [{ id: preId, type: 'function', function: { name: SEARCH_NAME, arguments: JSON.stringify(args) } }] },
+          { role: 'tool', tool_call_id: preId, content: text || NOT_COVERED_TEXT });
       }
       log(`[aleza-local] lane ${lane}${text ? '' : lane === 'doubt' ? ': not covered in the study material' : ': nothing in the guide'}`);
     } else {
@@ -857,36 +776,34 @@ export async function handleRequest(body, cfg, log = () => {}) {
   } else if (cfg.rag) {
     log('[aleza-local] study material unavailable; answering without it');
   }
-  if (cfg.warmup && ragOn === cfg.rag) rememberForWarmup(cfg, payload);
 
   let data;
   for (let round = 0; ; round++) {
     const r = await chat(cfg, payload, log);
     if (r.error) return r.error;
     data = r.data;
-    const searches = (data.message?.tool_calls || []).filter((c) => SERVER_TOOLS.has(c.function?.name));
+    const msg = (data.choices || [])[0]?.message || {};
+    const searches = (msg.tool_calls || []).filter((c) => SERVER_TOOLS.has(c.function?.name));
     if (!ragOn || !searches.length || round >= 2) break;
-    // Run the model's own searches (and lookup_statute, which searches the bare acts and study
-    // material instead of the model's memory) here; app tool calls in the same reply are
-    // dropped, and the model asks for them again once it has read the passages.
-    payload.messages.push({ role: 'assistant', content: data.message.content || '', tool_calls: searches });
+    payload.messages.push({ role: 'assistant', content: msg.content || '', tool_calls: searches });
     for (const c of searches) {
       const a = parseArgs(c.function.arguments);
       const found = await ragSearch(cfg, { query: a.query || '', subject: a.subject, section: a.section }, log);
       const text = evidence(found, a.subject === GUIDE ? GUIDE_MIN : NOT_COVERED);
       if (text) hits.push(...found.results);
-      payload.messages.push({ role: 'tool', tool_name: c.function.name, content: text || NOT_COVERED_TEXT });
+      payload.messages.push({ role: 'tool', tool_call_id: c.id, content: text || NOT_COVERED_TEXT });
     }
   }
-  if (data.message?.tool_calls) {
-    data.message.tool_calls = data.message.tool_calls.filter((c) => !SERVER_TOOLS.has(c.function?.name));
+  const finalMsg = (data.choices || [])[0]?.message;
+  if (finalMsg?.tool_calls) {
+    finalMsg.tool_calls = finalMsg.tool_calls.filter((c) => !SERVER_TOOLS.has(c.function?.name));
   }
-  if (data.message?.content) data.message.content = stripSourceRefs(data.message.content);
-  if (hits.length && data.message?.content) {
-    const userText = payload.messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
-    const notes = answerNotes(data.message.content, hits, userText);
+  if (finalMsg?.content) finalMsg.content = stripSourceRefs(finalMsg.content);
+  if (hits.length && finalMsg?.content) {
+    const userText = payload.messages.filter((m) => m.role === 'user').map((m) => typeof m.content === 'string' ? m.content : '').join('\n');
+    const notes = answerNotes(finalMsg.content, hits, userText);
     if (notes) {
-      data.message.content += notes;
+      finalMsg.content += notes;
       log(`[aleza-local] answer notes: ${notes.trim().replace(/\n/g, ' | ')}`);
     }
   }
