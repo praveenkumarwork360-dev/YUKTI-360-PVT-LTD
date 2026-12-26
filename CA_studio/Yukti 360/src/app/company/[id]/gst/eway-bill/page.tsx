@@ -14,7 +14,6 @@ import { ENTITY_TYPES } from '@/lib/constants/entityTypes';
 import { sandboxClient } from '@/lib/gst/sandbox/client';
 import { listEwbBills, updateEwbBill, getEwbToken, type EwbRecord } from '@/lib/gst/sandbox/ewb';
 import { describeEwbError } from '@/lib/gst/sandbox/ewbErrors';
-import { ModuleLocked } from '@/components/gst/ModuleLocked';
 import type { JournalEntry } from '@/lib/accounting/computeEngine';
 import type { EntityType } from '@/types/company';
 

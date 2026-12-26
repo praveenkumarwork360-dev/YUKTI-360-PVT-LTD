@@ -8,7 +8,6 @@ import { EInvoiceGenerator } from '@/components/gst/EInvoiceGenerator';
 import { formatIndianCurrency } from '@/lib/utils/currencyFormat';
 import { sandboxClient } from '@/lib/gst/sandbox/client';
 import { listEInvoices, updateEInvoice, getEinvToken, type EInvRecord } from '@/lib/gst/sandbox/einv';
-import { ModuleLocked } from '@/components/gst/ModuleLocked';
 
 export default function EInvoicingPage() {
   const { company, companyId, loading } = useCompany();

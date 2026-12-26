@@ -87,6 +87,10 @@ export interface EntityDetails {
    *  than one (e.g. an individual: ITR-1 or ITR-2). Chosen at creation, editable
    *  in Settings; the Income Tax page opens straight on it. Unset = first form. */
   itrForm?: 'itr1' | 'itr2' | 'itr3' | 'itr4' | 'itr5' | 'itr6' | 'itr7';
+
+  // Book Closing
+  closingDate?: string;
+  closingNarration?: string;
 }
 
 export interface GSTDetails {

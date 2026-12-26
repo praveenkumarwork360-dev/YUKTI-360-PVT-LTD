@@ -407,6 +407,14 @@ export default function SettingsPage() {
     setPortalUsername(company.gst_details?.portalUsername || '');
     setEwbUsername(company.gst_details?.ewbUsername || '');
     setEwbPassword(company.gst_details?.ewbPassword || '');
+    // Financial Year
+    const fyWord = (company.financial_year_start || 'april').toLowerCase();
+    const fyMap: Record<string, string> = { january: '1', april: '4', july: '7', october: '10' };
+    setFyStartMonth(fyMap[fyWord] || '4');
+    // Book Closing
+    const ed = company.entity_details as { closingDate?: string; closingNarration?: string } | undefined;
+    if (ed?.closingDate) setClosingDate(ed.closingDate);
+    if (ed?.closingNarration) setClosingNarration(ed.closingNarration);
   }, [company?.id]);
 
   const handleSaveGeneral = useCallback(async () => {
@@ -430,12 +438,15 @@ export default function SettingsPage() {
     }
     setSaveStatus('saving');
     try {
+      const monthToWord: Record<string, string> = { '1': 'january', '4': 'april', '7': 'july', '10': 'october' };
       const entityDetails: EntityDetails = {
         ...company.entity_details,
         address: address || undefined,
         pan: panClean || undefined,
         ...(disclosureLevel ? { disclosureLevel: disclosureLevel as 'I' | 'II' | 'III' | 'IV' } : {}),
         ...(itrForm ? { itrForm } : {}),
+        ...(closingDate ? { closingDate } : {}),
+        closingNarration,
       };
       const trimmedGstin = gstin.trim();
       // Adding a valid GSTIN to an unregistered company registers it, so the GST
@@ -445,6 +456,7 @@ export default function SettingsPage() {
       await updateCompany({
         name: companyName.trim() || company.name,
         entity_details: entityDetails,
+        financial_year_start: monthToWord[fyStartMonth] || 'april',
         gst_status: promotedStatus,
         gst_details: { ...company.gst_details, gstin: trimmedGstin || undefined },
       });
@@ -454,7 +466,7 @@ export default function SettingsPage() {
       setSaveStatus('error');
       setTimeout(() => setSaveStatus('idle'), 3000);
     }
-  }, [companyId, company, companyName, address, pan, gstin, disclosureLevel, itrForm, updateCompany]);
+  }, [companyId, company, companyName, address, pan, gstin, disclosureLevel, itrForm, fyStartMonth, closingDate, closingNarration, updateCompany]);
 
   const handleSaveGst = useCallback(async () => {
     if (!companyId || !company) return;

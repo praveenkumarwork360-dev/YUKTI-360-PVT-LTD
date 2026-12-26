@@ -9,7 +9,6 @@ import { formatIndianCurrency } from '@/lib/utils/currencyFormat';
 import { sandboxClient } from '@/lib/gst/sandbox/client';
 import { getSessionToken } from '@/lib/gst/sandbox/store';
 import { recentFinancialYears } from '@/lib/gst/sandbox/period';
-import { ModuleLocked } from '@/components/gst/ModuleLocked';
 
 export default function Gstr9Page() {
   const { company, companyId, loading: companyLoading } = useCompany();

@@ -1,11 +1,12 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Bot } from 'lucide-react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Header } from '@/components/layout/Header';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { ShortcutHelp } from '@/components/layout/ShortcutHelp';
 import { GoToPalette } from '@/components/company/QuickOpen';
+import { CarpPanel } from '@/components/carp/CarpPanel';
 import { CompanyProvider } from '@/contexts/CompanyContext';
 import { GstSessionProvider } from '@/components/gst/GstSessionProvider';
 import { useCompany } from '@/hooks/useCompany';
@@ -38,8 +39,12 @@ export default function CompanyLayout() {
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT);
   const [resizing, setResizing] = useState(false);
   const [goToOpen, setGoToOpen] = useState(false);
+  const [alezaOpen, setAlezaOpen] = useState(false);
+  const [alezaWidth, setAlezaWidth] = useState(360);
   const sidebarResizing = useRef(false);
   const navRef = useRef<HTMLDivElement>(null);
+  // Hide the floating Aleza button on the dashboard (AssistantStage is there)
+  const isDashboard = /^\/company\/[^/]+\/?$/.test(pathname);
 
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_QUERY);
@@ -176,6 +181,24 @@ export default function CompanyLayout() {
           </main>
 
         </div>
+
+        {/* Aleza floating chat — available on every page except the dashboard */}
+        {!isDashboard && (
+          <>
+            <CarpPanel open={alezaOpen} onClose={() => setAlezaOpen(false)} width={alezaWidth} onWidthChange={setAlezaWidth} />
+            {!alezaOpen && (
+              <button
+                type="button"
+                onClick={() => setAlezaOpen(true)}
+                className="fixed bottom-5 right-5 z-50 h-12 w-12 rounded-full bg-gradient-to-br from-[var(--navy)] to-[var(--navy-2)] text-white shadow-lg shadow-[var(--navy)]/30 hover:scale-105 hover:shadow-xl transition-all flex items-center justify-center"
+                title="Ask Aleza"
+                aria-label="Open Aleza assistant"
+              >
+                <Bot className="h-5 w-5" />
+              </button>
+            )}
+          </>
+        )}
       </div>
       <CompanyShortcuts goToOpen={goToOpen} setGoToOpen={setGoToOpen} onSearchMenu={searchMenu} />
       </GstSessionProvider>

@@ -78,6 +78,9 @@ export default function AuditPage() {
     setChecklist(fresh);
   }, [company, turnover, companyId]);
 
+  const checklistRef = useRef(checklist);
+  checklistRef.current = checklist;
+
   // Auto-save checklist to IndexedDB
   useEffect(() => {
     if (!companyId || !checklist.length) return;
@@ -86,6 +89,16 @@ export default function AuditPage() {
     }, 800);
     return () => clearTimeout(id);
   }, [checklist, companyId]);
+
+  // Flush on unmount so navigation doesn't lose the last edit
+  useEffect(() => {
+    return () => {
+      if (companyId && checklistRef.current.length) {
+        try { upsertEntityData(companyId, 'page', 'audit_checklist', checklistRef.current); } catch {}
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId]);
 
   if (companyLoading || !company) {
     return <div className="flex items-center justify-center py-16"><div className="h-6 w-6 border-2 border-[var(--navy)] border-t-transparent rounded-full animate-spin" /></div>;

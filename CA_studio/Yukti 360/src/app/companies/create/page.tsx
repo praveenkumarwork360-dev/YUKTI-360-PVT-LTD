@@ -898,7 +898,7 @@ export default function CreateCompanyPage() {
           </ol>
 
           {/* ── Footer: Back on the left (from step 2), Proceed / Create on the right ── */}
-          <div className="flex items-center justify-between gap-3 border-t border-[var(--cream)] bg-[var(--cream-2)]/70 px-5 py-3.5 sm:px-6">
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--cream)] bg-[var(--cream-2)]/70 px-5 py-3.5 sm:px-6 sticky bottom-0 z-10 rounded-b-[inherit]">
             {stepIdx > 0 ? (
               <button type="button" onClick={goBack} className="inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--sand)] bg-white/80 pl-3 pr-4 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-2)] transition-colors duration-[160ms] hover:border-[var(--sand-2)] hover:text-[var(--navy)]">
                 <ArrowLeft className="h-3.5 w-3.5" /> Back

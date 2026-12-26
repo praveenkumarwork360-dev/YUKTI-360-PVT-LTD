@@ -15,6 +15,8 @@ export function useEntityData<T>(
   const [data, setDataRaw] = useState<T>(() => fallback);
   const loaded = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const dataRef = useRef(data);
+  dataRef.current = data;
 
   useEffect(() => {
     if (!companyId) return;
@@ -30,9 +32,9 @@ export function useEntityData<T>(
   const save = useCallback(() => {
     if (!companyId || !loaded.current) return;
     try {
-      upsertEntityData(companyId, category, key, data);
+      upsertEntityData(companyId, category, key, dataRef.current);
     } catch { /* storage full — silent */ }
-  }, [companyId, category, key, data]);
+  }, [companyId, category, key]);
 
   const setData = useCallback((v: T | ((prev: T) => T)) => {
     setDataRaw(v);
@@ -51,6 +53,16 @@ export function useEntityData<T>(
     }, 800);
     return () => clearTimeout(id);
   }, [data, companyId, category, key]);
+
+  // Flush pending data synchronously on unmount
+  useEffect(() => {
+    return () => {
+      if (loaded.current && companyId) {
+        try { upsertEntityData(companyId, category, key, dataRef.current); } catch {}
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, category, key]);
 
   return [data, setData, save];
 }
