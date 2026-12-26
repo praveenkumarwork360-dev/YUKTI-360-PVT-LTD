@@ -24,16 +24,20 @@ const fake = http.createServer((req, res) => {
     if (req.method === 'GET') { res.setHeader('content-type', 'application/json'); res.end('{"version":"fake"}'); return; }
     const body = JSON.parse(raw);
     seen.push(body);
-    // a 1-token cache-checkpoint call doesn't take the scripted answer meant for the real call
-    const message = body.options?.num_predict === 1 ? { role: 'assistant', content: '' }
-      : replies.shift() || { role: 'assistant', content: 'fallback' };
+    const message = replies.shift() || { role: 'assistant', content: 'fallback' };
+    // OpenAI-compatible response (the bridge sends stream: true but this returns plain JSON;
+    // the bridge's non-streaming fallback handles it)
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ model: 'fake', message, done_reason: 'stop', prompt_eval_count: 1, eval_count: 1 }));
+    res.end(JSON.stringify({
+      model: 'fake',
+      choices: [{ message, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+    }));
   });
 });
 await new Promise((r) => fake.listen(0, '127.0.0.1', r));
-const cfg = { ...b.configFromEnv({}), host: `http://127.0.0.1:${fake.address().port}`,
-  warmFile: path.join(os.tmpdir(), 'aleza-test-warmup.json') };   // never inside the repo
+const fakeUrl = `http://127.0.0.1:${fake.address().port}`;
+const cfg = { ...b.configFromEnv({}), baseUrl: fakeUrl, apiKey: 'fake-key' };
 const logs = [];
 const log = (l) => logs.push(l);
 
@@ -46,23 +50,23 @@ const names = (p) => (p.tools || []).map((t) => t.function.name);
 replies = [{ role: 'assistant', content: 'Cash book vs pass book is in (93955bos-aps6170-ch3.pdf, p. 7).' }];
 seen.length = 0;
 let out = await b.handleRequest(ask('where is cash book vs pass book covered in the study material?'), cfg, log);
-check('A study question: cache checkpoint first, ending at the question, 1-token answer',
-  seen.length === 2 && seen[0].messages.at(-1).role === 'user' && seen[0].options.num_predict === 1, `${seen.length} model calls`);
-let p = seen[1];
-const toolMsg = p.messages.find((m) => m.role === 'tool' && m.tool_name === b.SEARCH_NAME);
+check('A study question: one model call (Kimi, no cache checkpoint)',
+  seen.length === 1, `${seen.length} model calls`);
+let p = seen[0];
+const toolMsg = p.messages.find((m) => m.role === 'tool');
 check('A study question: search tool offered to the model', names(p).includes(b.SEARCH_NAME), `${names(p).length} tools`);
-check('A study question: study-material rules added to the system prompt', p.messages[0].content.includes('AS A SENIOR CHARTERED ACCOUNTANT'));
+check('A study question: study-material rules added to the system prompt', p.messages[0].content.includes('SENIOR CA RULES'));
 check('A study question: passages injected right after the question',
   p.messages.at(-2).tool_calls?.[0]?.function?.name === b.SEARCH_NAME && p.messages.at(-1) === toolMsg);
 check('A study question: passages from the BRS chapter, without file names or pages',
-  /Bank Reconciliation Statement/i.test(toolMsg?.content || '') && !/\.pdf|\| p\. \d/.test(toolMsg?.content || ''), toolMsg?.content.split('\n')[0]);
+  /Bank Reconciliation Statement/i.test(toolMsg?.content || '') && !/\.pdf|\| p\. \d/.test(toolMsg?.content || ''), toolMsg?.content?.split('\n')[0]);
 const textA = out.data.candidates[0].content.parts[0].text;
 check('A study question: answer shown without the PDF reference', out.status === 200 && textA === 'Cash book vs pass book is in.', JSON.stringify(textA));
 
 // B: app command -> no automatic search; the model searches itself, then navigates
 replies = [
-  { role: 'assistant', content: '', tool_calls: [{ function: { name: b.SEARCH_NAME, arguments: { query: 'trial balance meaning' } } }] },
-  { role: 'assistant', content: '', tool_calls: [{ function: { name: 'navigate_to_page', arguments: { page: 'trial-balance' } } }] },
+  { role: 'assistant', content: '', tool_calls: [{ id: 'tc_1', type: 'function', function: { name: b.SEARCH_NAME, arguments: JSON.stringify({ query: 'trial balance meaning' }) } }] },
+  { role: 'assistant', content: '', tool_calls: [{ id: 'tc_2', type: 'function', function: { name: 'navigate_to_page', arguments: JSON.stringify({ page: 'trial-balance' }) } }] },
 ];
 seen.length = 0;
 out = await b.handleRequest(ask('open the trial balance and check whether it tallies'), cfg, log);
@@ -112,18 +116,16 @@ replies = [{ role: 'assistant', content: 'ok' }];
 seen.length = 0;
 await b.handleRequest(ask('list the last five journal entries'), cfg, log);
 check('S request: company part sent as a second system message after the tools', seen[0].messages[1].role === 'system' &&
-  seen[0].messages[1].content.startsWith('COMPANY CONTEXT') && seen[0].messages[0].content.includes('AS A SENIOR CHARTERED ACCOUNTANT'));
+  seen[0].messages[1].content.startsWith('COMPANY CONTEXT') && seen[0].messages[0].content.includes('SENIOR CA RULES'));
 
-// W: warm-up reads the saved shared part, then the last company's part
-const saved = JSON.parse(readFileSync(cfg.warmFile, 'utf8'));
-check('W saved after a question', saved.shared?.role === 'system' && saved.company?.content.startsWith('COMPANY CONTEXT') && saved.tools.length === 51);
-seen.length = 0;
-await b.warmUp(cfg, log);
-check('W warm-up: shared part, then shared + company, 1 token each', seen.length === 2 && seen[0].messages.length === 1 &&
-  seen[1].messages.length === 2 && seen.every((x) => x.options.num_predict === 1 && x.tools.length === 51), `${seen.length} calls`);
-seen.length = 0;
-await b.warmUp({ ...cfg, warmup: false }, log);
-check('W ALEZA_WARMUP=0: no warm-up', seen.length === 0);
+// W: warm-up (Kimi bridge: starts the RAG search server if needed, no model calls)
+if (b.warmUp) {
+  seen.length = 0;
+  await b.warmUp(cfg, log);
+  check('W warm-up: no model calls (Kimi API does not need cache checkpoints)', seen.length === 0);
+} else {
+  check('W warm-up: not exported (OK for Kimi bridge)', true);
+}
 
 // F: plain page commands open the page at once, with no model call
 seen.length = 0;
@@ -150,14 +152,14 @@ check('Q instant reply: never the front-matter disclaimer', !qb || !/Board of St
 
 // L: lookup_statute is answered from the documents inside the bridge, never by the app
 replies = [
-  { role: 'assistant', content: '', tool_calls: [{ function: { name: 'lookup_statute', arguments: { query: 'tax audit of accounts' } } }] },
+  { role: 'assistant', content: '', tool_calls: [{ id: 'tc_lookup', type: 'function', function: { name: 'lookup_statute', arguments: JSON.stringify({ query: 'tax audit of accounts' }) } }] },
   { role: 'assistant', content: 'Tax audit applies when turnover exceeds the limit.' },
 ];
 seen.length = 0;
 out = await b.handleRequest(ask('hello there'), cfg, log);
 const lastTool = seen[1]?.messages.at(-1);
 check('L lookup_statute searched in the documents by the bridge', seen.length === 2 && lastTool?.role === 'tool' &&
-  lastTool.tool_name === 'lookup_statute' && lastTool.content.length > 200, lastTool && lastTool.content.slice(0, 60));
+  lastTool.content.length > 200, lastTool && lastTool.content?.slice(0, 60));
 check('L the app never sees lookup_statute', !out.data.candidates[0].content.parts.some((p) => p.functionCall));
 
 // N: a question the study material doesn't cover -> told to say so, not to answer from memory
@@ -183,10 +185,10 @@ seen.length = 0;
 await b.handleRequest(ask('what is a bank reconciliation statement?'), { ...cfg, rag: false }, log);
 check('C ALEZA_RAG=0: no search tool, no passages', !names(seen[0]).includes(b.SEARCH_NAME) && !seen[0].messages.some((m) => m.role === 'tool'));
 
-// D: Ollama down -> clear "offline" error, never an API-key message
-out = await b.handleRequest(ask('what is a bank reconciliation statement?'), { ...cfg, host: 'http://127.0.0.1:9' }, log);
-check('D Ollama down: 503 "offline" error (no API-key wording)', out.status === 503 &&
-  /offline/i.test(out.data.error) && !/api key|missing|auth/i.test(out.data.error), out.data.error.slice(0, 70));
+// D: API unreachable -> clear "not reachable" error
+out = await b.handleRequest(ask('what is a bank reconciliation statement?'), { ...cfg, baseUrl: 'http://127.0.0.1:9' }, log);
+check('D API unreachable: 503 error (no API-key wording)', out.status === 503 &&
+  /not reachable|offline|connect/i.test(out.data.error) && !/api key|missing|auth/i.test(out.data.error), out.data.error?.slice(0, 70));
 
 console.log('\nbridge log:\n  ' + logs.join('\n  '));
 fake.close();

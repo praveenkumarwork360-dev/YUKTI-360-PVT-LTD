@@ -28,6 +28,39 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const damp = (dt: number, rate: number) => 1 - Math.exp(-dt * rate);
 
+const MAX_CHUNK = 220;
+function splitSpeechChunks(text: string): string[] {
+  if (text.length <= MAX_CHUNK) return [text];
+  const sentences = text.split(/(?<=[.!?])\s+/);
+  const chunks: string[] = [];
+  let cur = '';
+  for (const s of sentences) {
+    if (cur && cur.length + s.length + 1 > MAX_CHUNK) {
+      chunks.push(cur.trim());
+      cur = s;
+    } else {
+      cur = cur ? cur + ' ' + s : s;
+    }
+  }
+  if (cur.trim()) chunks.push(cur.trim());
+  // If a single sentence is still too long, break at commas or spaces
+  const result: string[] = [];
+  for (const c of chunks) {
+    if (c.length <= MAX_CHUNK) { result.push(c); continue; }
+    let rem = c;
+    while (rem.length > MAX_CHUNK) {
+      const slice = rem.slice(0, MAX_CHUNK);
+      let cut = slice.lastIndexOf(', ');
+      if (cut < 60) cut = slice.lastIndexOf(' ');
+      if (cut < 40) cut = MAX_CHUNK;
+      result.push(rem.slice(0, cut + 1).trim());
+      rem = rem.slice(cut + 1).trim();
+    }
+    if (rem) result.push(rem);
+  }
+  return result.length ? result : [text];
+}
+
 function mixHex(a: string, b: string, t: number): string {
   if (a === b || t <= 0) return a;
   if (t >= 1) return b;
@@ -223,9 +256,6 @@ export class AvatarController {
       this.nextBlink = Math.min(this.nextBlink, rand(1.8, 4.4));
 
       if (synth) {
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = options.rate ?? 0.95;
-        u.pitch = 1;
         const voices = synth.getVoices();
         const scoreVoice = (v: SpeechSynthesisVoice) => {
           if (!v.lang.startsWith('en')) return -1;
@@ -237,30 +267,52 @@ export class AvatarController {
           if (n.includes('compact') || n.includes('espeak')) s -= 10;
           return s;
         };
-        const best = [...voices].filter(v => scoreVoice(v) > 0).sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
-        if (best) u.voice = best;
-        u.onstart = () => {
-          if (this.speech !== run) return;
-          run.started = true;
-          run.elapsed = 0;
-          run.anchorTime = 0;
-          run.anchorPos = 0;
-        };
-        // anchor the timeline to the synthesiser's real word boundaries and
-        // re-lay out the remainder at the rate it is actually speaking
-        u.onboundary = (e) => {
-          if (this.speech !== run || (e.name && e.name !== 'word')) return;
-          this.anchor(run, e.charIndex);
-        };
-        u.onend = () => { if (this.speech === run) this.finish(run); };
-        u.onerror = () => {
-          if (this.speech !== run) return;
-          // fall back to the timed layout rather than freezing mid-word
-          run.synth = null;
-          run.started = true;
-        };
+        const bestVoice = [...voices].filter(v => scoreVoice(v) > 0).sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+        const rate = options.rate ?? 0.95;
+
+        // Chrome's speechSynthesis stalls on long utterances (>~250 chars).
+        // Split into sentence-sized chunks and queue them sequentially.
+        const chunks = splitSpeechChunks(text);
+        let charOffset = 0;
         synth.cancel();
-        synth.speak(u);
+
+        const speakChunk = (idx: number) => {
+          if (this.speech !== run || idx >= chunks.length) {
+            if (this.speech === run) this.finish(run);
+            return;
+          }
+          const chunk = chunks[idx];
+          const chunkStart = charOffset;
+          const u = new SpeechSynthesisUtterance(chunk);
+          u.rate = rate;
+          u.pitch = 1;
+          if (bestVoice) u.voice = bestVoice;
+          u.onstart = () => {
+            if (this.speech !== run) return;
+            if (!run.started) {
+              run.started = true;
+              run.elapsed = 0;
+              run.anchorTime = 0;
+              run.anchorPos = 0;
+            }
+          };
+          u.onboundary = (e) => {
+            if (this.speech !== run || (e.name && e.name !== 'word')) return;
+            this.anchor(run, chunkStart + e.charIndex);
+          };
+          u.onend = () => {
+            if (this.speech !== run) return;
+            charOffset += chunk.length;
+            speakChunk(idx + 1);
+          };
+          u.onerror = () => {
+            if (this.speech !== run) return;
+            run.synth = null;
+            run.started = true;
+          };
+          synth.speak(u);
+        };
+        speakChunk(0);
       }
     });
   }

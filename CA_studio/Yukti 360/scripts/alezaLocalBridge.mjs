@@ -138,7 +138,8 @@ export function toKimi(body, cfg) {
     model: cfg.model,
     messages,
     ...(tools.length ? { tools } : {}),
-    stream: false,
+    stream: true,
+    stream_options: { include_usage: true },
     reasoning_effort: cfg.reasoningEffort,
   };
 }
@@ -212,7 +213,9 @@ const SEARCH_TOOL = {
         query: { type: 'string', description: 'What to look for, in plain words' },
         subject: {
           type: 'string',
-          enum: ['Accounting', 'Auditing', 'GST', 'Income_Tax', 'Foundation_Law', 'Corporate_Law', 'Yukti360_Guide'],
+          enum: ['Accounting', 'Auditing', 'GST', 'Income_Tax', 'Foundation_Law', 'Corporate_Law',
+                 'Cost_Management_Accounting', 'Strategic_Management', 'Advanced_Financial_Mgmt',
+                 'Financial_Reporting', 'Advanced_Auditing', 'Yukti360_Guide'],
           description: 'Optional: a subject, or Yukti360_Guide for how to use this software',
         },
         section: {
@@ -303,6 +306,92 @@ const SERVER_TOOLS = new Set([SEARCH_NAME, 'lookup_statute']);
 const NOT_COVERED_TEXT = 'NOT COVERED: nothing in the study material on this PC matches this question. Reply in one or '
   + 'two sentences that it is not covered in your study material, and offer help with accounting, tax, GST, audit, '
   + 'law or using Yukti 360. Do not answer it from memory.';
+
+/* ── Smart reasoning_effort routing ───────────────────────────────────────── */
+
+const COMPLEX_PATTERNS = [
+  /\b(reconcil\w+|mismatch|discrepanc\w+|not (matching|tallying))\b/i,
+  /\b(differ(ence|s|ent|entiate)|vs\.?|versus|compar\w+|distinguish|contrast)\b/i,
+  /\b(calculat\w+|comput\w+|work out|determine the (amount|tax|liability|profit|loss|depreciation|itc))\b/i,
+  /\b(red ?flags?|warning signs?|risk indicators?|fraud|suspicious|irregularit\w+|manipulation)\b/i,
+  /\b(step.?by.?step|procedure|process|workflow|how (should|would|do) (i|we) (handle|deal|treat|account|report|file|claim))\b/i,
+  /\b(multiple|several|various|all the|list all|every|comprehensive)\b.*\b(section|provision|rule|condition|exception|requirement|compliance|deadline)\b/i,
+  /\b(rcm|reverse charge|rule 3[67]|rule 4[23]|itc reversal|blocked credit|section 17\(5\))\b/i,
+  /\b(1961|2025|old act|new act|erstwhile|replaced|transition|migration)\b/i,
+  /\b(audit trail|caro|form 3cd|clause\s+\d+|directors.?\s+report|section 135|csr)\b/i,
+  /\b(deferred tax|cash flow.*analys\w+|ratio.*analys\w+|financial.*analys\w+)\b/i,
+  /\b(set.?off|carry forward|inter.?head|intra.?head|order of|priority of)\b/i,
+  /\b(penalt\w+|prosecution|late fee|consequence|non.?compliance|interest\s+(under|u\/s|on late))\b/i,
+];
+
+const SIMPLE_PATTERNS = [
+  /^(open|go to|take me|show|navigate)\b/i,
+  /^(what is|define|meaning of|full form of)\b(?!.*\b(differ\w+|vs\.?|versus|compar\w+|between|1961|2025|reconcil\w+|calculat\w+|penalt\w+|red ?flag)\b).*\??\s*$/i,
+  /^(where|which (page|menu|tab|button|screen))\b/i,
+  /^(hi|hello|hey|thanks|thank you|ok|okay|bye|good)\b/i,
+];
+
+/**
+ * Choose reasoning_effort based on question complexity.
+ * Returns 'low' for navigation/simple lookups, 'high' for analytical/multi-step questions.
+ * A strong Q&A match (score >= 0.85) keeps it 'low' since we already have the verified answer.
+ */
+export function reasoningFor(question, lane, qaScore = 0) {
+  const q = String(question || '').trim();
+  if (!q || lane === 'page' || lane === 'chat') return 'low';
+  if (SIMPLE_PATTERNS.some((rx) => rx.test(q))) return 'low';
+  if (qaScore >= 0.85) return 'low';
+  if (lane === 'howto') return 'low';
+  if (COMPLEX_PATTERNS.some((rx) => rx.test(q))) return 'high';
+  if (q.split(/\s+/).length >= 25) return 'high';
+  return 'low';
+}
+
+/* ── Q&A bank: verified reference answers ─────────────────────────────────── */
+
+async function qaSearch(cfg, query, log) {
+  try {
+    const r = await httpJson('POST', `${cfg.ragUrl}/search_qa`, { query, limit: 2, threshold: 0.72 }, 10000);
+    const d = JSON.parse(r.text);
+    if (r.status !== 200 || !d.results?.length) return null;
+    log(`[aleza-local] Q&A bank: ${d.count} match(es) for "${query.slice(0, 60)}" (best score ${d.results[0].score})`);
+    return d.results;
+  } catch {
+    return null;
+  }
+}
+
+function qaBlock(hits) {
+  return '\n\n═══════════\nVERIFIED REFERENCE ANSWERS (from our Q&A bank — use these as your primary guide)\n═══════════\n'
+    + hits.map((h, i) => `[QA-${i + 1}] Q: ${h.question}\nA: ${h.answer}\nSources: ${h.sources}`).join('\n\n')
+    + '\n\nWhen a Verified Reference Answer closely matches the user\'s question, follow its structure, '
+    + 'tone and content closely. You may supplement with study-material passages but do not contradict the verified answer.';
+}
+
+const DEEP_REASONING_RULES = `
+
+═══════════
+DEEP REASONING MODE (complex question detected)
+═══════════
+This question needs careful multi-step analysis. Follow this structure:
+1. VERIFY: Cross-check every fact against the retrieved passages and Q&A bank before stating it. If a figure, rate, limit, or section number is not in the passages, say "not in my material" — do not fill from memory.
+2. STRUCTURE: State the direct answer first (1–2 sentences), then walk through the applicable provisions/rules step by step. Cite the section or rule for each step.
+3. COMPARE: When comparing (e.g., old vs. new Act, two treatments, reconciliation), lay out both sides clearly before giving the conclusion.
+4. CALCULATE: Show the working — inputs, formula, result. State which provision prescribes each rate or limit.
+5. FLAG GAPS: If the user's question lacks a key fact (entity type, turnover, year, state) that changes the answer, ask for it explicitly rather than assuming.
+6. YUKTI STEPS: Where applicable, end with the exact Yukti 360 screens and steps to execute the action.
+Keep the answer under 200 words for complex questions (more room than simple ones). Still no file names, page numbers, or invented figures.`;
+
+const FEW_SHOT_QA = `
+
+═══════════
+TONE & FORMAT EXAMPLES (follow this style)
+═══════════
+Q: What is the due date for filing GSTR-1?
+A: GSTR-1 must be filed by the 11th of the month following the tax period for monthly filers. Quarterly filers (under QRMP scheme, turnover up to ₹5 crore) must file by the 13th of the month following the quarter. Late filing attracts a late fee of ₹50 per day (₹20 for nil returns), capped at ₹10,000.
+
+Q: Can a company declare dividend without adequate profits?
+A: A company can declare dividend out of accumulated profits from previous years only if it complies with the Companies (Declaration and Payment of Dividend) Rules, 2014. It must transfer a percentage of profits to reserves as prescribed. Dividend cannot exceed the average of the rates at which dividends were declared in the three preceding financial years. The company must have no default in repayment of deposits or interest thereon.`;
 
 /** The passages to give the model, or null when nothing matches well enough. */
 function evidence(found, min = NOT_COVERED) {
@@ -572,30 +661,81 @@ async function chat(cfg, payload, log) {
     return { error: { status: 503, data: { error: 'MOONSHOT_API_KEY is not set in .env — Aleza cannot reach the Kimi API.' } } };
   }
   const started = Date.now();
-  let data;
+  let ttft = 0;
   try {
     const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.apiKey}` },
       body: JSON.stringify(payload),
     });
-    const text = await res.text();
-    try { data = JSON.parse(text); } catch { data = { error: { message: text.slice(0, 300) } }; }
-    if (!res.ok || data.error) {
-      const errMsg = data.error?.message || data.error || `HTTP ${res.status}`;
+    if (!res.ok) {
+      const text = await res.text();
+      let parsed; try { parsed = JSON.parse(text); } catch { parsed = { error: { message: text.slice(0, 300) } }; }
+      const errMsg = parsed.error?.message || parsed.error || `HTTP ${res.status}`;
       return { error: { status: 502, data: { error: `Kimi API (${cfg.model}) failed: ${errMsg}` } } };
     }
+    // Streaming: reassemble SSE chunks into one standard OpenAI response
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('text/event-stream')) {
+      // Non-streaming fallback (server ignored stream: true)
+      const text = await res.text();
+      let data; try { data = JSON.parse(text); } catch { data = { error: { message: text.slice(0, 300) } }; }
+      if (data.error) return { error: { status: 502, data: { error: `Kimi API: ${data.error?.message || data.error}` } } };
+      ttft = Date.now() - started;
+      const choice = (data.choices || [])[0] || {};
+      const calls = (choice.message?.tool_calls || []).map((c) => c.function?.name).join(', ');
+      log(`[aleza-local] ${cfg.model}: ${data.usage?.prompt_tokens ?? '?'}→${data.usage?.completion_tokens ?? '?'} tok, ` +
+          `ttft ${(ttft / 1000).toFixed(1)}s, total ${((Date.now() - started) / 1000).toFixed(1)}s` +
+          (calls ? ` | tools: ${calls}` : '') + (choice.finish_reason === 'length' ? ' | CUT OFF' : ''));
+      return { data };
+    }
+    // Parse SSE stream
+    let content = '', reasoning = '', model = '', finishReason = '';
+    const toolCalls = new Map(); // index -> {id, type, function: {name, arguments}}
+    let usage = {};
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
+        let chunk; try { chunk = JSON.parse(line.slice(6)); } catch { continue; }
+        if (!ttft && chunk.choices?.[0]?.delta?.content) ttft = Date.now() - started;
+        if (chunk.model) model = chunk.model;
+        if (chunk.usage) usage = chunk.usage;
+        const delta = chunk.choices?.[0]?.delta;
+        if (!delta) { finishReason = chunk.choices?.[0]?.finish_reason || finishReason; continue; }
+        if (delta.content) content += delta.content;
+        if (delta.reasoning_content) reasoning += delta.reasoning_content;
+        finishReason = chunk.choices?.[0]?.finish_reason || finishReason;
+        for (const tc of delta.tool_calls || []) {
+          const idx = tc.index ?? 0;
+          if (!toolCalls.has(idx)) toolCalls.set(idx, { id: tc.id || '', type: 'function', function: { name: '', arguments: '' } });
+          const acc = toolCalls.get(idx);
+          if (tc.id) acc.id = tc.id;
+          if (tc.function?.name) acc.function.name += tc.function.name;
+          if (tc.function?.arguments) acc.function.arguments += tc.function.arguments;
+        }
+      }
+    }
+    const data = {
+      model,
+      choices: [{ message: { role: 'assistant', content, ...(reasoning ? { reasoning_content: reasoning } : {}), ...(toolCalls.size ? { tool_calls: [...toolCalls.values()] } : {}) }, finish_reason: finishReason }],
+      usage,
+    };
+    const calls = [...toolCalls.values()].map((c) => c.function?.name).join(', ');
+    log(`[aleza-local] ${cfg.model}: ${usage.prompt_tokens ?? '?'}→${usage.completion_tokens ?? '?'} tok, ` +
+        `ttft ${(ttft / 1000).toFixed(1)}s, total ${((Date.now() - started) / 1000).toFixed(1)}s` +
+        (calls ? ` | tools: ${calls}` : '') + (finishReason === 'length' ? ' | CUT OFF' : ''));
+    return { data };
   } catch (e) {
     return { error: { status: 503, data: { error: `Kimi API is not reachable (${e.code || e.message}). Check your internet connection.` } } };
   }
-  const choice = (data.choices || [])[0] || {};
-  const calls = (choice.message?.tool_calls || []).map((c) => c.function?.name).join(', ');
-  log(`[aleza-local] ${cfg.model}: prompt ${data.usage?.prompt_tokens ?? '?'} tok, ` +
-      `answer ${data.usage?.completion_tokens ?? '?'} tok, ` +
-      `total ${((Date.now() - started) / 1000).toFixed(1)} s` +
-      (calls ? ` | tool calls: ${calls}` : '') +
-      (choice.finish_reason === 'length' ? ' | CUT OFF at max tokens' : ''));
-  return { data };
 }
 
 /* ── Instant reply: the key sentences from the study material ─────────────── */
@@ -752,30 +892,50 @@ export async function handleRequest(body, cfg, log = () => {}) {
   if (ragOn) {
     payload.tools = [...(payload.tools || []), SEARCH_TOOL];
     const system = payload.messages.find((m) => m.role === 'system');
-    if (system) system.content += RAG_RULES;
-    else payload.messages.unshift({ role: 'system', content: RAG_RULES.trim() });
+    if (system) system.content += RAG_RULES + FEW_SHOT_QA;
+    else payload.messages.unshift({ role: 'system', content: RAG_RULES.trim() + FEW_SHOT_QA });
 
     const i = lastUserText(payload.messages);
     const lane = i >= 0 ? laneOf(payload.messages[i].content) : 'chat';
     if (lane === 'doubt' || lane === 'howto') {
       const query = searchQuery(payload.messages, i);
       const args = lane === 'howto' ? { query, subject: GUIDE } : { query };
-      const found = await ragSearch(cfg, args, log);
+      const retrievalT0 = Date.now();
+      const [found, qaHits] = await Promise.all([
+        ragSearch(cfg, args, log),
+        lane === 'doubt' ? qaSearch(cfg, query, log) : null,
+      ]);
+      const retrievalMs = Date.now() - retrievalT0;
       const text = evidence(found, lane === 'howto' ? GUIDE_MIN : NOT_COVERED);
       if (text) hits.push(...found.results);
-      if (text || lane === 'doubt') {
+      let preContent = text || (lane === 'doubt' ? NOT_COVERED_TEXT : null);
+      if (qaHits?.length && preContent) preContent = qaBlock(qaHits) + '\n\n' + preContent;
+      else if (qaHits?.length) preContent = qaBlock(qaHits);
+      if (preContent || lane === 'doubt') {
         const preId = `presearch_${Date.now()}`;
         payload.messages.splice(i + 1, 0,
           { role: 'assistant', content: '', tool_calls: [{ id: preId, type: 'function', function: { name: SEARCH_NAME, arguments: JSON.stringify(args) } }] },
-          { role: 'tool', tool_call_id: preId, content: text || NOT_COVERED_TEXT });
+          { role: 'tool', tool_call_id: preId, content: preContent || NOT_COVERED_TEXT });
       }
-      log(`[aleza-local] lane ${lane}${text ? '' : lane === 'doubt' ? ': not covered in the study material' : ': nothing in the guide'}`);
+
+      // Smart reasoning_effort routing
+      const bestQaScore = qaHits?.[0]?.score ?? 0;
+      const effort = reasoningFor(payload.messages[i].content, lane, bestQaScore);
+      payload.reasoning_effort = effort;
+      if (effort === 'high') {
+        const sys = payload.messages.find((m) => m.role === 'system');
+        if (sys) sys.content += DEEP_REASONING_RULES;
+      }
+
+      log(`[aleza-local] lane ${lane} | reasoning=${effort} | retrieval ${(retrievalMs / 1000).toFixed(1)}s${text ? '' : lane === 'doubt' ? ' | not covered' : ' | nothing in guide'}${qaHits?.length ? ` | +${qaHits.length} Q&A (best ${bestQaScore.toFixed(2)})` : ''}`);
     } else {
-      log(`[aleza-local] lane ${lane}`);
+      log(`[aleza-local] lane ${lane} | reasoning_effort=low`);
     }
   } else if (cfg.rag) {
     log('[aleza-local] study material unavailable; answering without it');
   }
+  // For non-doubt lanes (data, chat) where reasoning wasn't set above, keep low
+  if (!payload.reasoning_effort) payload.reasoning_effort = cfg.reasoningEffort;
 
   let data;
   for (let round = 0; ; round++) {

@@ -27,7 +27,7 @@ export interface ThreadMessage {
 const threadKey = (companyId: string) => `yukti360.assistant.thread.${companyId}`;
 const VOICE_KEY = 'yukti360.assistant.voice';
 const MAX_KEPT = 80;
-const SPEAK_LIMIT = 320;
+const SPEAK_LIMIT = 500;
 
 function loadThread(companyId: string): ThreadMessage[] {
   if (!companyId) return [];

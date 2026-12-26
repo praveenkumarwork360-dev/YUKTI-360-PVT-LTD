@@ -401,6 +401,58 @@ def _passages_text(data: dict, cite: bool = True) -> str:
             "Lines marked 'quiz item - may be false' are practice statements, not facts.")
 
 
+QA_COLLECTION = "qa_bank"
+_qa_col = None
+_qa_lock = threading.Lock()
+
+
+def _get_qa_col():
+    """Lazy-load the qa_bank collection (separate from the main corpus)."""
+    global _qa_col
+    with _qa_lock:
+        if _qa_col is None:
+            import chromadb
+            from chromadb.config import Settings
+            try:
+                client = chromadb.PersistentClient(path=DB_DIR, settings=Settings(anonymized_telemetry=False))
+                _qa_col = client.get_collection(QA_COLLECTION, embedding_function=None)
+            except Exception:
+                pass  # collection doesn't exist yet — return None
+    return _qa_col
+
+
+@mcp.custom_route("/search_qa", methods=["POST"])
+async def search_qa_route(request: Request) -> JSONResponse:
+    """Search the Q&A bank for a verified answer matching the user's question."""
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"error": "body must be JSON"}, status_code=400)
+    query = str((body or {}).get("query") or "").strip()
+    if not query:
+        return JSONResponse({"error": "query is required"}, status_code=400)
+    limit = min(int(body.get("limit", 3)), 10)
+    threshold = float(body.get("threshold", 0.72))
+    col = _get_qa_col()
+    if col is None or col.count() == 0:
+        return JSONResponse({"count": 0, "results": []})
+    s = get_store()
+    q_emb = s.embed(query)
+    res = col.query(query_embeddings=[q_emb], n_results=limit, include=["documents", "metadatas", "distances"])
+    hits = []
+    for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
+        score = round(1.0 - float(dist), 4)
+        if score >= threshold:
+            hits.append({
+                "question": meta.get("question", doc),
+                "answer": meta.get("answer", ""),
+                "category": meta.get("category", ""),
+                "sources": meta.get("sources", "[]"),
+                "score": score,
+            })
+    return JSONResponse({"query": query, "count": len(hits), "results": hits})
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health_route(_request: Request) -> JSONResponse:
     return JSONResponse({"ok": True, "ready": _store is not None})
