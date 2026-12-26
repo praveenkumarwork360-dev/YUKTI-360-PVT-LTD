@@ -316,7 +316,7 @@ const COMPLEX_PATTERNS = [
   /\b(red ?flags?|warning signs?|risk indicators?|fraud|suspicious|irregularit\w+|manipulation)\b/i,
   /\b(step.?by.?step|procedure|process|workflow|how (should|would|do) (i|we) (handle|deal|treat|account|report|file|claim))\b/i,
   /\b(multiple|several|various|all the|list all|every|comprehensive)\b.*\b(section|provision|rule|condition|exception|requirement|compliance|deadline)\b/i,
-  /\b(rcm|reverse charge|rule 3[67]|rule 4[23]|itc reversal|blocked credit|section 17\(5\))\b/i,
+  /\b(rcm|reverse charge|rule 3[67]|rule 4[23]|itc reversal|blocked credit)\b|section 17\(5\)/i,
   /\b(1961|2025|old act|new act|erstwhile|replaced|transition|migration)\b/i,
   /\b(audit trail|caro|form 3cd|clause\s+\d+|directors.?\s+report|section 135|csr)\b/i,
   /\b(deferred tax|cash flow.*analys\w+|ratio.*analys\w+|financial.*analys\w+)\b/i,
