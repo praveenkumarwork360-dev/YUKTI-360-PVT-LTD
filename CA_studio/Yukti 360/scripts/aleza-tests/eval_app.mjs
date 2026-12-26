@@ -9,10 +9,15 @@
 // Write <out.json> outside the repo (e.g. %TEMP%), so a test run never leaves new files to commit.
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { writeFileSync, existsSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { config as loadDotenv } from 'dotenv';
 
 const [rootArg, bridgePath, outFile, ...rest] = process.argv.slice(2);
+
+// Load .env so the bridge can find MOONSHOT_API_KEY
+const envPath = join(resolve(rootArg), '.env');
+if (existsSync(envPath)) loadDotenv({ path: envPath });
 const root = resolve(rootArg);   // vite and createRequire need a full path; "." works too
 const only = rest[0] === '--only' ? new Set(rest[1].split(',').map(Number)) : null;
 
@@ -59,7 +64,7 @@ globalThis.localStorage = {
 globalThis.window ??= globalThis;
 
 const bridge = await import(pathToFileURL(bridgePath).href);
-const cfg = { ...bridge.configFromEnv({}), warmup: false };
+const cfg = { ...bridge.configFromEnv(process.env), warmup: false };
 let lines = [];
 const log = (l) => lines.push(l.replace(/^\[aleza-local\] /, ''));
 

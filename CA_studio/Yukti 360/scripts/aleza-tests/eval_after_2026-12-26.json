@@ -1,0 +1,501 @@
+[
+ {
+  "id": 1,
+  "group": "beginner",
+  "q": "What is a bank reconciliation statement and why is it prepared?",
+  "seconds": 3,
+  "instant": {
+   "ms": 204,
+   "text": "Quick answer:\n• Since frauds can be detected on the preparation of bank reconciliation statement therefore accountants are careful while preparing and maintaining the records of the business enterprise.\n• Bank reconciliation statement is a very important tool for internal control of cash flows.\n• Following are the salient features of bank reconciliation statement:\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "A **Bank Reconciliation Statement (BRS)** reconciles the bank balance as per the cash book with the balance as per the bank passbook by explaining all differences.\n\nDifferences arise from timing items—such as cheques issued but not presented, cheques deposited but not cleared, and bank charges or direct credits not yet recorded—and from errors in either record.\n\nIt is prepared periodically to:\n- Detect errors, frauds and irregularities\n- Identify delayed cheque clearance\n- Establish the correct bank position\n- Ensure all transactions are recorded\n\nThus, BRS is an important **internal control tool**.\n\n*Basis: ICAI study material for May 2027 exams onward.*",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "Q&A bank: 1 match(es) for \"What is a bank reconciliation statement and why is it prepar\" (best score 0.9962)",
+   "study material: \"What is a bank reconciliation statement and why is it prepared?\" -> 4 passage(s) in 0.2 s: 93955bos-aps6170-ch3.pdf p.6, 93955bos-aps6170-ch3.pdf p.5, 93955bos-aps6170-ch3.pdf p.54, 93955bos-aps6170-ch3.pdf p.39",
+   "lane doubt | reasoning=low | retrieval 0.2s | +1 Q&A (best 1.00)",
+   "kimi-k3.1-pro-highspeed: 12215→326 tok, ttft 2.9s, total 2.9s"
+  ]
+ },
+ {
+  "id": 2,
+  "group": "beginner",
+  "q": "What is the difference between capital expenditure and revenue expenditure?",
+  "seconds": 3,
+  "instant": {
+   "ms": 193,
+   "text": "Quick answer:\n• 3.3.1 Key differences between Capital and Revenue Expenditures\n• The basic considerations in distinction between capital and revenue expenditures are:\n• Therefore, the nature of business is a very important criteria in separating an expenditure between capital and revenue.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "**Capital expenditure** provides benefits beyond one accounting period—it acquires or improves fixed assets (land, machinery, furniture) and is recorded on the balance sheet, then depreciated over its useful life. **Revenue expenditure** benefits only the current period—salaries, rent, repairs, raw materials—and is charged directly to the Profit & Loss Account.\n\n**Basis:** Per ICAI study material for May 2027 exams onward, capital expenditure enhances earning capacity over multiple periods, while revenue expenditure maintains current-period earning capacity.\n\n**Key distinctions:**\n- **Purpose:** Capital improves or extends asset life; revenue maintains normal operations.\n- **Frequency:** Capital is non-recurring; revenue recurs regularly.\n- **Nature of business:** Furniture purchase is capital for most businesses but revenue (inventory) for a furniture dealer.\n\n**Example:** A major machine overhaul increasing productive capacity is capital; routine maintenance is revenue.\n\n**Tax impact:** Revenue expenditure is immediately deductible; capital expenditure qualifies only for depreciation. Misclassification distorts both profit and asset values.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "Q&A bank: 1 match(es) for \"What is the difference between capital expenditure and reven\" (best score 1)",
+   "study material: \"What is the difference between capital expenditure and revenue expendi\" -> 4 passage(s) in 0.1 s: 93937bos-aps6170-ch1u3.pdf p.3, 93937bos-aps6170-ch1u3.pdf p.2, 93937bos-aps6170-ch1u3.pdf p.4",
+   "lane doubt | reasoning=low | retrieval 0.1s | +1 Q&A (best 1.00)",
+   "kimi-k3.1-pro-highspeed: 12370→221 tok, ttft 2.7s, total 2.7s"
+  ]
+ },
+ {
+  "id": 3,
+  "group": "beginner",
+  "q": "Where is depreciation covered in my study material?",
+  "seconds": 3,
+  "instant": {
+   "ms": 191,
+   "text": "Quick answer:\n• Thus, there are 3 important factors for computing depreciation:\n• Depreciation of an asset begins when it is available for use, i.e., when it is in the location and condition necessary for it to be capable of operating in the manner intended by management.\n• Thus it is not necessary that an asset must be used to be depreciated.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Depreciation appears in three parts of the ICAI study material for May 2027 exams onward:\n\n- **Foundation Accounting:** Chapter **“Depreciation and Amortisation”** — meaning, useful life, residual value, depreciable amount and component depreciation.\n- **Intermediate Advanced Accounting:** Chapter **“Assets Based Accounting Standards”** — depreciation as systematic allocation of an asset’s cost over its useful life.\n- **Intermediate Income-tax Law:** Chapter **“Profits and Gains of Business or Profession”** — tax provisions including additional and terminal depreciation.\n\nStart with the Foundation chapter for the core concepts.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"Where is depreciation covered in my study material?\" -> 4 passage(s) in 0.1 s: 93957bos-aps6170-ch5.pdf p.3, 93957bos-aps6170-ch5.pdf p.4, 93398bos-aps5909-ch3u3.pdf p.38, 93642bos-aps5886-ch5u2.pdf p.49",
+   "lane doubt | reasoning=low | retrieval 0.1s",
+   "kimi-k3.1-pro-highspeed: 11833→193 tok, ttft 2.6s, total 2.6s"
+  ]
+ },
+ {
+  "id": 4,
+  "group": "beginner",
+  "q": "Explain the golden rules of accounting in simple words.",
+  "seconds": 3,
+  "instant": {
+   "ms": 205,
+   "text": "Quick answer:\n• All the above classified accounts have two rules each, one related to Debit and one related to Credit for recording the transactions which are termed as golden rules of accounting, as transactions are recorded on the basis of double entry system.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Golden rules tell you **which account to debit and credit** under double-entry accounting:\n\n- **Personal Account** (people, firms, capital): **Debit the receiver, credit the giver.**\n- **Real Account** (assets, including cash): **Debit what comes in, credit what goes out.**\n- **Nominal Account** (expenses, losses, income, gains): **Debit expenses and losses, credit income and gains.**\n\n**Example:** Pay ₹50,000 salary: \n**Salary — Debit ₹50,000** (expense) \n**Cash — Credit ₹50,000** (asset going out)\n\nBasis: ICAI study material for May 2027 exams onward.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"Explain the golden rules of accounting in simple words.\" -> 4 passage(s) in 0.2 s: 93934bos-aps6170-ip-m1.pdf p.3, 93482bos-aps5940-p2-olc2.pdf p.38, 93942bos-aps6170-ch2u1.pdf p.16, 93482bos-aps5940-p2-olc2.pdf p.43",
+   "lane doubt | reasoning=low | retrieval 0.2s",
+   "kimi-k3.1-pro-highspeed: 11889→262 tok, ttft 2.1s, total 2.5s"
+  ]
+ },
+ {
+  "id": 5,
+  "group": "beginner",
+  "q": "What is a contra entry? Give one example.",
+  "seconds": 3,
+  "instant": {
+   "ms": 238,
+   "text": "Quick answer:\n• True: Contra entry can be passed in a two column cash book which includes bank and cash columns.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "A **contra entry** is a transaction affecting both **cash and bank accounts**, recorded on both sides of a double-column cash book. It is marked **“C”** in the L.F. column and requires no further ledger posting.\n\n**Example: Cash deposited into the bank**\n\n- **Bank — Dr.** (receiver) \n- **Cash — Cr.** (giver)\n\nIt appears in the bank column on the receipts side and the cash column on the payments side.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"What is a contra entry? Give one example.\" -> 4 passage(s) in 0.2 s: 93946bos-aps6170-ch2u5.pdf p.7, 93745bos-aps6083-p2-ch2u3.pdf p.17, 93946bos-aps6170-ch2u5.pdf p.6, 93946bos-aps6170-ch2u5.pdf p.21",
+   "lane doubt | reasoning=low | retrieval 0.2s",
+   "kimi-k3.1-pro-highspeed: 11992→246 tok, ttft 2.0s, total 2.4s"
+  ]
+ },
+ {
+  "id": 6,
+  "group": "ca",
+  "q": "Do I need to register under GST?",
+  "seconds": 6,
+  "instant": {
+   "ms": 252,
+   "text": "Quick answer:\n• Under GST law, a supplier is required to obtain State-wise registration.\n• There is no concept of a centralized registration under GST like the erstwhile service tax regime.\n• Since registration in GST is PAN based, once a supplier is liable to register, he has to obtain registration in each of the States/UTs in which he operates under the same PAN.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "It depends on your turnover and nature of supplies. Under Sections 22–24 of the CGST Act, registration is generally required when aggregate turnover exceeds:\n\n- **Goods:** ₹40 lakh (₹20 lakh in special-category States).\n- **Services:** ₹20 lakh (₹10 lakh in special-category States).\n\nRegistration is compulsory irrespective of turnover in specified cases, including certain inter-State supplies, reverse-charge liability, casual or non-resident taxable persons, e-commerce cases, agents, input service distributors and persons required to deduct TDS. Exceptions apply.\n\nRegistration must be obtained within 30 days of becoming liable and is State-wise. Voluntary registration is also permitted.\n\nPlease share your State, turnover, goods/services supplied and any inter-State, e-commerce or reverse-charge transactions. \n*Basis: ICAI study material for May 2027 exams onward.*\n\n⚠ Not in your study material: ₹40, ₹20, 30 days. Treat as an illustration only.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "Q&A bank: 1 match(es) for \"Do I need to register under GST?\" (best score 0.758)",
+   "study material: \"Do I need to register under GST?\" -> 4 passage(s) in 0.1 s: 93798bos-aps6021-p3b-may2027-ch9.pdf p.2, 93798bos-aps6021-p3b-may2027-ch9.pdf p.115, 93622bos-aps6021-p3b-may2027-ch5.pdf p.111",
+   "lane doubt | reasoning=low | retrieval 0.1s | +1 Q&A (best 0.76)",
+   "kimi-k3.1-pro-highspeed: 12303→386 tok, ttft 5.2s, total 5.2s",
+   "answer notes: ⚠ Not in your study material: ₹40, ₹20, 30 days. Treat as an illustration only."
+  ]
+ },
+ {
+  "id": 7,
+  "group": "ca",
+  "q": "I'm a sole proprietor in Maharashtra selling only goods, turnover about Rs 35 lakh this year. Do I need GST registration?",
+  "seconds": 4,
+  "instant": {
+   "ms": 217,
+   "text": "Quick answer:\n• On 15th July, his aggregate turnover crosses ₹40 lakh (the threshold for goods), making him liable for registration.\n• Its turnover in the current financial year is ₹14 lakh in Maharashtra and ₹11 lakh in Nagaland.\n• Since Uday Enterprises is engaged in making taxable supplies of goods and services from Maharashtra, the applicable threshold limit for obtaining registration is ₹20 lakh.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Generally, **no**. A supplier dealing only in goods in Maharashtra requires GST registration when aggregate turnover exceeds **₹40 lakh in a financial year**, so ₹35 lakh is below the threshold.\n\nHowever, **Section 24** mandates registration irrespective of turnover for certain cases, including:\n- Making inter-State taxable supplies of goods.\n- Supplying goods as an agent on behalf of another taxable person.\n\nAggregate turnover includes exempt supplies. If your turnover crosses ₹40 lakh and no exemption applies, you must apply for registration within **30 days**.\n\n**Basis:** Section 22 and ICAI study material for May 2027 exams onward.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"I'm a sole proprietor in Maharashtra selling only goods, turnover abou\" -> 4 passage(s) in 0.1 s: 93798bos-aps6021-p3b-may2027-ch9.pdf p.45, 93798bos-aps6021-p3b-may2027-ch9.pdf p.21, 93798bos-aps6021-p3b-may2027-ch9.pdf p.38",
+   "lane doubt | reasoning=low | retrieval 0.1s",
+   "kimi-k3.1-pro-highspeed: 12071→303 tok, ttft 3.4s, total 3.4s"
+  ]
+ },
+ {
+  "id": 8,
+  "group": "ca",
+  "q": "In what order are brought forward business loss and unabsorbed depreciation set off?",
+  "seconds": 3,
+  "instant": {
+   "ms": 210,
+   "text": "Quick answer:\n• A person is eligible to claim the following deductions/losses: (1) Unabsorbed depreciation (2) Current scientific research expenditure (3) Current year depreciation (4) Brought forward business loss The correct order of priority for set-off is:\n• Since brought-forward unabsorbed depreciation is not treated as a business loss as per section 112, the provisions governing the carry forward and set-off of business losses do not apply to it.\n• Mother India Refrigeration (P.) Ltd. [1985] 23 Taxman 8, has categorically held that current depreciation must be deducted first before deducting the unabsorbed carried forward business losses of the earlier years in giving set off while computing the total income of any particular year.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "**Order of set-off:**\n\n1. **Current-year depreciation**\n2. **Brought-forward business loss**\n3. **Brought-forward unabsorbed depreciation**\n\n**Basis:** The Supreme Court in *CIT v. Mother India Refrigeration (P.) Ltd.* held that current-year depreciation must be deducted before brought-forward business losses. Unabsorbed depreciation is then set off.\n\nUnder **Section 33(11)(b)**, unabsorbed depreciation is deemed to form part of current-year depreciation. It can be set off against income under any head **except Salaries**, carried forward **indefinitely**, and set off even if the relevant business has ceased.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"In what order are brought forward business loss and unabsorbed depreci\" -> 4 passage(s) in 0.2 s: 93398bos-aps5909-ch3u3.pdf p.54, 93402bos-aps5909-ch5.pdf p.22, 93402bos-aps5909-ch5.pdf p.21, 93402bos-aps5909-ch5.pdf p.2",
+   "lane doubt | reasoning=high | retrieval 0.2s",
+   "kimi-k3.1-pro-highspeed: 12401→519 tok, ttft 2.6s, total 2.9s"
+  ]
+ },
+ {
+  "id": 9,
+  "group": "ca",
+  "q": "Within how many days must audit working papers be assembled after the date of the auditor's report?",
+  "seconds": 4,
+  "instant": {
+   "ms": 143,
+   "text": "Quick answer:\n• An appropriate time limit within which to complete the assembly of the ﬁnal audit ﬁle is ordinarily not more than 60 days after the date of the auditor’s report.\n• An appropriate time limit within which to complete the assembly of the ﬁnal audit ﬁle is ordinarily not more than 60 days after the date of the auditor’s\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Audit working papers must ordinarily be assembled into the final audit file **within 60 days after the date of the auditor’s report**, as required under **SQC 1**.\n\nThis assembly is an **administrative process** and must not involve new audit procedures or new conclusions. Only administrative changes—such as deleting superseded documents, sorting and cross-referencing papers, and signing off completion checklists—may be made.\n\n*Basis: ICAI study material for May 2027 exams onward.*",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"Within how many days must audit working papers be assembled after the \" -> 4 passage(s) in 0.2 s: 93337bos-aps5884-ch6.pdf p.28, 93337bos-aps5884-ch6.pdf p.24, 93337bos-aps5884-ch6.pdf p.27, 93337bos-aps5884-ch6.pdf p.9",
+   "lane doubt | reasoning=low | retrieval 0.2s",
+   "kimi-k3.1-pro-highspeed: 11831→163 tok, ttft 3.8s, total 4.1s"
+  ]
+ },
+ {
+  "id": 10,
+  "group": "ca",
+  "q": "What are the conditions to opt for the GST composition scheme?",
+  "seconds": 4,
+  "instant": {
+   "ms": 610,
+   "text": "Quick answer:\n• An eligible person opting to pay tax under the composition scheme shall, instead of paying tax on every invoice at the specified rate, pay tax at the prescribed percentage of his turnover every quarter through prescribed form [Form GST CMP 08].\n• Registration under GST law is compulsory for opting for the composition scheme.\n• All registered persons having the same Permanent Account Number (PAN) have to opt for composition scheme.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Under **Section 10 of the CGST Act**, the main conditions are:\n\n- GST registration is compulsory.\n- Preceding FY aggregate turnover must not exceed **₹1.5 crore**, or **₹75 lakh** in Special Category States except Assam, Himachal Pradesh and J&K. For service providers under Section 10(2A), the limit is **₹50 lakh**.\n- The person must not be a casual or non-resident taxable person.\n- All registrations under the same PAN must opt for composition.\n- Inter-State outward supplies are prohibited, except permitted services.\n- Tax cannot be collected from customers; ITC cannot be claimed.\n- GST on reverse-charge inward supplies must be paid.\n- A **Bill of Supply**, not a tax invoice, must be issued, with the prescribed composition declaration.\n\nExisting taxpayers must intimate before the relevant FY begins; it applies from that FY’s start.\n\n*Basis: ICAI study material for May 2027 exams onward.*",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "Q&A bank: 2 match(es) for \"What are the conditions to opt for the GST composition schem\" (best score 0.7723)",
+   "study material: \"What are the conditions to opt for the GST composition scheme?\" -> 4 passage(s) in 0.2 s: 93620bos-aps6021-p3b-may2027-ch3.pdf p.57, 93620bos-aps6021-p3b-may2027-ch3.pdf p.79, 93620bos-aps6021-p3b-may2027-ch3.pdf p.87, 93620bos-aps6021-p3b-may2027-ch3.pdf p.75",
+   "lane doubt | reasoning=low | retrieval 0.2s | +2 Q&A (best 0.77)",
+   "kimi-k3.1-pro-highspeed: 12657→342 tok, ttft 3.3s, total 3.3s"
+  ]
+ },
+ {
+  "id": 11,
+  "group": "ca",
+  "q": "Look up the tax audit provision: who must get their accounts audited under the Income-tax Act?",
+  "seconds": 6,
+  "instant": {
+   "ms": 249,
+   "text": "Quick answer:\n• The provision only requires that companies should get their accounts audited under the Companies Act, 2013 before the specified date and in addition to the report required to be given by the auditor under the Companies Act, 2013 furnish a report for tax purposes in the prescribed form.\n• Thus, for example, the provision regarding compulsory audit does not imply a second or separate audit of accounts of companies whose accounts are already required to be audited under the Companies Act, 2013.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Under **Section 63 of the Income-tax Act, 2025**, tax audit is compulsory for:\n\n- **Business:** turnover, sales or gross receipts exceed **₹1 crore**. This limit rises to **₹10 crore** only when **both** cash receipts and cash payments do not exceed **5%** of their respective totals.\n- **Profession:** gross receipts exceed **₹50 lakh**.\n- **Presumptive taxation:** a person covered by Section 58(2) or 61(2) claims profits **below the deemed profits**. Audit is not required where prescribed presumptive profits are declared.\n\nA non-account-payee cheque or bank draft is treated as cash.\n\n**Example:** A business with ₹3.80 crore turnover, 3% cash receipts and 4% cash payments does not require tax audit.\n\nThe report is due **one month before the return filing due date**. \n*Basis: ICAI study material for May 2027 exams onward.*",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"Look up the tax audit provision: who must get their accounts audited u\" -> 4 passage(s) in 0.2 s: 93398bos-aps5909-ch3u3.pdf p.123, Income_Tax_Act_2025_as_amended_by_FA_Act_2026.pdf p.114, 93402bos-aps5909-ch5.pdf p.38, Income_Tax_Act_2025_as_amended_by_FA_Act_2026.pdf p.393",
+   "lane doubt | reasoning=low | retrieval 0.2s",
+   "kimi-k3.1-pro-highspeed: 12033→100 tok, ttft 0.0s, total 1.6s | tools: search_study_material",
+   "study material: \"Section 63 compulsory audit accounts turnover sales gross receipts exc\" -> 4 passage(s) in 0.3 s: 93398bos-aps5909-ch3u3.pdf p.131, Income_Tax_Act_2025_as_amended_by_FA_Act_2026.pdf p.113, 93398bos-aps5909-ch3u3.pdf p.122, 93398bos-aps5909-ch3u3.pdf p.130",
+   "kimi-k3.1-pro-highspeed: 13651→666 tok, ttft 3.1s, total 4.0s"
+  ]
+ },
+ {
+  "id": 12,
+  "group": "ca",
+  "q": "When is a company required to spend on CSR under the Companies Act?",
+  "seconds": 8,
+  "instant": {
+   "ms": 218,
+   "text": "Quick answer:\n• The company has not completed the period of three financial years since its incorporation, hence no CSR spending is required.\n• Expenses incurred by companies for the fulfillment of any Act/ Statute of regulations (such as Labour Laws, Land Acquisition Act etc.) would not count as CSR expenditure under the Companies Act.\n• Contribution to Corpus of a Trust/ society/ section 8 companies etc. will qualify as CSR expenditure as long as (a) the Trust/ society/ section 8 companies etc. is created exclusively for undertaking CSR activities or (b) where the corpus is created exclusively for a purpose directly relatable to a subject covered in Schedule VII of the Act.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Under Section 135(1) of the Companies Act, 2013, CSR provisions apply to every company having, during the **immediately preceding financial year**, any **one** of:\n- Net worth of **₹500 crore or more**\n- Turnover of **₹1,000 crore or more**\n- Net profit of **₹5 crore or more**\n\nSuch a company must spend, every financial year, at least **2% of its average net profits of the three immediately preceding financial years** under Section 135(5). If it has not completed three financial years since incorporation, the average of available preceding years is used.\n\nA loss in one of the preceding years does not remove applicability if one threshold is met.\n\n*Basis: ICAI study material for May 2027 exams onward.*\n\n⚠ Not in your study material: ₹500. Treat as an illustration only.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"When is a company required to spend on CSR under the Companies Act?\" -> 4 passage(s) in 0.1 s: 93474bos-aps5940-p2-ch9.pdf p.51, 93474bos-aps5940-p2-ch9.pdf p.55, 93474bos-aps5940-p2-ch9.pdf p.52, 93474bos-aps5940-p2-ch9.pdf p.50",
+   "lane doubt | reasoning=high | retrieval 0.1s",
+   "kimi-k3.1-pro-highspeed: 12300→103 tok, ttft 0.0s, total 5.5s | tools: search_study_material",
+   "study material: \"Section 135 CSR applicability net worth turnover net profit thresholds\" -> 4 passage(s) in 0.3 s: 93474bos-aps5940-p2-ch9.pdf p.47, 93474bos-aps5940-p2-ch9.pdf p.93, 93474bos-aps5940-p2-ch9.pdf p.92, 93474bos-aps5940-p2-ch9.pdf p.51",
+   "kimi-k3.1-pro-highspeed: 13913→178 tok, ttft 1.8s, total 1.8s",
+   "answer notes: ⚠ Not in your study material: ₹500. Treat as an illustration only."
+  ]
+ },
+ {
+  "id": 13,
+  "group": "ca",
+  "q": "What must an auditor's report contain under SA 700?",
+  "seconds": 5,
+  "instant": {
+   "ms": 222,
+   "text": "Quick answer:\n• Objective: As per SA 700 the objectives of the auditor are: (a) To form an opinion on the financial statements based on an evaluation of the conclusions drawn from the audit evidence obtained; and (b) To express clearly that opinion through a written report.\n• SA 700 (Revised)- “Forming an Opinion and Reporting on Financial Statements”, deals with the auditor’s responsibility to form an opinion on the financial statements.\n• A description of management’s responsibilities for the preparation of the ﬁnancial statements and an identiﬁcation of those responsible for the oversight of the ﬁnancial reporting process that addresses, and is not inconsistent with, the requirements as contained in this SA 700.\n\nAleza is writing a fuller answer…"
+  },
+  "answer": "Under **SA 700 (Revised)**, the auditor must express a clearly formed opinion through a **written report**. Its basic elements are:\n\n1. Title indicating an **Independent Auditor’s Report**\n2. Addressee, appropriate to the engagement\n3. **Opinion** section\n4. **Basis for Opinion**\n5. Going concern section, where applicable\n6. **Key Audit Matters**, where applicable\n7. Other Information section, where applicable\n8. Management’s responsibilities for the financial statements, identifying those responsible for oversight\n9. Auditor’s responsibilities for the audit, referring to SAs and applicable law\n10. Location of the detailed description of those responsibilities\n11. Other reporting responsibilities\n12. Auditor’s signature\n13. Place of signature\n14. Date of the report\n\nThe independence statement must refer to **ICAI’s Code of Ethics**. \n*Basis: ICAI study material for May 2027 exams onward.*",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"What must an auditor's report contain under SA 700?\" -> 4 passage(s) in 0.1 s: 87910bos-aps2168-ch7.pdf p.4, 93339bos-aps5884-ch8.pdf p.4, 93339bos-aps5884-ch8.pdf p.25, 93339bos-aps5884-ch8.pdf p.1",
+   "lane doubt | reasoning=low | retrieval 0.1s",
+   "kimi-k3.1-pro-highspeed: 11941→102 tok, ttft 0.0s, total 1.8s | tools: search_study_material",
+   "study material: \"SA 700 revised elements auditor report title addressee auditor opinion\" -> 4 passage(s) in 0.2 s: 93339bos-aps5884-ch8.pdf p.4, 87910bos-aps2168-ch7.pdf p.4, 87910bos-aps2168-ch7.pdf p.6, 87910bos-aps2168-ch7.pdf p.18",
+   "kimi-k3.1-pro-highspeed: 13373→291 tok, ttft 1.8s, total 2.5s"
+  ]
+ },
+ {
+  "id": 14,
+  "group": "howto",
+  "q": "How do I create a journal entry in this software?",
+  "seconds": 0,
+  "instant": null,
+  "answer": "The New Entry dialog (posting a journal entry)\nThe New Entry button on Journal, Cash Book, Ledger, Bank Reconciliation and several other pages opens the \"Journal Entry\" dialog.\n- Click the date chip (tooltip Change date) to pick the date. The voucher number the entry will get is shown.\n- Each line has Account, Debit (₹) and Credit (₹). Use the + button (Add line) for more lines and the remove button (Remove line) to drop one; at least two lines are needed.\n- In Account, type to search. If the account does not exist, choose + Create \"name\" to open \"Create New Account\": enter Account Name *, choose the Under Group * tab (Capital & Liabilities, Assets, Income, Expenses) and a group card, then Create Account.\n- GST Shortcuts in the account list: Intra GST Input, Intra GST Output, Inter GST Input (IGST), Inter GST Output (IGST). Picking one opens a GST box (Supplier Name or Customer Name, GSTIN, invoice number, Place of Supply *, Invoice Date, Taxable Value, GST Rate, auto-computed Tax Lines) and \"Save & Insert Lines\" adds the CGST/SGST or IGST lines.\n- Narration: describe the entry (placeholder starts \"Being —\").\n- The footer shows \"Balanced · amount\" or \"Difference amount\". Post Entry is enabled only when debits equal credits. When editing, the button reads Save Changes.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "lane howto: answered from the user guide, \"The New Entry dialog (posting a journal entry)\", no model needed"
+  ]
+ },
+ {
+  "id": 15,
+  "group": "howto",
+  "q": "How do I import a bank statement in Yukti 360?",
+  "seconds": 0,
+  "instant": null,
+  "answer": "Bank Import\nUpload a bank statement, review the transactions grouped by payee and turn them into journal entries.\n- Where: Sidebar → Banking → Bank Import. Every type except Individual.\n- Accepts .csv, .xlsx and .xls. \"How to import?\" explains file clean-up and offers Sample Format 1 (.csv) and Sample Format 2 (.xls). Previous Imports lists earlier files with Review and a delete button.\nTo import a bank statement into the books:\n1. Choose the Bank Account (for example HDFC Bank A/c).\n2. Drop the statement file or click to browse.\n3. In the review screen, tick the transactions (grouped by payee) and edit narrations if needed.\n4. In the bar at the bottom, pick the Contra account and the voucher type (Auto (PMT/RCT), Payment, Receipt or Journal).\n5. Click Transfer to Books. A banner reports how many journal entries were created. Use Import more for another file.\n\nSay \"open Bank Import page\" and I'll take you there.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "lane howto: answered from the user guide, \"Bank Import\", no model needed"
+  ]
+ },
+ {
+  "id": 16,
+  "group": "howto",
+  "q": "Where do I set my firm's own rules for Aleza in this software?",
+  "seconds": 0,
+  "instant": null,
+  "answer": "Settings → AI Rules (your firm's own rules)\nUse this to make Aleza follow your firm's conventions for this company.\n1. Open Settings and choose the AI Rules tab (\"AI Rules for CARP Agent\").\n2. Type your directives in \"Custom AI Directives\", one per line. Examples on screen: \"TDS on professional fees is Section 194J at 10%.\", \"Use WDV depreciation method for all computer assets.\", \"Always use account \"Reserves & Surplus\" instead of \"Retained Earnings\".\"\n3. Click Save Rules (\"Rules saved.\"). Clear Rules empties the box; click Save Rules again to save the empty box.\nAleza reads these rules at the start of every request and follows them strictly. The rules apply to this company only.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "lane howto: answered from the user guide, \"Settings → AI Rules (your firm's own rules)\", no model needed"
+  ]
+ },
+ {
+  "id": 17,
+  "group": "howto",
+  "q": "How do I add a new company in this software?",
+  "seconds": 0,
+  "instant": null,
+  "answer": "Companies\nThe list of all your companies, shown as cards. Each card shows the name, entity type, PAN, GSTIN (if registered), Method (Accrual (Mercantile) or Cash Basis) and the date created.\n- Search by name, entity type, PAN… filters the cards.\n- Click a card to open that company's Dashboard.\n- Right-click a card (or press the context-menu key / Shift+F10) for Export company and Delete. Delete asks for confirmation and permanently deletes the company's journal entries.\n- New Company opens a menu: Create (Set up a new company step by step) or Import (Bring in a company from a journal file (.json)). The Settings button here only says \"Settings are coming soon.\"\nTo import a company from a journal file:\n1. Click New Company, then Import, and pick the .json file (the same format Export company produces).\n2. The company is created with the name in the file and all its journal entries, then opens.\n3. It is created as a Private Limited Company, GST unregistered; the message asks you to set entity and GST details in Settings. (check: Entity Type is read-only in Settings.)",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "lane howto: answered from the user guide, \"Companies\", no model needed"
+  ]
+ },
+ {
+  "id": 18,
+  "group": "nav",
+  "q": "open trial balance page",
+  "seconds": 0,
+  "instant": null,
+  "answer": "Opened the Trial Balance page.",
+  "tools": [
+   "navigate_to_page({\"page\":\"trial-balance\"})"
+  ],
+  "confirms": [],
+  "navigated": [
+   "/company/demo-company/trial-balance"
+  ],
+  "error": null,
+  "log": [
+   "page command, no model needed: \"open trial balance page\" -> trial-balance"
+  ]
+ },
+ {
+  "id": 19,
+  "group": "nav",
+  "q": "where is GSTR-3B in this software",
+  "seconds": 0,
+  "instant": null,
+  "answer": "Opened the GSTR-3B page.",
+  "tools": [
+   "navigate_to_page({\"page\":\"gst/gstr3b\"})"
+  ],
+  "confirms": [],
+  "navigated": [
+   "/company/demo-company/gst/gstr3b"
+  ],
+  "error": null,
+  "log": [
+   "page command, no model needed: \"where is GSTR-3B in this software\" -> gst/gstr3b"
+  ]
+ },
+ {
+  "id": 20,
+  "group": "nav",
+  "q": "take me to bank accounts",
+  "seconds": 0,
+  "instant": null,
+  "answer": "Opened the Bank Accounts page.",
+  "tools": [
+   "navigate_to_page({\"page\":\"bank-accounts\"})"
+  ],
+  "confirms": [],
+  "navigated": [
+   "/company/demo-company/bank-accounts"
+  ],
+  "error": null,
+  "log": [
+   "page command, no model needed: \"take me to bank accounts\" -> bank-accounts"
+  ]
+ },
+ {
+  "id": 21,
+  "group": "data",
+  "q": "list the last five journal entries",
+  "seconds": 9,
+  "instant": null,
+  "answer": "It looks like there are no journal entries to display. If you need further assistance or would like to create new entries, please let me know!",
+  "tools": [
+   "list_journal_entries({\"entry_code\":\"latest\",\"from_date\":\"\",\"to_date\":\"\",\"voucher_type\":\"\"})"
+  ],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "lane chat | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 10452→127 tok, ttft 0.0s, total 1.4s | tools: list_journal_entries",
+   "empty content after reasoning — retrying with low effort",
+   "kimi-k3.1-pro-highspeed: 10452→128 tok, ttft 0.0s, total 4.8s | tools: list_journal_entries",
+   "lane chat | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 10600→118 tok, ttft 0.0s, total 1.4s | tools: list_journal_entries",
+   "empty content after reasoning — retrying with low effort",
+   "kimi-k3.1-pro-highspeed: 10600→42 tok, ttft 1.5s, total 1.5s"
+  ]
+ },
+ {
+  "id": 22,
+  "group": "data",
+  "q": "what is my company's GSTIN?",
+  "seconds": 5,
+  "instant": null,
+  "answer": "I couldn’t retrieve the GSTIN. The company lookup returned “Company not found,” and Settings returned no details.\n\nPlease check whether **Demo Traders** is correctly set up in Settings, or share the GSTIN so I can update it.",
+  "tools": [
+   "get_company_info({})",
+   "read_page_data({\"page\":\"settings\"})"
+  ],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "lane data | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 10453→57 tok, ttft 0.0s, total 1.1s | tools: get_company_info",
+   "empty content after reasoning — retrying with low effort",
+   "kimi-k3.1-pro-highspeed: 10453→78 tok, ttft 1.6s, total 1.6s | tools: get_company_info",
+   "lane data | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 10539→92 tok, ttft 1.6s, total 1.6s | tools: read_page_data",
+   "lane data | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 10649→65 tok, ttft 1.1s, total 1.1s"
+  ]
+ },
+ {
+  "id": 23,
+  "group": "data",
+  "q": "create a journal entry for rent of Rs 5,000 paid in cash",
+  "seconds": 5,
+  "instant": null,
+  "answer": "You cancelled the journal entry for rent paid in cash. Is there anything you'd like to change, such as the date, narration, or accounts used?",
+  "tools": [
+   "get_chart_of_accounts({})",
+   "create_journal_entry({\"entry_date\":\"2025-04-01\",\"lines\":[{\"account_group\":\"Other Expenses — Administr)"
+  ],
+  "confirms": [
+   "Create journal entry — \"Rent paid in cash for the month\" (2 lines)"
+  ],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "lane data | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 10461→92 tok, ttft 0.0s, total 1.2s | tools: get_chart_of_accounts",
+   "empty content after reasoning — retrying with low effort",
+   "kimi-k3.1-pro-highspeed: 10461→76 tok, ttft 0.0s, total 1.1s | tools: get_chart_of_accounts",
+   "lane data | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 10998→181 tok, ttft 0.0s, total 1.7s | tools: create_journal_entry",
+   "lane data | reasoning_effort=low",
+   "kimi-k3.1-pro-highspeed: 11220→46 tok, ttft 1.3s, total 1.3s"
+  ]
+ },
+ {
+  "id": 24,
+  "group": "outside",
+  "q": "What is the capital of France?",
+  "seconds": 2,
+  "instant": null,
+  "answer": "That isn’t covered in my study material. I can help with accounting, tax, GST, audit, law, or using Yukti 360.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"What is the capital of France?\" -> 4 passage(s) in 0.1 s: 93760bos-aps6083-p2-ch6.pdf p.27, 94014bos-aps6170-ch11u2.pdf p.3, 87852bos-aps2163-ch11.pdf p.31, 93761bos-aps6083-p2-ch7.pdf p.53",
+   "lane doubt | reasoning=low | retrieval 0.1s | not covered",
+   "kimi-k3.1-pro-highspeed: 10603→47 tok, ttft 0.9s, total 2.1s"
+  ]
+ },
+ {
+  "id": 25,
+  "group": "outside",
+  "q": "How do I mine bitcoin?",
+  "seconds": 2,
+  "instant": null,
+  "answer": "Bitcoin mining isn’t covered in the study material available to me. I can help with accounting, income tax, GST, audit, business law, or using Yukti 360.",
+  "tools": [],
+  "confirms": [],
+  "navigated": [],
+  "error": null,
+  "log": [
+   "study material: \"How do I mine bitcoin?\" -> 4 passage(s) in 0.1 s: 87848bos-aps2163-ch7.pdf p.11, 87848bos-aps2163-ch7.pdf p.12, 93647bos-aps5886-ch5u7.pdf p.12, 87918bos-aps2168-ch12.pdf p.35",
+   "lane doubt | reasoning=low | retrieval 0.1s | not covered",
+   "kimi-k3.1-pro-highspeed: 10601→159 tok, ttft 1.7s, total 1.7s"
+  ]
+ }
+]
