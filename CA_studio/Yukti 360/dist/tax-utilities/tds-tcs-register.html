@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TDS / TCS Register — FY 2026-27</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#1A1A1A; --ink-2:#4A4A4A; --ink-3:#767676;
-  --line:#E3E3E3; --line-2:#CFCFCF;
-  --paper:#FFFFFF; --band:#FAFAFA; --head:#F4F4F4;
-  --accent:#1F3A5F;          /* single navy — used sparingly */
-  --input-bg:#FFFFFF; --input-ink:#1F3A5F; --focus:#1F3A5F;
-  --calc:#FAFAFA; --calc-ink:#4A4A4A;
+  --ink:#14191F; --ink-2:#4C5A6A; --ink-3:#8496A7;
+  --line:#D4E2F0; --line-2:#B7CCE0;
+  --paper:#FFFFFF; --band:#F5FAFE; --head:#E7F0F9;
+  --accent:#17457F; --accent-2:#0F3162;
+  --input-bg:#FFFFFF; --input-ink:#17457F; --focus:#17457F;
+  --calc:#F5FAFE; --calc-ink:#4C5A6A;
   --ok:#1D6B45; --warn:#8A6100; --bad:#A32B1C;
   --mono:'IBM Plex Mono',ui-monospace,monospace;
-  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --sans:'Roboto','Noto Sans',ui-sans-serif,system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased}
@@ -26,9 +26,9 @@ header{background:var(--paper);color:var(--ink);padding:15px 22px;display:flex;a
 h1{font-size:14px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ink)}
 .sub{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .spacer{flex:1}
-header button{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--ink-2);
-  background:var(--paper);border:1px solid var(--line-2);padding:6px 13px;border-radius:3px;cursor:pointer}
-header button:hover{border-color:var(--accent);color:var(--accent)}
+header button{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink-2);
+  background:var(--paper);border:1px solid var(--line);padding:6px 13px;border-radius:8px;cursor:pointer;transition:all 160ms}
+header button:hover{border-color:var(--accent);color:var(--accent);background:var(--band)}
 header button:focus-visible,nav button:focus-visible,.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ---------- Compliance strip ---------- */
@@ -43,19 +43,19 @@ header button:focus-visible,nav button:focus-visible,.toolbar button:focus-visib
 nav{display:flex;background:var(--paper);border-bottom:1px solid var(--line-2);overflow-x:auto;
   position:sticky;top:92px;z-index:50}
 nav button{font-family:var(--sans);font-size:11.5px;font-weight:500;background:none;border:none;
-  border-bottom:2px solid transparent;padding:11px 16px;cursor:pointer;color:var(--ink-3);white-space:nowrap}
+  border-bottom:2px solid transparent;padding:11px 16px;cursor:pointer;color:var(--ink-3);white-space:nowrap;transition:color 160ms}
 nav button:hover{color:var(--ink)}
-nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
 
 main{padding:22px;max-width:100%}
 .pane{display:none} .pane.on{display:block}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:18px;overflow:hidden}
 .panel > h2{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
   background:var(--paper);color:var(--ink-2);padding:11px 16px;border-bottom:1px solid var(--line)}
 .panel .body{padding:16px}
 
 /* ---------- Grid ---------- */
-.scroll{overflow:auto;max-height:66vh;border:1px solid var(--line);border-radius:3px;background:var(--paper)}
+.scroll{overflow:auto;max-height:66vh;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 table{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%;background:var(--paper)}
 thead .grp th{font-size:8.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
   background:var(--paper);padding:8px 6px;text-align:center;border-right:1px solid var(--line-2);
@@ -90,30 +90,32 @@ td.calc{background:#F5F6F7;font-family:var(--mono);font-size:11px;text-align:rig
 tbody tr:nth-child(even) td.calc{background:#F0F1F3}
 td.calc.txt{text-align:left;font-family:var(--sans);font-size:10.5px}
 td.calc.mid{text-align:center;font-family:var(--sans);font-size:10px}
-.pill{display:inline-block;font-size:8.5px;font-weight:500;letter-spacing:.05em;
-  padding:2px 7px;border-radius:2px;background:var(--paper);color:var(--ink-2);border:1px solid var(--line-2)}
+.pill{display:inline-block;font-size:8.5px;font-weight:600;letter-spacing:.05em;
+  padding:2px 7px;border-radius:6px;background:var(--band);color:var(--ink-2);border:1px solid var(--line)}
 .pill.ok{color:var(--ok);border-color:#BFDCCB} .pill.warn{color:var(--warn);border-color:#E5D3A8}
 .pill.bad{color:var(--bad);border-color:#E8C0BA}
 .neg{color:var(--bad)} .pos{color:var(--ok)}
 
 /* ---------- Master form ---------- */
-.master{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.fld label{display:block;font-size:9px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
-.fld input,.fld select{border:1px solid var(--line-2);background:var(--paper);border-radius:3px;height:32px;padding:0 9px;color:var(--input-ink)}
-.fld input:focus,.fld select:focus{border-color:var(--accent);background:var(--paper);box-shadow:0 0 0 2px rgba(31,58,95,.09)}
+.master{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.fld{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:0}
+.fld label{flex:0 0 180px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:10px 16px;background:var(--band);border-right:1px solid var(--line)}
+.fld input,.fld select{flex:1;border:none;background:var(--paper);border-radius:0;height:40px;padding:0 12px;color:var(--input-ink);transition:background 160ms;font-size:12.5px}
+.fld input:focus,.fld select:focus{background:#F2F5F9;box-shadow:inset 2px 0 0 var(--accent);outline:none}
+.fld:nth-child(odd){border-right:1px solid var(--line)}
 
 /* ---------- Legend / notes ---------- */
-.legend{display:flex;gap:20px;flex-wrap:wrap;padding:10px 16px;background:var(--paper);
-  border:1px solid var(--line);border-radius:3px;margin-bottom:14px;font-size:10.5px;color:var(--ink-3)}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line-2)}
-.note{font-size:11.5px;line-height:1.7;color:var(--ink-2);background:var(--paper);
-  border:1px solid var(--line);border-left:2px solid var(--accent);padding:13px 16px;border-radius:0 3px 3px 0}
+.legend{display:flex;gap:20px;flex-wrap:wrap;padding:10px 16px;background:var(--band);
+  border:1px solid var(--line);border-radius:10px;margin-bottom:14px;font-size:10.5px;color:var(--ink-3)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line)}
+.note{font-size:11.5px;line-height:1.7;color:var(--ink-2);background:var(--band);
+  border:1px solid var(--line);border-left:3px solid var(--accent);padding:13px 16px;border-radius:0 10px 10px 0}
 .note b{color:var(--ink);font-weight:600}
 .warnbox{border-left-color:var(--bad)}
 .toolbar{display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap;align-items:center}
-.toolbar button{font-family:var(--sans);font-size:11.5px;font-weight:500;background:var(--paper);color:var(--ink-2);
-  border:1px solid var(--line-2);padding:7px 14px;border-radius:3px;cursor:pointer}
-.toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.toolbar button{font-family:var(--sans);font-size:11.5px;font-weight:600;background:var(--paper);color:var(--ink-2);
+  border:1px solid var(--line);padding:7px 14px;border-radius:8px;cursor:pointer;transition:all 160ms}
+.toolbar button:hover{border-color:var(--accent);color:var(--accent);background:var(--band)}
 .toolbar button.ghost{background:var(--paper)}
 .toolbar .hint{font-size:10.5px;color:var(--ink-3);margin-left:auto}
 
