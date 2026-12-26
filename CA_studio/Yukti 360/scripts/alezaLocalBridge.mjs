@@ -141,6 +141,7 @@ export function toKimi(body, cfg) {
     stream: true,
     stream_options: { include_usage: true },
     reasoning_effort: cfg.reasoningEffort,
+    max_tokens: 4096,
   };
 }
 
@@ -888,6 +889,7 @@ export async function handleRequest(body, cfg, log = () => {}) {
   const payload = toKimi(body, cfg);
 
   const hits = []; // every passage the model was given for this answer
+  let bestQa = null; // best Q&A hit (for fallback if model returns empty)
   const ragOn = cfg.rag && (await ensureRag(cfg, log));
   if (ragOn) {
     payload.tools = [...(payload.tools || []), SEARCH_TOOL];
@@ -919,6 +921,7 @@ export async function handleRequest(body, cfg, log = () => {}) {
       }
 
       // Smart reasoning_effort routing
+      if (qaHits?.[0]?.score >= 0.80) bestQa = qaHits[0];
       const bestQaScore = qaHits?.[0]?.score ?? 0;
       const effort = reasoningFor(payload.messages[i].content, lane, bestQaScore);
       payload.reasoning_effort = effort;
@@ -954,7 +957,21 @@ export async function handleRequest(body, cfg, log = () => {}) {
       payload.messages.push({ role: 'tool', tool_call_id: c.id, content: text || NOT_COVERED_TEXT });
     }
   }
+  // Retry once with low effort if reasoning consumed all tokens (content empty)
+  const firstMsg = (data.choices || [])[0]?.message || {};
+  if (!firstMsg.content?.trim() && firstMsg.reasoning_content) {
+    log('[aleza-local] empty content after reasoning — retrying with low effort');
+    payload.reasoning_effort = 'low';
+    const r2 = await chat(cfg, payload, log);
+    if (!r2.error) data = r2.data;
+  }
   const finalMsg = (data.choices || [])[0]?.message;
+  // Last resort: if still no content and Q&A bank has a strong match, use the verified answer
+  if (!finalMsg?.content?.trim() && bestQa?.answer) {
+    log(`[aleza-local] model produced no content — using Q&A bank answer (score ${bestQa.score.toFixed(2)})`);
+    if (finalMsg) finalMsg.content = bestQa.answer;
+    else data.choices = [{ message: { role: 'assistant', content: bestQa.answer }, finish_reason: 'stop' }];
+  }
   if (finalMsg?.tool_calls) {
     finalMsg.tool_calls = finalMsg.tool_calls.filter((c) => !SERVER_TOOLS.has(c.function?.name));
   }

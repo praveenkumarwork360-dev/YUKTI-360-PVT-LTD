@@ -45,8 +45,13 @@ function kimiToGemini(choice) {
   if (msg.content) {
     parts.push({ text: msg.content });
   }
-  if (!parts.length) {
-    parts.push({ text: "Sorry, I couldn't put an answer together. Please rephrase or ask a narrower question." });
+  if (!parts.some((p) => p.text && !p.thought)) {
+    const thinking = parts.find((p) => p.thought && p.text);
+    if (thinking) {
+      parts.push({ text: thinking.text });
+    } else {
+      parts.push({ text: "Sorry, I couldn't put an answer together. Please rephrase or ask a narrower question." });
+    }
   }
   return parts;
 }
